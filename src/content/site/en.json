@@ -4,7 +4,6 @@
     "description": "Tell us what eats up your time. We build the first version of your software, you try it, then you decide."
   },
   "a11y": {
-    "skipToContent": "Skip to content",
     "home": "Devmaster, home",
     "languageMenu": "Choose language",
     "menu": "Menu",
@@ -13,11 +12,11 @@
     "play": "Play the animation",
     "scenes": "Examples",
     "stage": "Illustration: a piece of software takes shape from the sentence",
-    "mainNav": "Main navigation"
+    "mainNav": "Main navigation",
+    "skipToContent": "Skip to the input"
   },
   "nav": {
     "work": "Work",
-    "method": "Method",
     "clientArea": "Client area",
     "contact": "Get in touch"
   },
@@ -26,70 +25,72 @@
       "Software made for you.",
       "Try it before you sign."
     ],
-    "question": "What about you? What eats up your time?",
+    "question": "What eats up your time?",
     "yourTurn": "Your turn",
     "placeholder": "In your own words",
     "build": "Compose",
     "send": "Send",
     "sendLabel": "Send your sentence on WhatsApp",
-    "after": "An illustration. Your real first version is one we build with you.",
+    "after": "An illustration. The real first version is one we build with you.",
     "byEmail": "Send by email",
+    "near": "A similar project:",
     "message": "Hello Devmaster, here is what eats up my time: “{text}”",
-    "mailSubject": "My future software"
+    "mailSubject": "My future software",
+    "asks": "Questions",
+    "another": "Another question, or what you need"
+  },
+  "answers": [
+    {
+      "key": "how",
+      "ask": "How does it work?",
+      "text": "We look at where your time goes. We build a first version of your software, and you try it. If you like it, you sign, and it keeps improving with you every month."
+    },
+    {
+      "key": "price",
+      "ask": "How much does it cost?",
+      "text": "It depends on what you need: you get a clear quote after the audit. Then choose a monthly subscription that covers everything, or your software delivered with its code. Every improvement has a fixed price, known in advance."
+    },
+    {
+      "key": "time",
+      "ask": "How long does it take?",
+      "text": "The audit takes a few days. We then build a first version and show it to you live. You try it before you decide."
+    },
+    {
+      "key": "data",
+      "ask": "What about my data?",
+      "text": "It stays yours. It is hosted securely, never shared or sold, in line with GDPR. And we never store your passwords."
+    },
+    {
+      "key": "tools",
+      "ask": "And my current tools?",
+      "text": "Your software connects to them. We only ask for the permissions it needs, and you can withdraw them at any time."
+    },
+    {
+      "key": "leave",
+      "ask": "What if I stop?",
+      "text": "You leave with everything: the code, your data, the documentation and all access. Your software keeps running."
+    }
+  ],
+  "work": {
+    "title": "Work",
+    "metaTitle": "Work: custom software in daily use | Devmaster",
+    "lead": "Software in daily use at real companies. To protect them, names and data are fictitious.",
+    "tour": "Request a guided tour",
+    "message": "Hello Devmaster, I would like a guided tour of the “{name}” demo.",
+    "find": "Search for your trade",
+    "prev": "Previous project",
+    "next": "Next project",
+    "back": "Home",
+    "yours": "The next one is yours.",
+    "yoursText": "Tell us what eats up your time.",
+    "yoursCta": "Describe what I need",
+    "empty": "Our work is coming soon."
   },
   "contact": {
     "title": "Let's talk about your software.",
     "whatsapp": "WhatsApp",
     "phone": "+33 7 67 49 62 67",
     "email": "Email"
-  },
-  "work": {
-    "title": "Work",
-    "metaTitle": "Work: custom software in daily use | Devmaster",
-    "lead": "Software in daily use at real companies. To protect them, names and data are fictitious.",
-    "all": "All",
-    "filter": "Filter by need",
-    "tour": "Request a guided tour",
-    "message": "Hello Devmaster, I would like a guided tour of the “{name}” demo.",
-    "invited": "Already invited?",
-    "open": "Open my client area",
-    "next": "See next",
-    "back": "Work",
-    "yours": "The next one is yours.",
-    "yoursCta": "Describe what I need",
-    "empty": "Our work is coming soon."
-  },
-  "method": {
-    "title": "From your sentence to your software.",
-    "metaTitle": "Method: from your need to your software | Devmaster",
-    "metaDescription": "An audit of your processes, a first version you try yourself, then software that evolves with your business.",
-    "steps": [
-      {
-        "name": "Audit",
-        "title": "We look at where your time goes.",
-        "text": "We talk with your teams, map your processes and put a figure on what you could save."
-      },
-      {
-        "name": "First version",
-        "title": "You try your software.",
-        "text": "We build a first version and unveil it to you live. You try it yourself, pick your options, then sign online if it suits you."
-      },
-      {
-        "name": "Production",
-        "title": "It grows with you.",
-        "text": "We host it, maintain it and improve it every month, at a price you know in advance. Would you rather keep the code? We hand it over, ready to run."
-      }
-    ]
-  },
-  "solutions": {
-    "emails": "Smart Emails",
-    "leads": "Leads & Prospecting",
-    "chatbots": "AI Chatbots",
-    "crm": "CRM & Follow-ups",
-    "social": "Social Media",
-    "documents": "Documents & Invoices",
-    "reporting": "Reporting",
-    "recruitment": "Recruitment"
   },
   "services": [
     {
@@ -125,43 +126,6 @@
       "description": "Automated sourcing, intelligent candidate qualification and optimized recruitment management."
     }
   ],
-  "faq": {
-    "title": "Frequently Asked Questions",
-    "items": [
-      {
-        "question": "How long before seeing the first results?",
-        "answer": "The audit only takes a few days. We then build a first version of your software and unveil it to you live. Once in production, your client space measures the hours saved from the first weeks."
-      },
-      {
-        "question": "What automations do you offer specifically?",
-        "answer": "We build custom software (CRM, quotes, helpdesk, client portals…) and automate your emails and customer responses, lead generation and qualification, 24/7 support chatbots, social media posting, document and invoice processing, real-time reporting, and even your recruitment process. Everything connects to your current tools."
-      },
-      {
-        "question": "How do you guarantee the security of our data?",
-        "answer": "We only use secure OAuth connections, never storing your passwords. All API keys are encrypted. Your data is hosted securely, never shared or sold. GDPR compliant."
-      },
-      {
-        "question": "Do you work with our industry?",
-        "answer": "Our solutions adapt to all sectors: e-commerce, B2B services, marketing agencies, SaaS, consulting firms, industry, healthcare, etc. Each automation is customized according to your business and specific processes. We analyze your unique needs during the audit."
-      },
-      {
-        "question": "What is your pricing model?",
-        "answer": "Each project is priced individually after the audit, in a clear quote you sign online. Then you choose: a monthly subscription covering hosting, maintenance and the continuous evolution of your software, or a turnkey delivery where we hand you the code. No hidden fees: every improvement has a fixed price, known before you launch it."
-      },
-      {
-        "question": "What support do you provide after implementation?",
-        "answer": "Fixes are tracked in your client space: you report an issue straight from your software, in writing, by voice note or with a screenshot. We train your teams to get started, and suggest improvements so your software grows with your business."
-      },
-      {
-        "question": "What happens if we want to end the collaboration?",
-        "answer": "Total reversibility. You get your software's code, your data, the documentation and all access. Your software keeps running, you keep control of your infrastructure."
-      },
-      {
-        "question": "Do you need to access our internal systems?",
-        "answer": "We only request the minimum permissions necessary via OAuth (like Google or Microsoft). You keep total control and can revoke all access instantly from your tools. We don't install anything without your consent."
-      }
-    ]
-  },
   "footer": {
     "legal": "Legal Notice",
     "copyright": "© {year} Devmaster"

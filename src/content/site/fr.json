@@ -4,7 +4,6 @@
     "description": "Dites-nous ce qui vous fait perdre du temps. Nous construisons la première version de votre logiciel, vous l'essayez, puis vous décidez."
   },
   "a11y": {
-    "skipToContent": "Aller au contenu",
     "home": "Devmaster, accueil",
     "languageMenu": "Choisir la langue",
     "menu": "Menu",
@@ -13,11 +12,11 @@
     "play": "Relancer l'animation",
     "scenes": "Exemples",
     "stage": "Illustration : un logiciel se compose à partir de la phrase",
-    "mainNav": "Navigation principale"
+    "mainNav": "Navigation principale",
+    "skipToContent": "Aller au champ"
   },
   "nav": {
     "work": "Réalisations",
-    "method": "Méthode",
     "clientArea": "Espace client",
     "contact": "Nous écrire"
   },
@@ -26,70 +25,72 @@
       "Votre logiciel sur mesure.",
       "Essayez-le avant de signer."
     ],
-    "question": "Et vous, qu'est-ce qui vous fait perdre du temps ?",
+    "question": "Qu'est-ce qui vous fait perdre du temps ?",
     "yourTurn": "À vous",
     "placeholder": "Avec vos mots",
     "build": "Composer",
     "send": "Envoyer",
     "sendLabel": "Envoyer votre phrase sur WhatsApp",
-    "after": "Une illustration. Votre première version, la vraie, nous la construisons avec vous.",
+    "after": "Une illustration. La vraie première version, nous la construisons avec vous.",
     "byEmail": "Envoyer par e-mail",
+    "near": "Un projet proche :",
     "message": "Bonjour Devmaster, voici ce qui me fait perdre du temps : « {text} »",
-    "mailSubject": "Mon futur logiciel"
+    "mailSubject": "Mon futur logiciel",
+    "asks": "Questions",
+    "another": "Une autre question, ou votre besoin"
+  },
+  "answers": [
+    {
+      "key": "how",
+      "ask": "Comment ça marche ?",
+      "text": "Nous regardons où part votre temps. Nous construisons une première version de votre logiciel, et vous l'essayez. Si elle vous plaît, vous signez, puis elle évolue avec vous chaque mois."
+    },
+    {
+      "key": "price",
+      "ask": "Combien ça coûte ?",
+      "text": "Le prix dépend de votre besoin : vous recevez un devis clair après l'audit. Ensuite, au choix, un abonnement mensuel qui comprend tout, ou votre logiciel livré avec son code. Chaque évolution a un prix fixe, connu d'avance."
+    },
+    {
+      "key": "time",
+      "ask": "Combien de temps ?",
+      "text": "L'audit prend quelques jours. Nous construisons ensuite une première version et nous vous la montrons en direct. Vous l'essayez avant de décider."
+    },
+    {
+      "key": "data",
+      "ask": "Et mes données ?",
+      "text": "Elles restent à vous. Elles sont hébergées en sécurité, jamais partagées ni revendues, dans le respect du RGPD. Et nous ne stockons jamais vos mots de passe."
+    },
+    {
+      "key": "tools",
+      "ask": "Et mes outils actuels ?",
+      "text": "Votre logiciel s'y connecte. Nous demandons seulement les autorisations nécessaires, et vous pouvez les retirer à tout moment."
+    },
+    {
+      "key": "leave",
+      "ask": "Et si j'arrête ?",
+      "text": "Vous repartez avec tout : le code, vos données, la documentation et les accès. Votre logiciel continue de fonctionner."
+    }
+  ],
+  "work": {
+    "title": "Réalisations",
+    "metaTitle": "Réalisations : des logiciels sur mesure en service | Devmaster",
+    "lead": "Des logiciels en service dans de vraies entreprises. Pour les protéger, les noms et les données sont fictifs.",
+    "tour": "Demander une visite guidée",
+    "message": "Bonjour Devmaster, je souhaiterais une visite guidée de la démo « {name} ».",
+    "find": "Cherchez votre métier",
+    "prev": "Projet précédent",
+    "next": "Projet suivant",
+    "back": "Accueil",
+    "yours": "Le prochain sera le vôtre.",
+    "yoursText": "Dites-nous ce qui vous fait perdre du temps.",
+    "yoursCta": "Décrire mon besoin",
+    "empty": "Les réalisations arrivent bientôt."
   },
   "contact": {
     "title": "Parlons de votre logiciel.",
     "whatsapp": "WhatsApp",
     "phone": "+33 7 67 49 62 67",
     "email": "E-mail"
-  },
-  "work": {
-    "title": "Réalisations",
-    "metaTitle": "Réalisations : des logiciels sur mesure en service | Devmaster",
-    "lead": "Des logiciels en service dans de vraies entreprises. Pour les protéger, les noms et les données sont fictifs.",
-    "all": "Tout",
-    "filter": "Filtrer par besoin",
-    "tour": "Demander une visite guidée",
-    "message": "Bonjour Devmaster, je souhaiterais une visite guidée de la démo « {name} ».",
-    "invited": "Déjà invité ?",
-    "open": "Ouvrir mon espace client",
-    "next": "À voir ensuite",
-    "back": "Réalisations",
-    "yours": "Le prochain sera le vôtre.",
-    "yoursCta": "Décrire mon besoin",
-    "empty": "Les réalisations arrivent bientôt."
-  },
-  "method": {
-    "title": "De votre phrase à votre logiciel.",
-    "metaTitle": "Méthode : de votre besoin à votre logiciel | Devmaster",
-    "metaDescription": "Un audit de vos processus, une première version à essayer vous-même, puis un logiciel qui évolue avec votre entreprise.",
-    "steps": [
-      {
-        "name": "Audit",
-        "title": "Nous regardons où part votre temps.",
-        "text": "Nous parlons avec vos équipes, nous cartographions vos processus et nous chiffrons ce que vous pourriez gagner."
-      },
-      {
-        "name": "Première version",
-        "title": "Vous essayez votre logiciel.",
-        "text": "Nous construisons une première version et vous la dévoilons en direct. Vous l'essayez vous-même, vous choisissez vos options, puis vous signez en ligne si elle vous convient."
-      },
-      {
-        "name": "Production",
-        "title": "Il grandit avec vous.",
-        "text": "Nous l'hébergeons, nous le maintenons et nous le faisons évoluer chaque mois, à un prix connu d'avance. Vous préférez garder le code ? Nous vous le livrons clé en main."
-      }
-    ]
-  },
-  "solutions": {
-    "emails": "Emails intelligents",
-    "leads": "Leads & Prospection",
-    "chatbots": "Chatbots IA",
-    "crm": "CRM & Relances",
-    "social": "Réseaux sociaux",
-    "documents": "Documents & Factures",
-    "reporting": "Reporting",
-    "recruitment": "Recrutement"
   },
   "services": [
     {
@@ -125,43 +126,6 @@
       "description": "Sourcing automatisé, qualification intelligente des candidats et gestion optimisée de vos recrutements."
     }
   ],
-  "faq": {
-    "title": "Questions fréquentes",
-    "items": [
-      {
-        "question": "Combien de temps avant de voir les premiers résultats ?",
-        "answer": "L'audit ne prend que quelques jours. Nous construisons ensuite une première version de votre logiciel et vous la dévoilons en direct. Une fois en production, votre espace client mesure les heures gagnées dès les premières semaines."
-      },
-      {
-        "question": "Quelles automatisations proposez-vous concrètement ?",
-        "answer": "Nous créons des logiciels sur mesure (CRM, devis, support, portails clients…) et automatisons vos emails et réponses clients, la génération et qualification de leads, vos chatbots de support 24/7, la publication sur réseaux sociaux, le traitement de documents et factures, vos reportings en temps réel, et même votre processus de recrutement. Tout se connecte à vos outils actuels."
-      },
-      {
-        "question": "Comment garantissez-vous la sécurité de nos données ?",
-        "answer": "Nous utilisons uniquement des connexions OAuth sécurisées, sans jamais stocker vos mots de passe. Toutes les clés API sont chiffrées. Vos données sont hébergées en sécurité, jamais partagées ni revendues. Conformité RGPD."
-      },
-      {
-        "question": "Travaillez-vous avec notre secteur d'activité ?",
-        "answer": "Nos solutions s'adaptent à tous les secteurs : e-commerce, services B2B, agences marketing, SaaS, cabinets de conseil, industrie, santé, etc. Chaque automatisation est personnalisée selon votre métier et vos processus spécifiques. Nous analysons vos besoins uniques lors de l'audit."
-      },
-      {
-        "question": "Quel est votre modèle de tarification ?",
-        "answer": "Chaque projet est chiffré sur mesure après l'audit, dans un devis clair que vous signez en ligne. Ensuite, vous choisissez : un abonnement mensuel qui couvre l'hébergement, la maintenance et l'évolution continue de votre logiciel, ou une livraison clé en main où nous vous remettons le code. Pas de frais cachés : chaque évolution a un prix fixe, connu avant que vous la lanciez."
-      },
-      {
-        "question": "Quel support nous apportez-vous après la mise en place ?",
-        "answer": "Les corrections sont suivies dans votre espace client : vous signalez un problème directement depuis votre logiciel, par écrit, en vocal ou avec une capture d'écran. Nous formons vos équipes à la prise en main, et vous proposons des idées d'évolution pour faire grandir votre logiciel avec votre entreprise."
-      },
-      {
-        "question": "Que se passe-t-il si nous souhaitons arrêter la collaboration ?",
-        "answer": "Réversibilité totale. Vous récupérez le code de votre logiciel, vos données, la documentation et tous les accès. Votre logiciel continue de fonctionner, vous gardez le contrôle de votre infrastructure."
-      },
-      {
-        "question": "Devez-vous accéder à nos systèmes internes ?",
-        "answer": "Nous demandons uniquement les permissions minimales nécessaires via OAuth (comme Google ou Microsoft). Vous gardez le contrôle total et pouvez révoquer tous les accès instantanément depuis vos outils. Nous n'installons rien sans votre accord."
-      }
-    ]
-  },
   "footer": {
     "legal": "Mentions légales",
     "copyright": "© {year} Devmaster"

@@ -1,5 +1,4 @@
 import { z } from "astro/zod";
-import { SOLUTION_KEYS, type SolutionKey } from "./solutions";
 
 /**
  * The « Réalisations » pages (/demos/) come entirely from the client portal, the only source of the demos: which ones,
@@ -20,8 +19,6 @@ const demo = z.object({
   name: localized,
   industry: localized,
   summary: localized,
-  /** Unknown keys (a solution the site does not have yet) are ignored. */
-  solutions: z.array(z.string()).transform((keys) => keys.filter((k): k is SolutionKey => (SOLUTION_KEYS as readonly string[]).includes(k))),
   image: z.url().nullable(),
 });
 export type ShowcaseDemo = z.infer<typeof demo>;
@@ -38,9 +35,21 @@ async function read(): Promise<ShowcaseDemo[]> {
   return parsed.data.demos;
 }
 
+/** The portal may be restarting (a deploy, a reboot): three tries, ten seconds apart, before giving up. */
+async function retry<T>(f: () => Promise<T>): Promise<T> {
+  for (let left = 2; ; left--) {
+    try {
+      return await f();
+    } catch (e) {
+      if (!left || process.env.CONTEXT !== "production") throw e;
+      await new Promise((r) => setTimeout(r, 10_000));
+    }
+  }
+}
+
 /** The demos, in the portal's order (read once per build). */
 export function showcaseDemos(): Promise<ShowcaseDemo[]> {
-  demos ??= read().then(
+  demos ??= retry(read).then(
     (list) => {
       console.log(`[demos] ${list.length} demos read from the portal`);
       return list;

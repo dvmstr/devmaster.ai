@@ -33,7 +33,6 @@ const off = (p: Plate) => (p !== "x1" && p !== "x2" && !uses(first, p) ? "" : un
 ---
 
 <div class="stage" data-stage data-scene={first} data-state="closed" role="img" aria-label={label}>
-  <div class="halo"></div>
   <div class="tilt">
     <div class="object" data-lean>
       <div class="cast p-base"></div>
@@ -55,6 +54,7 @@ const off = (p: Plate) => (p !== "x1" && p !== "x2" && !uses(first, p) ? "" : un
                   {uses("invoices", p) && <div class="face" data-f="invoices"><Invoices t={t.invoices} plate={p} /></div>}
                   {uses("followups", p) && <div class="face" data-f="followups"><Followups t={t.followups} plate={p} /></div>}
                   {uses("report", p) && <div class="face" data-f="report"><Report t={t.report} plate={p} money={money} /></div>}
+                  {p === "base" && <div class="face reply" data-f="answer"><p data-ask></p><p data-reply></p></div>}
                   {(p === "main" || p === "chip") && <div class="face" data-f="you"><You t={t.you} plate={p} /></div>}
                 </>
               )}
@@ -67,6 +67,17 @@ const off = (p: Plate) => (p !== "x1" && p !== "x2" && !uses(first, p) ? "" : un
   </div>
 </div>
 
+<style>
+  .reply { padding: 0 6em; display: flex; flex-direction: column; justify-content: center; gap: 1.6em; }
+  .reply p:first-child { font-size: 1.9em; color: #6e6e73; }
+  .reply p:last-child { font-size: 2.9em; line-height: 1.32; font-weight: 500; letter-spacing: -0.022em; text-wrap: pretty; }
+  .reply p:last-child:lang(zh) { letter-spacing: 0; line-height: 1.5; }
+  @media (max-width: 760px) {
+    .reply { padding: 0 2.6em; gap: 1em; }
+    .reply p:first-child { font-size: 1.5em; }
+    .reply p:last-child { font-size: 1.95em; }
+  }
+</style>
 <style is:global>
   /* La couleur propre à chaque logiciel, pour ses icônes et ses accents. */
   .face[data-f="quote"], .face[data-m="quote"] { --ac: #d9642b; }

@@ -11,7 +11,7 @@ const { locale, path, t, bare = false } = Astro.props;
   <p>
     <span>{t.footer.copyright.replace("{year}", String(new Date().getFullYear()))}</span>
     <a href={localePath(locale, "/legal/")}>{t.footer.legal}</a>
-    {LOCALES.filter((l) => l !== locale).map((l) => <a class="lang" href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].htmlLang}>{LOCALE_META[l].name}</a>)}
+    {LOCALES.filter((l) => l !== locale).map((l) => <a class="lang" href={localePath(l, path)} data-lang={localePath(l, "/")} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].htmlLang}>{LOCALE_META[l].name}</a>)}
   </p>
   <slot />
 </footer>

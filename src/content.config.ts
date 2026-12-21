@@ -1,12 +1,12 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { SOLUTION_KEYS, type SolutionKey } from "./lib/solutions";
+import { ANSWERS } from "./lib/match";
 
 /**
  * Tout le texte du site, un fichier par langue. Le schéma est vérifié au build : un champ oublié dans une langue
  * fait échouer la publication, le site en ligne n'est jamais cassé.
- *   site/<langue>.json   : pages, navigation, FAQ
+ *   site/<langue>.json   : accueil, réponses, réalisations, navigation
  *   scenes/<langue>.json : les logiciels qui se composent sur l'accueil (phrase + textes de leur interface)
  *   legal/<langue>.json  : mentions légales
  */
@@ -25,25 +25,20 @@ const site = defineCollection({
       skipToContent: text, home: text, languageMenu: text, menu: text, close: text,
       pause: text, play: text, scenes: text, stage: text, mainNav: text,
     }),
-    nav: z.object({ work: text, method: text, clientArea: text, contact: text }),
+    nav: z.object({ work: text, clientArea: text, contact: text }),
     home: z.object({
-      title: pair, question: text, yourTurn: text, placeholder: text, build: text, send: text, sendLabel: text,
-      after: text, byEmail: text, message: withSlot("{text}"), mailSubject: text,
+      title: pair, question: text, yourTurn: text, placeholder: text, another: text, build: text, send: text, sendLabel: text,
+      after: text, byEmail: text, near: text, asks: text, message: withSlot("{text}"), mailSubject: text,
+    }),
+    /** Ce que la barre sait répondre (les mots reconnus sont dans src/lib/match.ts, par clé). */
+    answers: z.array(z.object({ key: z.enum(ANSWERS), ask: text, text })).length(ANSWERS.length),
+    work: z.object({
+      title: text, metaTitle: text, lead: text, tour: text, message: withSlot("{name}"), find: text, prev: text, next: text,
+      back: text, yours: text, yoursText: text, yoursCta: text, empty: text,
     }),
     contact: z.object({ title: text, whatsapp: text, phone: text, email: text }),
-    work: z.object({
-      title: text, metaTitle: text, lead: text, all: text, filter: text, tour: text, message: withSlot("{name}"),
-      invited: text, open: text, next: text, back: text, yours: text, yoursCta: text, empty: text,
-    }),
-    method: z.object({
-      title: text, metaTitle: text, metaDescription: text,
-      steps: z.array(z.object({ name: text, title: text, text })).length(3),
-    }),
-    /** Titres des besoins (étiquettes et filtre des réalisations), par clé du portail. */
-    solutions: z.object(Object.fromEntries(SOLUTION_KEYS.map((k) => [k, text])) as Record<SolutionKey, typeof text>),
     /** Catalogue des services pour les moteurs de recherche (données structurées). */
     services: z.array(z.object({ title: text, description: text })).min(1),
-    faq: z.object({ title: text, items: z.array(z.object({ question: text, answer: text })).min(1) }),
     footer: z.object({ legal: text, copyright: withSlot("{year}") }),
     notFound: z.object({ title: text, description: text, back: text }),
   }),

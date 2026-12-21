@@ -9,19 +9,18 @@ import type { CollectionEntry } from "astro:content";
  * Barre du haut, menu du téléphone et panneau de contact. Les panneaux sont des « popover » natifs : ils s'ouvrent,
  * se ferment (Échap, clic à côté) et gardent le focus sans JavaScript.
  */
-interface Props { locale: Locale; path: string; t: CollectionEntry<"site">["data"]; over?: boolean }
-const { locale, path, t, over = false } = Astro.props;
+interface Props { locale: Locale; path: string; t: CollectionEntry<"site">["data"] }
+const { locale, path, t } = Astro.props;
 const links = [
-  { href: localePath(locale, "/demos/"), label: t.nav.work, on: path.startsWith("/demos/") },
-  { href: localePath(locale, "/process/"), label: t.nav.method, on: path === "/process/" },
-  { href: SITE.portalUrl, label: t.nav.clientArea, on: false },
+  { href: localePath(locale, "/demos/"), label: t.nav.work, open: "work", on: path.startsWith("/demos/") },
+  { href: SITE.portalUrl, label: t.nav.clientArea, open: undefined, on: false },
 ];
 ---
 
-<header class:list={["nav", over && "over"]}>
-  <a class="brand" href={localePath(locale, "/")} aria-label={t.a11y.home}><Logo /><span>Devmaster</span></a>
+<header class="nav">
+  <a class="brand" href={localePath(locale, "/")} aria-label={t.a11y.home} data-open="home"><Logo /><span>Devmaster</span></a>
   <nav aria-label={t.a11y.mainNav}>
-    {links.map((l) => <a href={l.href} aria-current={l.on ? "page" : undefined}>{l.label}</a>)}
+    {links.map((l) => <a href={l.href} aria-current={l.on ? "page" : undefined} data-open={l.open}>{l.label}</a>)}
   </nav>
   <button class="pill contact" type="button" popovertarget="contact">{t.nav.contact}</button>
   <button class="burger" type="button" popovertarget="menu" aria-label={t.a11y.menu}><i></i><i></i></button>
@@ -30,9 +29,9 @@ const links = [
 <div id="menu" class="menu" popover>
   <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label={t.a11y.close}><Icon name="Close" /></button>
   <nav aria-label={t.a11y.menu}>
-    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    {links.map((l) => <a href={l.href} data-open={l.open}>{l.label}</a>)}
   </nav>
-  <p>{LOCALES.map((l) => <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].htmlLang} aria-current={l === locale ? "true" : undefined}>{LOCALE_META[l].name}</a>)}</p>
+  <p>{LOCALES.map((l) => <a href={localePath(l, path)} data-lang={localePath(l, "/")} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].htmlLang} aria-current={l === locale ? "true" : undefined}>{LOCALE_META[l].name}</a>)}</p>
 </div>
 
 <div id="contact" class="sheet" popover>
@@ -57,12 +56,8 @@ const links = [
     gap: 2rem;
     font-size: 0.875rem;
     letter-spacing: -0.006em;
-    background: rgb(0 0 0 / 0.72);
-    backdrop-filter: saturate(1.8) blur(20px);
-    -webkit-backdrop-filter: saturate(1.8) blur(20px);
     view-transition-name: nav;
   }
-  .over { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .brand { display: flex; align-items: center; gap: 0.55rem; margin-right: auto; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }
   .brand :global(svg) { width: 1.25rem; height: 1.25rem; }
   .nav nav { display: flex; gap: 2rem; }

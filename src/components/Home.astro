@@ -1,0 +1,341 @@
+---
+import { getEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Foot from "./Foot.astro";
+import Icon from "./Icon.astro";
+import Stage from "./stage/Stage.astro";
+import { LOCALES, LOCALE_META, localePath, type Locale } from "../lib/i18n";
+import { showcaseDemos, splitName } from "../lib/demos";
+import { SITE } from "../lib/site";
+import { SCENES } from "../lib/stage";
+
+/**
+ * Le site entier tient dans cet écran. « home » : un logiciel se compose à partir d'une phrase, et la barre répond aux
+ * questions. « work » : les réalisations, une à une. Chaque réalisation garde son adresse (/demos/<slug>/) : c'est le
+ * même écran, ouvert dessus. Passer de l'une à l'autre ne recharge pas la page (scripts/home.ts).
+ */
+interface Props { locale: Locale; view?: "home" | "work"; slug?: string }
+const { locale, view = "home", slug } = Astro.props;
+const t = (await getEntry("site", locale))!.data;
+const scenes = (await getEntry("scenes", locale))!.data;
+const sentences = SCENES.map((s) => scenes[s].sentence);
+const demos = await showcaseDemos();
+const works = demos.map((d) => {
+  const [name, what] = splitName(d.name[locale]);
+  return {
+    slug: d.slug, name, what: what || d.industry[locale], summary: d.summary[locale], image: d.image, path: localePath(locale, `/demos/${d.slug}/`),
+    text: `${d.name[locale]} ${d.industry[locale]} ${d.summary[locale]}`,
+    tour: `${SITE.whatsappUrl}?text=${encodeURIComponent(t.work.message.replace("{name}", d.name[locale]))}`,
+  };
+});
+const at = works.find((w) => w.slug === slug) ?? works[0];
+const path = view === "home" ? "/" : slug ? `/demos/${slug}/` : "/demos/";
+const cut = (s: string) => (s.length > 160 ? `${s.slice(0, 157).replace(/\s+\S*$/, "")}…` : s);
+const title = view === "home" ? t.meta.title : slug && at ? `${at.name} : ${at.what} | Devmaster` : t.work.metaTitle;
+const description = view === "home" ? t.meta.description : slug && at ? cut(at.summary) : t.work.lead;
+const Title = view === "home" ? "h1" : "p";
+
+// Données structurées (schema.org) : l'entreprise, le site et ses services, dans la langue de la page.
+const jsonLd = view !== "home" ? [] : [
+  {
+    "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE.url}/#organization`, name: SITE.name, url: SITE.url,
+    logo: `${SITE.url}/icon-512.png`, email: SITE.email, description: t.meta.description,
+    address: { "@type": "PostalAddress", addressLocality: "Nantes", addressCountry: "FR" },
+    contactPoint: { "@type": "ContactPoint", contactType: "sales", email: SITE.email, telephone: "+33767496267", availableLanguage: ["English", "French", "Chinese"] },
+  },
+  { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: new URL(localePath(locale, "/"), SITE.url).href, inLanguage: LOCALE_META[locale].htmlLang, publisher: { "@id": `${SITE.url}/#organization` } },
+  {
+    "@context": "https://schema.org", "@type": "Service", serviceType: t.meta.title, provider: { "@id": `${SITE.url}/#organization` }, areaServed: "Worldwide",
+    availableLanguage: LOCALES.map((l) => LOCALE_META[l].htmlLang),
+    hasOfferCatalog: { "@type": "OfferCatalog", name: SITE.name, itemListElement: t.services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.description } })) },
+  },
+];
+const config = {
+  sentences, answers: Object.fromEntries(t.answers.map((a) => [a.key, [a.ask, a.text]])), message: t.home.message, placeholder: t.home.placeholder,
+  another: t.home.another, find: t.work.find, question: t.home.question, home: localePath(locale, "/"), work: localePath(locale, "/demos/"),
+  titles: { home: t.meta.title, work: t.work.metaTitle }, works: works.map((w) => ({ slug: w.slug, name: w.name, what: w.what, text: w.text })),
+};
+---
+
+<Base locale={locale} path={path} title={title} description={description} jsonLd={jsonLd}>
+  <a href="#say" class="sr-only skip pill">{t.a11y.skipToContent}</a>
+  <div class="home" data-home data-view={view} data-config={JSON.stringify(config)}>
+    <Nav locale={locale} path={path} t={t} />
+    <main>
+      <div class="hero">
+        <div class="halo-box"><div class="halo" data-halo></div></div>
+        <Title class="title" data-title data-big={view === "home" ? "" : undefined}><span data-line="1">{t.home.title[0]}</span> <span data-line="2">{t.home.title[1]}</span></Title>
+        <canvas class="glass" data-glass aria-hidden="true"></canvas>
+        <div class="scene" data-grab><Stage locale={locale} label={t.a11y.stage} /></div>
+      </div>
+
+      <section class="work" aria-label={t.work.title} data-work>
+        {view === "work" && !slug && <h1 class="sr-only">{t.work.title}</h1>}
+        <ul class="rail" data-rail tabindex="-1">
+          {works.map((w) => (
+            <li data-slug={w.slug} data-on={at?.slug === w.slug ? "" : undefined}>
+              <a href={w.path} aria-label={`${w.name}, ${w.what}`}>
+                {w.image && (
+                  <Picture src={w.image} inferSize alt="" widths={[640, 960, 1280, 1920]} sizes="(max-width: 760px) 84vw, 62vw" formats={["avif", "webp"]} loading={view === "work" && w.slug === at?.slug ? "eager" : "lazy"} decoding="async" draggable="false" />
+                )}
+              </a>
+            </li>
+          ))}
+          <li class="yours" data-slug="">
+            <a href={`${localePath(locale, "/")}#say`} data-begin aria-label={t.work.yoursCta}><span></span><span></span><span></span></a>
+          </li>
+        </ul>
+        <div class="captions" aria-live="polite">
+          {works.map((w) => {
+            const Name = view === "work" && slug === w.slug ? "h1" : "h2";
+            return (
+              <article data-for={w.slug} data-on={at?.slug === w.slug ? "" : undefined}>
+                <Name>{w.name}<span>{w.what}</span></Name>
+                <p>{w.summary}</p>
+                <a class="pill" href={w.tour} target="_blank" rel="noopener noreferrer">{t.work.tour}</a>
+              </article>
+            );
+          })}
+          <article data-for="" data-on={!at ? "" : undefined}>
+            <h2>{t.work.yours}</h2>
+            <p>{t.work.yoursText}</p>
+            <a class="pill" href={`${localePath(locale, "/")}#say`} data-begin>{t.work.yoursCta}</a>
+          </article>
+        </div>
+        <button class="arrow prev" type="button" aria-label={t.work.prev} data-step="-1"><Icon name="ChevronLeft" stroke={2.2} /></button>
+        <button class="arrow next" type="button" aria-label={t.work.next} data-step="1"><Icon name="ChevronLeft" stroke={2.2} /></button>
+      </section>
+
+      <form class="dock" action={SITE.whatsappUrl} method="get" target="_blank" data-dock data-mode={view === "home" ? "demo" : "edit"}>
+        <div class="bar">
+          <div class="field">
+            <p class="ghost" aria-hidden="true"><span data-ghost>{view === "home" ? sentences[0] : ""}</span><i></i></p>
+            <textarea id="say" name="text" rows="1" maxlength="280" enterkeyhint="go" autocomplete="off" placeholder={view === "home" ? t.home.placeholder : t.work.find} aria-label={t.home.question} data-say></textarea>
+          </div>
+          <button class="pill turn" type="button" data-turn>{t.home.yourTurn}</button>
+          <button class="pill go" type="submit" aria-label={t.home.build}><Icon name="ArrowUp" stroke={2.4} /></button>
+          <a class="pill send" href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={t.home.sendLabel} data-send><Icon name="Message" stroke={2.3} />{t.home.send}</a>
+        </div>
+        <div class="under">
+          <ul class="asks" aria-label={t.home.asks}>
+            {t.answers.map((a) => <li><button type="button" data-ask-key={a.key}>{a.ask}</button></li>)}
+          </ul>
+          <p class="lead">{t.work.lead}</p>
+          <p class="after" aria-live="polite">
+            <span data-plain>{t.home.after}</span>{" "}
+            <span data-near hidden>{t.home.near} <a class="link" href={localePath(locale, "/demos/")} data-near-link></a></span>{" "}
+            <a class="link" href={`mailto:${SITE.email}`} data-mail={SITE.email} data-subject={t.home.mailSubject}>{t.home.byEmail}</a>
+          </p>
+        </div>
+      </form>
+    </main>
+    <Foot locale={locale} path={path} t={t} bare>
+      <div class="dots" role="group" aria-label={t.a11y.scenes} data-dots>
+        {sentences.map((s, i) => <button type="button" aria-label={s} aria-current={i === 0 ? "true" : undefined} data-dot><i></i></button>)}
+        <button class="toggle" type="button" aria-label={t.a11y.pause} data-pause={t.a11y.pause} data-play={t.a11y.play} data-toggle><Icon name="Pause" stroke={2.6} /><Icon name="Play" stroke={2.6} /></button>
+      </div>
+    </Foot>
+  </div>
+  <script>
+    import "../scripts/home";
+  </script>
+</Base>
+
+<style>
+  .home { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100svh; min-height: 34rem; overflow: clip; }
+  main { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+
+  /* Accueil : lueur, titre, verre, contenu des plaques, dans cet ordre. */
+  .hero { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; transition: opacity 0.5s ease, visibility 0.5s; }
+  .halo-box { z-index: 0; inset: 0; top: auto; height: calc(100% - 7rem); }
+  .title {
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    padding: clamp(0.25rem, 2svh, 1.75rem) 0 0;
+    text-align: center;
+    font-size: clamp(2.125rem, min(6.6vw, 7.4svh), 5rem);
+    font-weight: 600;
+    letter-spacing: -0.032em;
+    line-height: 1.07;
+    transform-origin: 50% 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .title:lang(zh) { letter-spacing: -0.01em; line-height: 1.2; }
+  .title span { display: block; height: 1lh; }
+  .title span:last-child { color: #8e8e93; }
+  .glass { position: fixed; inset: 0; z-index: 2; width: 100vw; height: 100svh; pointer-events: none; }
+  .scene { position: relative; z-index: 3; min-height: 0; margin: clamp(1.25rem, 4.2svh, 3rem) 0 0.875rem; touch-action: pan-y; cursor: grab; }
+  .scene:active { cursor: grabbing; }
+
+  /* Tant que le script n'a pas choisi entre le verre et le CSS, l'objet attend ; le titre, lui, est déjà là. */
+  @media (scripting: enabled) {
+    .home:not([data-ready]) .scene { opacity: 0; }
+    .home:not([data-ready]) .halo { opacity: 0; }
+  }
+
+  /* Réalisations : un rail où l'on passe d'un projet à l'autre, la fiche du projet central dessous. */
+  .work { position: absolute; inset: 0 0 var(--dock, 8rem); z-index: 4; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .home[data-view="home"] .work, .home[data-view="work"] .hero { opacity: 0; visibility: hidden; pointer-events: none; }
+  .home[data-view="home"] .work { transition: opacity 0.35s ease, visibility 0.35s; }
+  .home[data-view="work"] .work { transition: opacity 0.6s 0.25s ease; }
+  .rail {
+    --card: min(62vw, (100svh - 27rem) * 1.6);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--card) * 0.05);
+    padding: 0 calc(50vw - var(--card) / 2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    perspective: 1400px;
+    outline: none;
+  }
+  .work::before {
+    content: "";
+    position: absolute;
+    inset: -4rem 0 0;
+    background: radial-gradient(48% 46% at 50% 42%, rgb(70 160 200 / 0.26), rgb(90 80 200 / 0.1) 55%, transparent);
+    pointer-events: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .home[data-view="home"] .rail { display: none; } /* ses images ne se chargent qu'à l'ouverture */
+  .rail li { flex: none; width: var(--card); scroll-snap-align: center; }
+  .rail a { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: clamp(1rem, 2vw, 1.875rem); background: var(--panel); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 2.5rem 6rem rgb(0 0 0 / 0.7); transition: opacity 0.5s ease; }
+  .rail li:not([data-on]) a { opacity: 0.42; }
+  .rail img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  /* Les cartes tournent en approchant du centre : fait par le navigateur, sans script, là où il sait le faire. */
+  @supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* La variable empêche le compresseur CSS de fondre animation-timeline dans « animation », ce qui l'annulerait. */
+      .rail li { --along: view(inline); animation: turn linear both; animation-timeline: var(--along); }
+    }
+  }
+  @keyframes turn {
+    0% { transform: translateX(-16%) rotateY(-42deg) scale(0.78); }
+    50% { transform: none; }
+    100% { transform: translateX(16%) rotateY(42deg) scale(0.78); }
+  }
+  .yours a { position: relative; background: radial-gradient(80% 90% at 50% 60%, rgb(18 185 214 / 0.4), rgb(122 92 255 / 0.12) 60%, transparent), #07090a; }
+  .yours span { position: absolute; inset: 22% 31%; border-radius: 18%; box-shadow: inset 0 0 0 1.5px rgb(200 245 255 / 0.6), inset 0 0 40px rgb(120 225 245 / 0.25); transform: rotateX(56deg) rotateZ(-37deg) translate(calc(var(--k) * -14%), calc(var(--k) * -14%)); }
+  .yours span:nth-child(1) { --k: -1; }
+  .yours span:nth-child(2) { --k: 0; }
+  .yours span:nth-child(3) { --k: 1; }
+  .captions { display: grid; padding: 1.5rem var(--gutter) 0.5rem; text-align: center; }
+  .captions article { grid-area: 1 / 1; display: grid; justify-items: center; align-content: start; transition: opacity 0.35s ease, translate 0.6s var(--soft), visibility 0.35s; }
+  .captions article:not([data-on]) { opacity: 0; visibility: hidden; translate: 0 0.75rem; }
+  .captions :is(h1, h2) { font-size: clamp(1.625rem, 3.2svh, 2.25rem); letter-spacing: -0.032em; }
+  .captions :is(h1, h2) span { margin-left: 0.6rem; color: #8e8e93; }
+  .captions p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 46rem; margin: 0.5rem 0 1.125rem; font-size: 1rem; color: #c7c7cc; }
+  .arrow { position: absolute; top: calc(50% - 6rem); display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; font-size: 1.5rem; background: rgb(60 60 64 / 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); transition: background-color 0.2s ease, opacity 0.3s ease; }
+  .arrow:hover { background: rgb(90 90 95 / 0.8); }
+  .arrow[disabled] { opacity: 0; pointer-events: none; }
+  .prev { left: var(--gutter); }
+  .next { right: var(--gutter); rotate: 180deg; }
+
+  /* La barre : elle compose, elle répond, elle cherche. */
+  .dock { position: relative; z-index: 5; width: min(39rem, 100% - 2 * var(--gutter)); margin: 0 auto; }
+  .bar {
+    display: flex; align-items: center; gap: 0.5rem; min-height: 4rem; padding: 0.5rem 0.5rem 0.5rem 1.6rem; border-radius: 2rem;
+    background: rgb(44 44 48 / 0.66); backdrop-filter: saturate(1.9) blur(28px); -webkit-backdrop-filter: saturate(1.9) blur(28px);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .bar:focus-within { background: rgb(58 58 62 / 0.78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26), 0 1.5rem 4rem rgb(0 0 0 / 0.55); }
+  .field { position: relative; flex: 1; min-width: 0; display: grid; align-items: center; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -0.014em; }
+  .field > * { grid-area: 1 / 1; }
+  .ghost { pointer-events: none; text-wrap: wrap; }
+  .dock[data-mode="invite"] .ghost { color: #a1a1a6; }
+  .ghost i { display: inline-block; width: 2px; height: 1.1em; margin: 0 0 -0.18em 2px; border-radius: 1px; background: var(--cyan); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  textarea { width: 100%; max-height: 2.6em; padding: 0; border: 0; outline: 0; resize: none; background: none; caret-color: var(--cyan); field-sizing: content; scrollbar-width: none; line-height: inherit; cursor: text; }
+  textarea::placeholder { color: #a1a1a6; opacity: 1; }
+  .dock:is([data-mode="demo"], [data-mode="invite"]) textarea::placeholder { color: transparent; }
+  .dock:not([data-mode="demo"], [data-mode="invite"]) .ghost { display: none; }
+  .bar .pill { display: none; min-height: 3rem; }
+  .dock:is([data-mode="demo"], [data-mode="invite"]) .turn,
+  .dock:is([data-mode="edit"], [data-mode="answer"]) .go,
+  .dock[data-mode="done"] .send { display: inline-flex; }
+  .go { width: 3rem; padding: 0; font-size: 1.1875rem; }
+  .dock[data-mode="invite"] .turn { animation: nudge 1.4s 1.2s var(--soft) 2; }
+  @keyframes nudge { 40% { scale: 1.09; box-shadow: 0 0 0 0.4rem rgb(255 255 255 / 0.14); } }
+
+  .under { display: grid; min-height: 3.25rem; align-items: center; }
+  .under > * { grid-area: 1 / 1; transition: opacity 0.4s ease, visibility 0.4s; }
+  .asks { display: flex; justify-content: safe center; gap: 0.25rem; margin: 0 calc(50% - min(33rem, 50vw - var(--gutter))); overflow-x: auto; scrollbar-width: none; }
+  .asks button { min-height: 2.25rem; padding: 0 0.875rem; border-radius: 2rem; font-size: 0.875rem; letter-spacing: -0.006em; color: #b4b4ba; white-space: nowrap; transition: color 0.2s ease, background-color 0.2s ease; }
+  .asks button:hover, .asks button[aria-pressed="true"] { color: #fff; background: rgb(255 255 255 / 0.11); }
+  .after, .lead { margin: 0 calc(50% - min(26rem, 50vw - var(--gutter))); text-align: center; font-size: 0.875rem; line-height: 1.35; color: #b4b4ba; }
+  .after .link { white-space: nowrap; }
+  .after [data-mail] { margin-left: 0.6rem; }
+  .home[data-view="home"] .lead,
+  .dock:not([data-mode="done"]) .after, .dock[data-mode="done"] .asks, .home[data-view="work"] .asks { opacity: 0; visibility: hidden; }
+
+  /* Points et pause : on sait où on en est, on choisit, on arrête. */
+  .dots { display: flex; align-items: center; margin-right: -0.4rem; transition: opacity 0.4s ease; }
+  .home[data-view="work"] .dots { opacity: 0; visibility: hidden; }
+  .dots button { display: grid; place-items: center; height: 1.75rem; min-width: 1.5rem; padding: 0 0.3rem; }
+  .dots i { position: relative; display: block; width: 0.4375rem; height: 0.4375rem; border-radius: 1rem; background: rgb(255 255 255 / 0.3); overflow: hidden; transition: width 0.5s var(--soft), background-color 0.3s ease; }
+  .dots button:hover i { background: rgb(255 255 255 / 0.6); }
+  .dots button[aria-current] i { width: 1.75rem; }
+  .dots button[aria-current] i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .dots button[aria-current] i::after { translate: -100% 0; }
+    .dots[data-live] button[aria-current] i::after { animation: fill 5.6s linear both; }
+    :global(html[data-paused]) .dots button[aria-current] i::after { animation-play-state: paused; }
+  }
+  @keyframes fill { from { translate: -75% 0; } to { translate: 0 0; } }
+  .toggle { font-size: 0.9375rem; color: #d2d2d7; margin-left: 0.25rem; }
+  .toggle:hover { color: #fff; }
+  .toggle :global(svg:last-child), :global(html[data-paused]) .toggle :global(svg:first-child) { display: none; }
+  :global(html[data-paused]) .toggle :global(svg:last-child) { display: block; }
+
+  @media (max-width: 760px) {
+    .home { min-height: 32rem; }
+    .title { --size: clamp(1.25rem, 7.1vw, 2.75rem); width: 100%; height: calc(var(--size) * 2.24 + 0.5rem); padding: 0.5rem var(--gutter) 0; font-size: var(--size); line-height: 1.12; }
+    /* Avant qu'un logiciel n'arrive, le titre prend toute la largeur ; la place réservée, elle, ne change pas. */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .title[data-big] { font-size: min(12vw, 7.4svh); line-height: 1.04; letter-spacing: -0.042em; white-space: normal; }
+    .title[data-big] span { height: auto; text-wrap: balance; }
+    .title[data-big]:lang(zh) { font-size: min(11vw, 7svh); line-height: 1.25; letter-spacing: 0; }
+    }
+    .halo-box { height: calc(100% - 4.5rem); }
+    .halo { font-size: min(calc(100cqw / 62), calc(100cqh / 62)); }
+    .scene { margin: clamp(1.25rem, 4svh, 2.25rem) 0 0.75rem; }
+    .bar { padding-left: 1.25rem; }
+    .field { font-size: 1rem; min-height: 2.6em; }
+    .asks { justify-content: flex-start; margin: 0 calc(-1 * var(--gutter)); padding: 0 calc(var(--gutter) - 0.5rem); }
+    .after, .lead { font-size: 0.8125rem; }
+    .dots button { min-width: 1.25rem; padding: 0 0.2rem; }
+    .rail { --card: min(84vw, (100svh - 27rem) * 1.6); }
+    .captions { padding-top: 0.5rem; }
+    .captions :is(h1, h2) span { display: block; margin: 0.15rem 0 0; font-size: 1.0625rem; letter-spacing: -0.015em; }
+    .captions p { font-size: 0.9375rem; -webkit-line-clamp: 3; }
+    .arrow { display: none; }
+  }
+  @media (max-width: 350px) {
+    .dots button { min-width: 1rem; padding: 0 0.1rem; }
+  }
+  /* Animations réduites : rien ne défile tout seul, la pause n'a plus d'objet. */
+  @media (prefers-reduced-motion: reduce) {
+    .dots .toggle { display: none; }
+  }
+  /* Écran très bas (téléphone couché) : la page défile plutôt que de couper l'objet. */
+  @media (max-height: 34rem) and (min-width: 761px) {
+    .home { height: auto; min-height: 0; }
+    .scene { height: 26rem; }
+    .rail { --card: 24rem; }
+    .work { position: relative; inset: 0; }
+    .home[data-view="home"] .work, .home[data-view="work"] .hero { display: none; }
+  }
+  /* Sans JavaScript : le champ et l'envoi direct vers WhatsApp suffisent. */
+  @media (scripting: none) {
+    .ghost, .dock[data-mode] .bar .turn, .dots, .asks, .arrow { display: none; }
+    .dock .bar .go { display: inline-flex; }
+    .dock[data-mode] textarea::placeholder { color: #a1a1a6; }
+  }
+</style>
