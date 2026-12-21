@@ -10,8 +10,8 @@ interface Props {
   path: string;
   title: string;
   description: string;
-  ogTitle?: string;
-  ogDescription?: string;
+  /** Image de partage propre à la page (sinon celle de la langue). */
+  ogImage?: string;
   noindex?: boolean;
   /** Données structurées schema.org (JSON-LD). */
   jsonLd?: Record<string, unknown>[];
@@ -19,17 +19,17 @@ interface Props {
   alternates?: boolean;
 }
 
-const { locale, path, title, description, ogTitle = title, ogDescription = description, noindex = false, jsonLd = [], alternates = true } = Astro.props;
+const { locale, path, title, description, ogImage: image, noindex = false, jsonLd = [], alternates = true } = Astro.props;
 const meta = LOCALE_META[locale];
 const canonical = new URL(localePath(locale, path), SITE.url).href;
-const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
+const ogImage = new URL(image ?? `/og/${locale}.png`, SITE.url).href;
 ---
 
 <!doctype html>
 <html lang={meta.htmlLang} dir="ltr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {
@@ -48,17 +48,17 @@ const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={ogTitle} />
-    <meta property="og:description" content={ogDescription} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogTitle} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={title} />
     <meta property="og:locale" content={meta.ogLocale} />
     {LOCALES.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={LOCALE_META[l].ogLocale} />)}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitle} />
-    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
     <meta name="theme-color" content="#000000" />
@@ -71,7 +71,7 @@ const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
     <Font cssVariable="--font-inter" />
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
   </head>
-  <body class="bg-black font-sans">
+  <body>
     <slot />
   </body>
 </html>

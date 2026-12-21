@@ -1,0 +1,143 @@
+---
+import Icon from "../Icon.astro";
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Un campus : on cherche avec ses mots, le bâtiment s'allume, le document s'ouvre à la bonne page. */
+interface Props { t: CollectionEntry<"scenes">["data"]["sites"]; plate: Plate }
+const { t, plate } = Astro.props;
+
+// La carte en volume, calculée au build : projection isométrique de quelques bâtiments.
+const OX = 585, OY = 18, K = 30;
+const P = (x: number, y: number, z = 0) => `${(OX + (x - y) * K * 0.866).toFixed(1)},${(OY + (x + y) * K * 0.5 - z * K).toFixed(1)}`;
+const flat = (x: number, y: number, w: number, d: number) => [P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)].join(" ");
+type Box = [x: number, y: number, w: number, d: number, h: number];
+const box = ([x, y, w, d, h]: Box) => ({
+  shadow: [P(x, y + d), P(x + w, y + d), P(x + w + h * 0.75, y + d + h * 0.2), P(x + w + h * 0.75, y + h * 0.2), P(x + w, y)].join(" "),
+  top: [P(x, y, h), P(x + w, y, h), P(x + w, y + d, h), P(x, y + d, h)].join(" "),
+  left: [P(x, y + d, h), P(x + w, y + d, h), P(x + w, y + d), P(x, y + d)].join(" "),
+  right: [P(x + w, y, h), P(x + w, y + d, h), P(x + w, y + d), P(x + w, y)].join(" "),
+  // Une ligne de fenêtres par niveau, sur les deux façades visibles.
+  floors: Array.from({ length: Math.floor(h / 0.55) }, (_, i) => {
+    const z = 0.32 + i * 0.55;
+    return [`${P(x + 0.18, y + d, z)} ${P(x + w - 0.18, y + d, z)}`, `${P(x + w, y + d - 0.18, z)} ${P(x + w, y + 0.18, z)}`];
+  }).flat(),
+});
+const before: Box[] = [[1.5, 1.2, 4.6, 1.7, 1.3], [8, 0.6, 1.8, 4.4, 1.9], [12, 0.4, 3.6, 1.8, 1], [1.2, 5, 1.8, 4.2, 1.6]];
+const target: Box[] = [[5, 5.6, 5, 1.8, 2.3], [5, 7.4, 1.8, 2.8, 2.3]];
+const after: Box[] = [[13, 4.4, 1.9, 5, 1.4], [9.2, 9.6, 2.6, 2.2, 0.9], [2.4, 11.6, 4.8, 1.8, 1.7], [13.6, 11.4, 3.6, 1.8, 1.2], [9, 14, 3.8, 1.7, 1.5], [1.6, 18.4, 4.6, 1.8, 1.2], [6.6, 16.6, 1.8, 4.4, 1.6], [10.6, 18.6, 4.4, 1.8, 1], [15.4, 15, 1.8, 3.6, 1.4]];
+const trees: [number, number, number][] = [[4, 4, 1], [4.6, 4.2, 0.8], [7.4, 4.4, 0.9], [11, 5.8, 1], [11.4, 7, 0.8], [11.2, 8.2, 1], [8.2, 8.6, 0.9], [8, 11.4, 1.1], [8.2, 12.6, 0.8], [12.6, 10.6, 0.9], [1, 10.4, 1], [0.6, 4, 0.8], [16, 9, 1], [16.4, 6.4, 0.9], [13.4, 14.2, 1], [6.4, 0.6, 0.8], [10.8, 2.8, 0.9], [0.2, 13.4, 0.9], [3.4, 16.6, 1], [4.4, 16.4, 0.8], [1.6, 21, 1], [9.4, 17.6, 0.9], [9.2, 21.4, 1], [13.6, 16.4, 0.8], [5.4, 21.4, 0.9]];
+const lawns: [number, number, number, number][] = [[7.1, 7.7, 3.4, 1.6], [0.4, 3.4, 6.6, 1.2], [10.4, 5.2, 1.8, 3.8], [7.6, 10.4, 1.2, 3.2], [12.4, 10, 5, 1]];
+
+// Du fond vers l'avant : ce qui est derrière le bâtiment cherché se dessine avant lui, le reste après.
+type Item = { at: number; box?: Box; tree?: [number, number, number] };
+const items: Item[] = [
+  ...[...before, ...after].map((b) => ({ at: b[0] + b[2] / 2 + b[1] + b[3] / 2, box: b })),
+  ...trees.map((tree) => ({ at: tree[0] + tree[1], tree })),
+].sort((a, b) => a.at - b.at);
+const cut = 14;
+const layers = [items.filter((i) => i.at < cut), items.filter((i) => i.at >= cut)];
+---
+
+{plate === "main" && (
+  <svg class="map" viewBox="0 0 1000 580" preserveAspectRatio="xMidYMid slice">
+    <g fill="#d3dfb9">{lawns.map((l) => <polygon points={flat(...l)} />)}</g>
+    <g fill="#f8f9f4">
+      <polygon points={flat(-14, 10.6, 44, 0.75)} />
+      <polygon points={flat(11.9, -14, 0.75, 44)} />
+      <polygon points={flat(-14, 3.2, 26, 0.4)} />
+      <polygon points={flat(3.6, 3.2, 0.4, 22)} />
+    </g>
+    {layers.map((list, layer) => (
+      <>
+        {layer === 1 && (
+          <g class="hit">
+            {target.map((b) => <polygon class="sh" points={box(b).shadow} />)}
+            <g data-a="up">
+              {target.map((b) => { const f = box(b); return <><polygon class="l" points={f.left} /><polygon class="r" points={f.right} /><polygon class="t" points={f.top} />{f.floors.map((p) => <polyline points={p} />)}</>; })}
+            </g>
+          </g>
+        )}
+        {list.map(({ box: b, tree }) => {
+          if (b) {
+            const f = box(b);
+            return <><polygon class="sh" points={f.shadow} /><polygon class="l" points={f.left} /><polygon class="r" points={f.right} /><polygon class="t" points={f.top} />{f.floors.map((p) => <polyline points={p} />)}</>;
+          }
+          const [x, y, s] = tree!;
+          const [cx, cy] = P(x, y).split(",").map(Number) as [number, number];
+          return <><ellipse cx={cx + 7} cy={cy + 1} rx={11 * s} ry={5 * s} fill="#5c7040" fill-opacity=".22" /><circle cx={cx} cy={cy - 9 * s} r={9.5 * s} fill="#7fa05a" /><circle cx={cx - 2.5 * s} cy={cy - 12 * s} r={5.5 * s} fill="#9dbb74" /></>;
+        })}
+      </>
+    ))}
+  </svg>
+)}
+
+{plate === "strip" && <p class="search"><Icon name="Search" stroke={2.4} /><span data-a="type">{t.query}</span></p>}
+
+{plate === "side" && (
+  <div class="docs">
+    <p><b>{t.building}</b><span>{t.buildingSub}</span></p>
+    <ul>{t.docs.map(([name, meta], i) => <li class={`d${i}`}><i><Icon name="Document" /></i><div><b>{name}</b><span>{meta}</span></div></li>)}</ul>
+  </div>
+)}
+
+{plate === "chip" && <div class="ui-chip"><i><Icon name="Check" stroke={2.6} /></i><div><b>{t.chip}</b><span>{t.chipSub}</span></div></div>}
+
+<style>
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sh { fill: #7d8a63; fill-opacity: 0.28; }
+  .l { fill: #dcdfd1; }
+  .r { fill: #c3c8b4; }
+  .t { fill: #fff; }
+  polyline { fill: none; stroke: #6f7a5c; stroke-opacity: 0.34; stroke-width: 3.4; stroke-dasharray: 5 4; }
+  .hit .l { fill: #7fc02c; }
+  .hit .r { fill: #5f991b; }
+  .hit .t { fill: #c4f277; }
+  .hit polyline { stroke: #2f5206; stroke-opacity: 0.45; }
+  [data-a="up"] { --k: a-up; --d: 0.95s; --t: 0.8s; }
+  .search { position: absolute; inset: 0; display: flex; align-items: center; gap: 1em; padding: 0 1.9em; color: #6e6e73; }
+  .search :global(svg) { flex: none; width: 2em; height: 2em; }
+  .search span { font-size: 1.55em; color: #1d1d1f; white-space: nowrap; }
+  [data-a="type"] { --k: a-type; --t: 0.8s; --e: steps(22, end); --d: 0.1s; }
+  .docs { position: absolute; inset: 0; padding: 2em 1em; }
+  .docs p { padding: 0 1em 1.4em; }
+  .docs p b { display: block; font-size: 2.2em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .docs p span { font-size: 1.3em; color: #6e6e73; }
+  .docs li { display: flex; align-items: center; gap: 1.1em; padding: 1.15em 1em; border-radius: 1.1em; }
+  .docs li i { flex: none; width: 3.4em; height: 3.4em; border-radius: 0.9em; display: grid; place-items: center; background: #f0f2ea; color: #55692f; }
+  .docs li i :global(svg) { width: 1.9em; height: 1.9em; }
+  .docs li b, .docs li span { display: block; white-space: nowrap; }
+  .docs li b { font-size: 1.4em; font-weight: 600; }
+  .docs li span { font-size: 1.25em; color: #6e6e73; }
+  .docs li.d1 { background: #e8f6cd; }
+  .docs .d1 i { background: #6aa51f; color: #fff; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .on .d1 { animation: pick 0.4s 1.45s ease both paused; }
+    .on .hit :is(.l, .r, .t) { animation: 0.5s 0.95s ease both paused; }
+    .on .hit .l { animation-name: off-l; }
+    .on .hit .r { animation-name: off-r; }
+    .on .hit .t { animation-name: off-t; }
+    :global(.stage[data-live]) .on :is(.d1, .hit .l, .hit .r, .hit .t) { animation-play-state: running; }
+    :global(.stage[data-paused]) .on :is(.d1, .hit .l, .hit .r, .hit .t) { animation-play-state: paused; }
+  }
+  @keyframes pick { from { background: transparent; } }
+  @keyframes off-l { from { fill: #dcdfd1; } }
+  @keyframes off-r { from { fill: #c3c8b4; } }
+  @keyframes off-t { from { fill: #fff; } }
+  @keyframes a-up { from { transform: none; } 45% { transform: translateY(-14px); } }
+  @keyframes a-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @media (max-width: 760px) {
+    .map { transform: translateY(3.8em) scale(1.2); }
+    .search { padding: 0 1.4em; }
+    .search span { font-size: 1.4em; }
+    .docs { padding: 1.1em 0.7em; }
+    .docs p { display: flex; align-items: baseline; gap: 0.8em; padding: 0 0.8em 0.6em; }
+    .docs p b { font-size: 1.7em; }
+    .docs p span { font-size: 1.15em; }
+    .docs li { padding: 0.5em 0.8em; gap: 0.9em; }
+    .docs li i { width: 2.8em; height: 2.8em; border-radius: 0.8em; }
+    .docs li div { flex: 1; display: flex; justify-content: space-between; align-items: baseline; }
+    .docs li b { font-size: 1.3em; }
+    .docs li span { font-size: 1.15em; }
+  }
+</style>

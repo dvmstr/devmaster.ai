@@ -18,6 +18,3 @@ export const SITE = {
     } satisfies Record<Locale, string>,
   },
 } as const;
-
-/** Sections de la page d'accueil, dans l'ordre (ancres de navigation). */
-export const SECTION_IDS = ["solutions", "process", "results", "cta-final"] as const;

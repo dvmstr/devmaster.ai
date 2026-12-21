@@ -1,0 +1,87 @@
+---
+import { getEntry } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Nav from "../../../components/Nav.astro";
+import Foot from "../../../components/Foot.astro";
+import Card from "../../../components/Card.astro";
+import Slabs from "../../../components/Slabs.astro";
+import { localePath, localeStaticPaths, type Locale } from "../../../lib/i18n";
+import { showcaseDemos } from "../../../lib/demos";
+import { SOLUTION_KEYS } from "../../../lib/solutions";
+
+/**
+ * Toutes les réalisations, lues au portail dans l'ordre choisi là-bas. Le filtre est en CSS pur (:has) : une règle par
+ * besoin, et seulement les besoins qu'au moins une réalisation couvre.
+ */
+export const getStaticPaths = localeStaticPaths;
+const { locale } = Astro.props as { locale: Locale };
+const t = (await getEntry("site", locale))!.data;
+const demos = await showcaseDemos();
+const keys = SOLUTION_KEYS.filter((k) => demos.some((d) => d.solutions.includes(k)));
+---
+
+<Base locale={locale} path="/demos/" title={t.work.metaTitle} description={t.work.lead}>
+  <a href="#content" class="sr-only skip pill">{t.a11y.skipToContent}</a>
+  <Nav locale={locale} path="/demos/" t={t} />
+  <main id="content">
+    <header>
+      <h1>{t.work.title}</h1>
+      <p>{t.work.lead}</p>
+    </header>
+    {demos.length > 0 && keys.length > 1 && (
+      <fieldset class="filter">
+        <legend class="sr-only">{t.work.filter}</legend>
+        <label><input type="radio" name="need" value="all" checked /><span>{t.work.all}</span></label>
+        {keys.map((k) => <label><input type="radio" name="need" value={k} /><span>{t.solutions[k]}</span></label>)}
+      </fieldset>
+    )}
+    <ul class="grid">
+      {demos.map((d, i) => <li data-needs={d.solutions.join(" ")}><Card demo={d} locale={locale} eager={i < 2} /></li>)}
+      <li class:list={["yours", demos.length % 2 === 0 && "wide"]}>
+        <a class="step" href={`${localePath(locale, "/")}#say`}>
+          <div class="pane"><Slabs kind="open" /></div>
+          <h2>{t.work.yours}</h2>
+          <p class="link">{t.work.yoursCta}</p>
+        </a>
+      </li>
+    </ul>
+  </main>
+  <Foot locale={locale} path="/demos/" t={t} />
+</Base>
+
+<style>
+  main { max-width: 77.5rem; margin: 0 auto; padding: 0 var(--gutter); }
+  header { padding: clamp(3rem, 9vw, 6.5rem) 0 clamp(2rem, 4vw, 3rem); }
+  h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); letter-spacing: -0.045em; }
+  header p { max-width: 34rem; margin-top: 1.25rem; font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.4; color: var(--soft-text); }
+  .filter { display: flex; gap: 0.5rem; margin: 0 calc(-1 * var(--gutter)) 2.5rem; padding: 0.25rem var(--gutter); border: 0; overflow-x: auto; scrollbar-width: none; }
+  .filter label { flex: none; }
+  .filter input { position: absolute; opacity: 0; pointer-events: none; }
+  .filter span { display: flex; align-items: center; height: 2.75rem; padding: 0 1.125rem; border-radius: 2rem; font-size: 0.9375rem; background: rgb(255 255 255 / 0.09); color: #d2d2d7; cursor: pointer; transition: background-color 0.25s ease, color 0.25s ease; }
+  .filter span:hover { background: rgb(255 255 255 / 0.16); }
+  .filter input:checked + span { background: var(--text); color: #000; font-weight: 500; }
+  .filter input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 2.6vw, 2rem); }
+  main:has([value="emails"]:checked) li:not([data-needs~="emails"], .yours),
+  main:has([value="leads"]:checked) li:not([data-needs~="leads"], .yours),
+  main:has([value="chatbots"]:checked) li:not([data-needs~="chatbots"], .yours),
+  main:has([value="crm"]:checked) li:not([data-needs~="crm"], .yours),
+  main:has([value="social"]:checked) li:not([data-needs~="social"], .yours),
+  main:has([value="documents"]:checked) li:not([data-needs~="documents"], .yours),
+  main:has([value="reporting"]:checked) li:not([data-needs~="reporting"], .yours),
+  main:has([value="recruitment"]:checked) li:not([data-needs~="recruitment"], .yours) { display: none; }
+  /* Seule sur sa ligne (nombre pair de réalisations, sans filtre), elle prend toute la largeur. */
+  @media (min-width: 761px) {
+    main:not(:has(input:checked:not([value="all"]))) .wide { grid-column: 1 / -1; }
+    main:not(:has(input:checked:not([value="all"]))) .wide .pane { aspect-ratio: 5 / 2; }
+  }
+  .yours a { display: block; }
+  .pane { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 1.75rem; background: radial-gradient(90% 80% at 50% 70%, rgb(18 185 214 / 0.42), rgb(18 185 214 / 0.05) 75%), #07090a; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+  .yours h2 { margin-top: 1.25rem; font-size: 1.5rem; letter-spacing: -0.024em; }
+  .yours p { margin-top: 0.25rem; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .pane { border-radius: 1.375rem; }
+    .yours h2 { margin-top: 1rem; font-size: 1.3125rem; }
+  }
+</style>

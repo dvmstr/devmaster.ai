@@ -1,0 +1,95 @@
+---
+import Icon from "../Icon.astro";
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Un atelier : une machine s'arrête, le planning se réorganise, la livraison tient. */
+interface Props { t: CollectionEntry<"scenes">["data"]["production"]; plate: Plate }
+const { t, plate } = Astro.props;
+---
+
+{plate === "base" && <div class="ui-bar"><i><Icon name="Gantt" stroke={2.6} /></i><b>{t.app}</b><span>{t.tab}</span><u></u></div>}
+
+{plate === "strip" && <ul class="kpis">{t.kpis.map(([label, value]) => <li><b>{value}</b><span>{label}</span></li>)}</ul>}
+
+{plate === "side" && (
+  <div class="kept"><i data-a="pop"><Icon name="Check" stroke={2.8} /></i><div><b>{t.side}</b><span>{t.sideSub}</span></div></div>
+)}
+
+{plate === "main" && (
+  <div class="gantt">
+    <ol class="days">{t.days.map((d) => <li>{d}</li>)}</ol>
+    <ul class="rows">{t.machines.map((m) => <li><span>{m}</span></li>)}</ul>
+    <div class="bars">
+      <i class="b0">{t.orders[0]}</i>
+      <i class="b2">{t.orders[2]}</i>
+      <i class="b3">{t.orders[3]}</i>
+      <i class="b4">{t.orders[4]}</i>
+      <i class="b5">{t.orders[5]}</i>
+      <i class="b6">{t.orders[6]}</i>
+      <i class="down" data-a="fade"></i>
+      <div class="mover"><i class="b1">{t.orders[1]}</i></div>
+      <u></u>
+    </div>
+  </div>
+)}
+
+{plate === "chip" && <div class="ui-chip"><i class="alert"><Icon name="Alert" stroke={2.3} /></i><div><b>{t.chip}</b><span>{t.chipSub}</span></div></div>}
+
+<style>
+  .ui-bar, .kpis, .kept, .gantt { color: #f5f5f7; }
+  .kpis { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
+  .kpis li { padding: 0 2.2em; border-left: 0.1em solid #3a3b42; }
+  .kpis li:first-child { border: 0; }
+  .kpis b { display: block; font-size: 3.4em; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpis span { font-size: 1.3em; color: #a1a1a8; }
+  .kept { position: absolute; inset: 0; display: flex; align-items: center; gap: 1.4em; padding: 0 2.2em; }
+  .kept i { flex: none; width: 4em; height: 4em; border-radius: 50%; background: #30d158; color: #06280f; display: grid; place-items: center; --d: 2.75s; }
+  .kept i :global(svg) { width: 2.2em; height: 2.2em; }
+  .kept b, .kept span { display: block; }
+  .kept b { font-size: 1.6em; font-weight: 600; }
+  .kept span { font-size: 1.3em; color: #a1a1a8; }
+  .gantt { position: absolute; inset: 0; --l: 13em; --t: 5em; }
+  .days { position: absolute; inset: 0 0 auto var(--l); height: var(--t); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+  .days li { font-size: 1.3em; color: #a1a1a8; padding-left: 0.8em; }
+  .rows { position: absolute; inset: var(--t) 0 0; display: grid; grid-template-rows: repeat(4, 1fr); }
+  .rows li { display: flex; align-items: center; padding-left: 2.2em; border-top: 0.1em solid #2f3037; }
+  .rows span { font-size: 1.4em; font-weight: 500; }
+  .bars { position: absolute; inset: var(--t) 0 0 var(--l); background: repeating-linear-gradient(90deg, #2f3037 0 0.1em, transparent 0.1em 20%); }
+  .bars i { position: absolute; height: 17%; display: flex; align-items: center; padding: 0 0.8em; border-radius: 0.65em; font-size: 1.3em; font-weight: 500; font-style: normal; background: #38507e; color: #dbe7ff; overflow: hidden; white-space: nowrap; }
+  .b0 { left: 0; width: 28%; top: 4%; }
+  .b1 { left: 40%; width: 26%; top: 54%; }
+  .b2 { left: 6%; width: 38%; top: 29%; }
+  .b3 { left: 47%; width: 33%; top: 29%; }
+  .b4 { left: 0; width: 34%; top: 54%; }
+  .b5 { left: 30%; width: 30%; top: 79%; }
+  .b6 { left: 72%; width: 25%; top: 79%; }
+  .bars .b1 { background: #2f7bff; color: #fff; box-shadow: 0 0.6em 2em rgb(20 80 220 / 0.5); }
+  .bars .down { left: 31%; width: 69%; top: 4%; background: repeating-linear-gradient(-45deg, #5b262b 0 0.7em, #3a1f23 0.7em 1.4em); box-shadow: inset 0 0 0 0.12em #a33b42; --d: 0.45s; }
+  .mover { position: absolute; inset: 0; }
+  .bars u { position: absolute; top: -1em; bottom: 0; left: 31%; width: 0.16em; background: #ff5a5f; border-radius: 1em; }
+  .bars u::before { content: ""; position: absolute; top: -0.35em; left: -0.42em; width: 1em; height: 1em; border-radius: 50%; background: #ff5a5f; }
+  .ui-chip .alert { background: #ff453a; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .on .mover { animation: move 1.1s 1.75s var(--assemble) both paused; }
+    :global(.stage[data-live]) .on .mover { animation-play-state: running; }
+    :global(.stage[data-paused]) .on .mover { animation-play-state: paused; }
+  }
+  @keyframes move { from { translate: 0 -50%; } }
+  @media (max-width: 760px) {
+    .kpis li { padding: 0 1.4em; }
+    .kpis b { font-size: 2.6em; }
+    .kpis span { font-size: 1.15em; white-space: nowrap; }
+    .kept { padding: 0 1.4em; gap: 1em; }
+    .kept i { width: 3em; height: 3em; }
+    .kept i :global(svg) { width: 1.7em; height: 1.7em; }
+    .kept b { font-size: 1.4em; }
+    .kept span { font-size: 1.2em; }
+    .kept div { display: flex; gap: 0.8em; align-items: baseline; }
+    .gantt { --l: 8.6em; --t: 3.4em; }
+    .days li { font-size: 1.15em; padding-left: 0.5em; }
+    .rows li { padding-left: 1.2em; }
+    .rows span { font-size: 1.2em; }
+    .bars i { padding: 0 0.5em; border-radius: 0.55em; font-size: 1.1em; }
+  }
+</style>

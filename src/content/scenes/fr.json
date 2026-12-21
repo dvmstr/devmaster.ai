@@ -1,0 +1,74 @@
+{
+  "quote": {
+    "sentence": "Je passe mes soirées à faire des devis.",
+    "app": "Atelier Morel", "tab": "Devis 214",
+    "product": "Bibliothèque du salon", "size": "240 × 210 cm",
+    "woods": ["Chêne", "Noyer", "Frêne"],
+    "lines": [["Modules", "4"], ["Portes basses", "4"], ["Livraison et pose", "1 jour"]],
+    "total": "Total TTC", "sign": "Bon pour accord", "chip": "Devis envoyé", "chipSub": "Prêt avant la fin de l'appel",
+    "mini": "Devis", "miniValue": "3 980 €"
+  },
+  "messages": {
+    "sentence": "Mes clients m'écrivent la nuit et le week-end.",
+    "app": "Maison Rivage", "tab": "Messages",
+    "people": [["Léa Renard", "Nous arriverons vers minuit"], ["Paul Tanaka", "Merci, à demain !"], ["Inês Costa", "Le petit-déjeuner est à…"], ["Hugo Blin", "Parfait, bonne journée"]],
+    "when": "Dimanche, 23:14",
+    "in": "Bonsoir, notre train a du retard. Nous arriverons vers minuit, c'est possible ?",
+    "out": "Bien sûr, Léa. Voici votre code d'accès. Nous laissons la lumière allumée.",
+    "auto": "Répondu automatiquement", "room": "Chambre 12", "roomSub": "2 nuits, 2 personnes", "code": "Code d'entrée",
+    "chip": "Répondu en 6 secondes", "chipSub": "Vous dormiez",
+    "mini": "Messages", "miniValue": "Tous répondus"
+  },
+  "production": {
+    "sentence": "Je ne sais jamais où en est l'atelier.",
+    "app": "Atelier Nord", "tab": "Production",
+    "kpis": [["En cours", "12"], ["Terminées", "38"], ["En retard", "0"]],
+    "days": ["Lun", "Mar", "Mer", "Jeu", "Ven"],
+    "machines": ["Presse 1", "Presse 2", "Presse 3", "Montage"],
+    "orders": ["Boîtiers", "Capots", "Poignées", "Charnières", "Supports", "Lot 2041", "Lot 2044"],
+    "chip": "Presse 1 en panne", "chipSub": "Capots déplacés sur la presse 3",
+    "side": "Livraison tenue", "sideSub": "Vendredi, comme prévu",
+    "mini": "Production", "miniValue": "À l'heure"
+  },
+  "sites": {
+    "sentence": "Retrouver un plan me prend la matinée.",
+    "app": "Campus des Tilleuls", "tab": "Patrimoine",
+    "query": "chaufferie bâtiment C",
+    "building": "Bâtiment C", "buildingSub": "Laboratoires, 1987",
+    "docs": [["Plan du sous-sol", "PDF, 2024"], ["Diagnostic amiante", "Page 12"], ["Contrat de chauffage", "Jusqu'en 2028"]],
+    "chip": "Trouvé, page 12", "chipSub": "Chaufferie, local 003",
+    "mini": "Documents", "miniValue": "Trouvé, page 12"
+  },
+  "invoices": {
+    "sentence": "Je recopie mes factures à la main.",
+    "app": "Comptoir Lamy", "tab": "Factures",
+    "supplier": "Transports Delmas", "number": "F-1182", "invoice": "Facture", "date": "3 mars",
+    "items": [["Livraison Nantes", "640 €"], ["Livraison Rennes", "524 €"], ["Livraison Rennes", "524 €"]],
+    "total": "Total", "totalValue": "1 688 €",
+    "cols": ["Fournisseur", "Montant", "État"],
+    "rows": [["Transports Delmas", "1 688 €", "À revoir"], ["Papeterie Ora", "212 €", "Classée"], ["Bois du Léman", "3 450 €", "Classée"], ["Énergie Sud", "894 €", "Classée"]],
+    "read": "Lue et classée",
+    "chip": "Une ligne facturée deux fois", "chipSub": "524 € à récupérer",
+    "mini": "Factures", "miniValue": "Lues et classées"
+  },
+  "followups": {
+    "sentence": "J'oublie de relancer mes prospects.",
+    "app": "Studio Carmin", "tab": "Prospects",
+    "cols": ["À relancer", "En discussion", "Signé"],
+    "cards": [["Galerie Orphée", "4 200 €"], ["Hôtel Belair", "9 600 €"], ["Maison Tosca", "2 900 €"], ["Domaine Vial", "7 500 €"], ["Café Lumen", "3 100 €"]],
+    "mail": "Bonjour Anna, avez-vous pu regarder notre proposition ? Je peux vous appeler jeudi.",
+    "mailTo": "À Anna, Galerie Orphée",
+    "chip": "Anna a répondu", "chipSub": "Rendez-vous jeudi, 10:00",
+    "mini": "Relances", "miniValue": "Aucun oubli"
+  },
+  "report": {
+    "sentence": "Je refais les mêmes tableaux chaque lundi.",
+    "app": "Maison Aubin", "tab": "La semaine",
+    "headline": "Semaine en hausse, portée par Nantes.",
+    "revenue": "Ventes de la semaine", "days": ["L", "M", "M", "J", "V", "S", "D"],
+    "shops": [["Nantes", "21 400 €"], ["Rennes", "15 900 €"], ["Angers", "10 910 €"]],
+    "chip": "Reçu lundi à 7:00", "chipSub": "Avant votre premier café",
+    "mini": "Chiffres", "miniValue": "Lundi, 7:00"
+  },
+  "you": { "app": "Votre logiciel", "line": "Celui-ci n'existe pas encore.", "sub": "C'est justement notre métier." }
+}

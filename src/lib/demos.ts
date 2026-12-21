@@ -1,20 +1,18 @@
 import { z } from "astro/zod";
+import { SOLUTION_KEYS, type SolutionKey } from "./solutions";
 
 /**
- * The « Démos » section comes entirely from the client portal, the only source of the demos: which ones,
+ * The « Réalisations » pages (/demos/) come entirely from the client portal, the only source of the demos: which ones,
  * their order (« Réorganiser »), name, sector, summary, solutions and visual are set in the portal admin
  * (Catalogue → a demo → « Site devmaster.ai »), and each save there rebuilds this site through its Netlify
  * build hook. The build reads them here, once: GET https://portal.devmaster.ai/api/showcase (public, no
- * token — it is exactly what this page publishes). This repository keeps no copy.
+ * token — it is exactly what these pages publish). This repository keeps no copy.
  *
  * If the portal cannot be read, or lists no demo: the Netlify production build FAILS (Netlify keeps the
- * site online as it was — never a site without its demos); elsewhere (local dev, previews) the section is
+ * site online as it was — never a site without its demos); elsewhere (local dev, previews) the list is
  * built empty, with a warning. PORTAL_URL overrides the portal (a local one, e.g. http://localhost:3000).
  */
 export const PORTAL = process.env.PORTAL_URL?.replace(/\/+$/, "") || "https://portal.devmaster.ai";
-
-/** Keys of the « Solutions » section, in its order — the same list as the portal (src/config/showcase.ts). */
-export const SOLUTION_KEYS = ["emails", "leads", "chatbots", "crm", "social", "documents", "reporting", "recruitment"] as const;
 
 const localized = z.object({ en: z.string(), fr: z.string(), zh: z.string() });
 const demo = z.object({
@@ -23,7 +21,7 @@ const demo = z.object({
   industry: localized,
   summary: localized,
   /** Unknown keys (a solution the site does not have yet) are ignored. */
-  solutions: z.array(z.string()).transform((keys) => keys.filter((k): k is (typeof SOLUTION_KEYS)[number] => (SOLUTION_KEYS as readonly string[]).includes(k))),
+  solutions: z.array(z.string()).transform((keys) => keys.filter((k): k is SolutionKey => (SOLUTION_KEYS as readonly string[]).includes(k))),
   image: z.url().nullable(),
 });
 export type ShowcaseDemo = z.infer<typeof demo>;
@@ -40,7 +38,7 @@ async function read(): Promise<ShowcaseDemo[]> {
   return parsed.data.demos;
 }
 
-/** The demos of the section, in the portal's order (read once per build). */
+/** The demos, in the portal's order (read once per build). */
 export function showcaseDemos(): Promise<ShowcaseDemo[]> {
   demos ??= read().then(
     (list) => {
@@ -50,9 +48,16 @@ export function showcaseDemos(): Promise<ShowcaseDemo[]> {
     (e: unknown) => {
       const why = e instanceof Error ? e.message : String(e);
       if (process.env.CONTEXT === "production") throw new Error(`[demos] the portal is required to publish the site: ${why}`);
-      console.warn(`[demos] portal unavailable (${why}): « Démos » section built empty`);
+      console.warn(`[demos] portal unavailable (${why}): « Réalisations » built empty`);
       return [];
     },
   );
   return demos;
+}
+
+/** « Escale — cockpit hôtelier » → ["Escale", "cockpit hôtelier"] (the portal writes the product name, then what it is). */
+export function splitName(name: string): [title: string, subtitle: string] {
+  const [title = name, ...rest] = name.split(" — ");
+  const subtitle = rest.join(" — ");
+  return [title.trim(), subtitle.charAt(0).toUpperCase() + subtitle.slice(1)];
 }

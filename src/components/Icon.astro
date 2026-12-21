@@ -1,26 +1,26 @@
 ---
 import { ICONS, type IconName, type IconNode } from "../lib/icons";
 
+/** Icône au trait, rendue en SVG au build (aucun JavaScript). Taille : 1em par défaut. */
 interface Props {
   name: IconName;
-  size?: number;
+  stroke?: number;
   class?: string;
 }
-const { name, size = 24, class: className } = Astro.props;
-const kebab = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+const { name, stroke = 2, class: className } = Astro.props;
 ---
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
-  width={size}
-  height={size}
   viewBox="0 0 24 24"
+  width="1em"
+  height="1em"
   fill="none"
   stroke="currentColor"
-  stroke-width="2"
+  stroke-width={stroke}
   stroke-linecap="round"
   stroke-linejoin="round"
-  class:list={["lucide", `lucide-${kebab}`, className]}
+  class={className}
   aria-hidden="true"
 >
   {(ICONS[name] as IconNode).map(([Tag, attrs]) => <Tag {...attrs} />)}

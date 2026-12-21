@@ -1,0 +1,79 @@
+---
+import { getEntry } from "astro:content";
+import "../../styles/stage.css";
+import Icon from "../Icon.astro";
+import Quote from "./Quote.astro";
+import Messages from "./Messages.astro";
+import Production from "./Production.astro";
+import Sites from "./Sites.astro";
+import Invoices from "./Invoices.astro";
+import Followups from "./Followups.astro";
+import Report from "./Report.astro";
+import You from "./You.astro";
+import { money as moneyIn, PLATES, SCENES, USES, type Plate } from "../../lib/stage";
+import type { Locale } from "../../lib/i18n";
+import type { IconName } from "../../lib/icons";
+
+/**
+ * Un logiciel fait de plaques qui se recomposent (voir styles/stage.css et scripts/home.ts). Le premier est rendu
+ * assemblé et complet dans le HTML : sans JavaScript, il reste affiché tel quel.
+ */
+interface Props { locale: Locale; label: string }
+const { locale, label } = Astro.props;
+const entry = await getEntry("scenes", locale);
+if (!entry) throw new Error(`Contenu manquant : src/content/scenes/${locale}.json`);
+const t = entry.data;
+const money = moneyIn(locale);
+const first = SCENES[0];
+const minis: [keyof typeof t & (typeof SCENES)[number], IconName][] = [
+  ["quote", "Quote"], ["messages", "Message"], ["production", "Gantt"], ["sites", "Document"], ["invoices", "Document"], ["followups", "People"], ["report", "Chart"],
+];
+const uses = (s: keyof typeof USES, p: Plate) => USES[s].includes(p);
+const off = (p: Plate) => (p !== "x1" && p !== "x2" && !uses(first, p) ? "" : undefined);
+---
+
+<div class="stage" data-stage data-scene={first} data-state="closed" role="img" aria-label={label}>
+  <div class="halo"></div>
+  <div class="tilt">
+    <div class="object" data-lean>
+      <div class="cast p-base"></div>
+      {PLATES.map((p) => (
+        <>
+          <div class={`plate p-${p}`} data-p={p} data-off={off(p)}>
+            <div class="edge"></div>
+            <div class="body">
+              {p === "x1" || p === "x2" ? (
+                minis.map(([s, icon]) => (
+                  <div class="face mini" data-m={s}><div class="ui-chip"><i><Icon name={icon} stroke={2.4} /></i><div><b>{t[s].mini}</b><span>{t[s].miniValue}</span></div></div></div>
+                ))
+              ) : (
+                <>
+                  {uses("quote", p) && <div class="face on" data-f="quote"><Quote t={t.quote} plate={p} money={money} /></div>}
+                  {uses("messages", p) && <div class="face" data-f="messages"><Messages t={t.messages} plate={p} /></div>}
+                  {uses("production", p) && <div class="face" data-f="production"><Production t={t.production} plate={p} /></div>}
+                  {uses("sites", p) && <div class="face" data-f="sites"><Sites t={t.sites} plate={p} /></div>}
+                  {uses("invoices", p) && <div class="face" data-f="invoices"><Invoices t={t.invoices} plate={p} /></div>}
+                  {uses("followups", p) && <div class="face" data-f="followups"><Followups t={t.followups} plate={p} /></div>}
+                  {uses("report", p) && <div class="face" data-f="report"><Report t={t.report} plate={p} money={money} /></div>}
+                  {(p === "main" || p === "chip") && <div class="face" data-f="you"><You t={t.you} plate={p} /></div>}
+                </>
+              )}
+            </div>
+          </div>
+          {p === "base" && PLATES.slice(1, -2).map((c) => <div class={`cast p-${c}`} data-p={c} data-off={off(c)}></div>)}
+        </>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* La couleur propre à chaque logiciel, pour ses icônes et ses accents. */
+  .face[data-f="quote"], .face[data-m="quote"] { --ac: #d9642b; }
+  .face[data-f="messages"], .face[data-m="messages"] { --ac: #0f8f79; }
+  .face[data-f="production"], .face[data-m="production"] { --ac: #2f7bff; }
+  .face[data-f="sites"], .face[data-m="sites"] { --ac: #6aa51f; }
+  .face[data-f="invoices"], .face[data-m="invoices"] { --ac: #8b46ec; }
+  .face[data-f="followups"], .face[data-m="followups"] { --ac: #ef2f5a; }
+  .face[data-f="report"], .face[data-m="report"] { --ac: #ffb400; }
+</style>

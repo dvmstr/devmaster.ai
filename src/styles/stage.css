@@ -1,0 +1,557 @@
+/*
+ * La scène de l'accueil : un logiciel fait de plaques. Tout est en « em » (1 em = 1 unité de la scène, calculée sur la
+ * place disponible) : l'objet garde ses proportions et reste net à toutes les tailles.
+ *
+ *   data-scene : quel logiciel (position, taille et couleur de chaque plaque)
+ *   data-state : open (vue éclatée) | closed (assemblé)
+ *   data-live  : le logiciel travaille (ses animations internes avancent)
+ *   data-chip  : la notification est arrivée
+ */
+/* Non héritée : seuls la lueur et le dessous du plateau la portent, le reste de la scène n'est pas recalculé. */
+@property --glow {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #06b6d4;
+}
+@property --wood {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7a5540;
+}
+
+.stage {
+  position: relative;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  text-rendering: geometricPrecision;
+}
+.halo {
+  position: absolute;
+  inset: -28cqh -20cqw -30cqh;
+  background:
+    radial-gradient(closest-side at 50% 52%, color-mix(in oklab, var(--glow) 46%, transparent), color-mix(in oklab, var(--glow) 17%, transparent) 46%, color-mix(in oklab, var(--glow) 5%, transparent) 72%, transparent);
+  opacity: 0.8;
+  transition: opacity 1.2s ease, --glow 1.1s ease;
+  pointer-events: none;
+}
+.stage[data-state="open"] .halo {
+  opacity: 1;
+}
+
+/*
+ * La 3D. Chaque plaque porte elle-même toute sa projection (perspective, inclinaison, position) au lieu de dépendre
+ * d'un parent « preserve-3d » : le résultat est le même dans tous les navigateurs, et l'ordre du document suffit pour
+ * savoir qui est devant, puisque les plaques sont parallèles.
+ */
+.stage {
+  --cam: 230em;
+  --tilt-y: 3em;
+  --tilt-x: 56deg;
+  --tilt-z: -37deg;
+  --tilt-s: 0.7;
+  --gap: 12em;
+}
+.tilt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: min(calc(100cqw / 106), calc(100cqh / 62));
+}
+.object {
+  --ox: 50em;
+  --oy: 29em;
+  position: relative;
+  width: 100em;
+  height: 58em;
+  color: #1d1d1f;
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: calc((var(--x) + var(--w) / 2) * 1em) calc((var(--y) + var(--h) / 2) * 1em);
+}
+.edge,
+.body,
+.cast {
+  --dz: 0em;
+  --shift: 0em;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--w) * 1em);
+  height: calc(var(--h) * 1em);
+  border-radius: calc(var(--r, 1.6) * 1em);
+  transform-origin: var(--ox) var(--oy);
+  transform: perspective(var(--cam)) translateY(0em) rotateX(0deg) rotateZ(0deg) scale(1)
+    translate3d(calc(var(--x) * 1em), calc(var(--y) * 1em), calc(var(--z) * 0.7em));
+  transition:
+    transform 1.27s var(--assemble),
+    width 0.85s var(--soft),
+    height 0.85s var(--soft),
+    opacity 0.5s ease,
+    background-color 0.8s ease,
+    box-shadow 0.6s ease,
+    border-radius 0.8s ease;
+}
+.stage[data-state="open"] :is(.edge, .body, .cast) {
+  transform: perspective(var(--cam)) translateY(var(--tilt-y)) rotateX(var(--tilt-x)) rotateZ(var(--tilt-z)) scale(var(--tilt-s))
+    translate3d(calc(var(--x) * 1em + var(--shift)), calc(var(--y) * 1em + var(--shift)), calc(var(--z) * var(--gap) + var(--dz)));
+}
+
+/* La face, et sous elle la tranche qui lui donne son épaisseur. */
+.body {
+  --rim: inset 0 0 0 0.08em rgb(255 255 255 / 0.5);
+  overflow: hidden;
+  pointer-events: auto;
+  background: var(--bg);
+  box-shadow: var(--rim), 0 1.2em 2.8em 0.2em rgb(0 0 0 / 0);
+}
+.edge {
+  background: color-mix(in oklab, var(--bg) 62%, #000);
+}
+.stage[data-state="open"] .edge {
+  --dz: -0.8em;
+}
+/* Assemblé, les plaques qui flottent au-dessus des autres gardent leur ombre. */
+.stage[data-state="closed"] :is(.p-chip, .p-x1, .p-x2) .body,
+.stage[data-state="closed"]:is([data-scene="quote"], [data-scene="sites"]) .p-strip .body,
+.stage[data-state="closed"]:is([data-scene="messages"], [data-scene="sites"]) .p-side .body,
+.stage[data-state="closed"]:is([data-scene="invoices"], [data-scene="followups"]) .p-note .body {
+  box-shadow: var(--rim), 0 1.2em 2.8em 0.2em rgb(0 0 0 / 0.24);
+}
+/* Reflet qui traverse les plaques quand elles se posent. */
+.body::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%);
+  transform: translateX(-85%);
+  pointer-events: none;
+}
+.stage[data-state="closed"] .body::after {
+  transform: translateX(85%);
+  transition: transform 1.3s 0.1s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* L'ombre portée de chaque plaque sur le plateau, en vue éclatée. Sous le plateau : la lumière du logiciel. */
+.cast {
+  background: rgb(0 0 0 / 0.2);
+  box-shadow: 0 0 2.4em 1em rgb(0 0 0 / 0.2);
+  opacity: 0;
+}
+.stage[data-state="open"] .cast {
+  --shift: 1.6em;
+  --dz: calc(var(--z) * -1 * var(--gap) + 0.4em);
+  opacity: 0.55;
+}
+.cast.p-base {
+  background: color-mix(in oklab, var(--glow) 60%, transparent);
+  box-shadow: 0 0 9em 5em color-mix(in oklab, var(--glow) 45%, transparent);
+  opacity: 0.32;
+  transition: opacity 0.5s ease, transform 1.27s var(--assemble), width 0.85s var(--soft), height 0.85s var(--soft), --glow 1.1s ease;
+}
+.stage[data-state="open"] .cast.p-base {
+  --shift: 0em;
+  --dz: -13em;
+  opacity: 0.75;
+}
+.p-base {
+  --z: 0;
+  --r: 2.6;
+}
+.p-chip,
+.p-x1,
+.p-x2 {
+  --r: 2.2;
+}
+
+/* Une plaque inutile à ce logiciel se retire dans le plateau. */
+.plate {
+  transition: opacity 0.4s ease, scale 0.7s var(--pop);
+}
+:is(.plate, .cast)[data-off] {
+  opacity: 0 !important;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  contain: strict;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.28s ease,
+    visibility 0s 0.28s;
+}
+.face.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease;
+}
+
+/* La notification n'arrive qu'à la fin de l'histoire (sauf sans JavaScript : tout est posé). */
+@media (scripting: enabled) {
+  .stage:not([data-chip], [data-scene="you"]) .plate.p-chip,
+  .stage:not([data-chip]) .plate:is(.p-x1, .p-x2) {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+.stage:not([data-extra~="1"]) .p-x1,
+.stage:not([data-extra~="2"]) .p-x2 {
+  display: none;
+}
+
+/* Arrivée sur la page : le logiciel s'assemble une première fois, sans attendre le JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .edge,
+    .body,
+    .cast {
+      transform: perspective(var(--cam)) translateY(var(--tilt-y)) rotateX(var(--tilt-x)) rotateZ(var(--tilt-z)) scale(var(--tilt-s))
+        translate3d(calc(var(--x) * 1em), calc(var(--y) * 1em), calc(var(--z) * var(--gap)));
+    }
+    .stage .halo {
+      opacity: 0;
+    }
+  }
+}
+
+/* Couleurs et vie propre de chaque logiciel. --------------------------------------------------------------- */
+.stage[data-scene="quote"] :is(.halo, .cast.p-base) { --glow: #ff8a3d; }
+.stage[data-scene="messages"] :is(.halo, .cast.p-base) { --glow: #1fc7a6; }
+.stage[data-scene="production"] :is(.halo, .cast.p-base) { --glow: #2f7bff; }
+.stage[data-scene="sites"] :is(.halo, .cast.p-base) { --glow: #8fcf3c; }
+.stage[data-scene="invoices"] :is(.halo, .cast.p-base) { --glow: #a463ff; }
+.stage[data-scene="followups"] :is(.halo, .cast.p-base) { --glow: #ff3f68; }
+.stage[data-scene="report"] :is(.halo, .cast.p-base) { --glow: #ffb400; }
+.stage[data-scene="you"] :is(.halo, .cast.p-base) { --glow: #12b9d6; }
+
+/* « Le vôtre » : des plaques vierges, en verre, qui attendent. */
+.stage[data-scene="you"] :is(.plate, .cast) {
+  --bg: rgb(214 246 252 / 0.13);
+}
+.stage[data-scene="you"] .p-base {
+  --bg: rgb(120 200 215 / 0.1);
+}
+.stage[data-scene="you"] .body {
+  --rim: inset 0 0 0 0.12em rgb(190 244 255 / 0.42), inset 0 0 5em rgb(120 225 245 / 0.14);
+}
+.stage[data-scene="you"] .edge {
+  background: rgb(90 200 225 / 0.1);
+  box-shadow: inset 0 0 0 0.1em rgb(150 235 250 / 0.2);
+}
+.stage[data-scene="you"] .cast:not(.p-base) {
+  box-shadow: none;
+  background: rgb(80 215 240 / 0.14);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-scene="you"][data-state="open"] .body {
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+  .stage[data-scene="you"] .p-rail .body { animation-delay: -0.6s; }
+  .stage[data-scene="you"] .p-strip .body { animation-delay: -1.2s; }
+  .stage[data-scene="you"] .p-main .body { animation-delay: -1.8s; }
+  .stage[data-scene="you"] .p-side .body { animation-delay: -2.4s; }
+  .stage[data-scene="you"] .p-note .body { animation-delay: -3s; }
+}
+@keyframes breathe {
+  50% {
+    background-color: rgb(214 246 252 / 0.24);
+  }
+}
+
+/* Les animations internes : prêtes (en pause sur leur première image) dès que la face est là, lancées par data-live. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .face.on [data-a] {
+    animation: var(--k) var(--t, 0.7s) var(--e, var(--pop)) var(--d, 0s) both paused;
+  }
+  .stage[data-live] .face.on [data-a] {
+    animation-play-state: running;
+  }
+  .stage[data-paused] .face.on [data-a] {
+    animation-play-state: paused;
+  }
+}
+[data-a="pop"] { --k: a-pop; }
+[data-a="rise"] { --k: a-rise; --e: var(--soft); --t: 0.9s; }
+[data-a="fade"] { --k: a-fade; --e: ease; --t: 0.5s; }
+[data-a="grow-x"] { --k: a-grow-x; --e: var(--soft); --t: 0.9s; transform-origin: 0 50%; }
+[data-a="grow-y"] { --k: a-grow-y; --e: var(--soft); --t: 0.9s; transform-origin: 50% 100%; transform-box: fill-box; }
+[data-a="draw"] { --k: a-draw; --e: cubic-bezier(0.5, 0, 0.2, 1); --t: 1.2s; stroke-dasharray: 1; }
+@keyframes a-pop { from { opacity: 0; scale: 0.6; } }
+@keyframes a-rise { from { opacity: 0; translate: 0 1.4em; } }
+@keyframes a-fade { from { opacity: 0; } }
+@keyframes a-grow-x { from { scale: 0 1; } }
+@keyframes a-grow-y { from { scale: 1 0; } }
+@keyframes a-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Petits éléments communs aux interfaces. */
+.ui-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7.4em;
+  padding: 0 3em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.ui-bar b {
+  font-size: 1.55em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.ui-bar span {
+  font-size: 1.4em;
+  opacity: 0.55;
+}
+.ui-bar i {
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 0.75em;
+  background: var(--ac);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.ui-bar i svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+.ui-bar u {
+  margin-left: auto;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  background: linear-gradient(140deg, color-mix(in oklab, var(--ac) 45%, #fff), var(--ac));
+}
+.ui-chip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.3em;
+  padding: 0 1.9em;
+}
+.ui-chip i {
+  flex: none;
+  width: 4em;
+  height: 4em;
+  border-radius: 1.15em;
+  background: var(--ac);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.ui-chip i svg {
+  width: 2.3em;
+  height: 2.3em;
+}
+.ui-chip b,
+.ui-chip span {
+  display: block;
+  white-space: nowrap;
+}
+.ui-chip b {
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.ui-chip span {
+  font-size: 1.3em;
+  color: #6e6e73;
+  line-height: 1.35;
+}
+
+/* Position des plaques : x, y, largeur, hauteur (unités de la scène) et étage. ------------------------------- */
+.p-rail { --z: 1; }
+.p-main { --z: 1; }
+.p-strip { --z: 2; }
+.p-side { --z: 2; }
+.p-note { --z: 3; }
+.p-chip { --z: 4.2; }
+.p-x1 { --z: 4.6; }
+.p-x2 { --z: 5; }
+.plate, .cast { --x: 40; --y: 24; --w: 20; --h: 10; --bg: #fff; }
+.p-base { --x: 0; --y: 0; --w: 100; --h: 58; }
+
+.stage[data-scene="quote"] {
+  .p-base { --bg: #fbf8f2; }
+  .p-main { --x: 3; --y: 7.6; --w: 57; --h: 47.4; --bg: #ece5d8; }
+  .p-strip { --x: 6; --y: 45.4; --w: 27; --h: 6.8; --r: 3.4; }
+  .p-side { --x: 62; --y: 7.6; --w: 35; --h: 30.4; }
+  .p-note { --x: 62; --y: 40; --w: 35; --h: 15; }
+  .p-chip { --x: 73; --y: -4.2; --w: 29; --h: 8.4; }
+}
+.stage[data-scene="messages"] {
+  .p-base { --x: 7; --w: 80; --bg: #fff; }
+  .p-rail { --x: 9.5; --y: 7.6; --w: 24; --h: 48; --bg: #f3f6f5; }
+  .p-main { --x: 35; --y: 7.6; --w: 49.5; --h: 48; --bg: #fbfcfc; }
+  .p-side { --x: 66; --y: 37; --w: 28; --h: 23.5; --r: 2.2; --bg: #0f8f79; }
+  .p-chip { --x: 1; --y: 47; --w: 27.5; --h: 8.4; }
+}
+.stage[data-scene="production"] {
+  .p-base { --x: -2; --y: 1; --w: 104; --h: 56; --bg: #1a1b1f; }
+  .p-strip { --x: 1; --y: 9; --w: 61; --h: 10.6; --bg: #26272d; }
+  .p-side { --x: 63.6; --y: 9; --w: 35.4; --h: 10.6; --bg: #26272d; }
+  .p-main { --x: 1; --y: 21.2; --w: 98; --h: 32.8; --bg: #212227; }
+  .p-chip { --x: 34; --y: 52; --w: 35; --h: 8.6; --bg: #fff; }
+}
+.stage[data-scene="sites"] {
+  .p-base { --bg: #e6eadc; }
+  .p-main { --x: 0; --y: 0; --w: 100; --h: 58; --r: 2.6; --bg: #e6eadc; }
+  .p-strip { --x: 36; --y: 3.4; --w: 36; --h: 6.6; --r: 3.3; }
+  .p-side { --x: 3; --y: 3.4; --w: 30; --h: 29.6; --r: 2; }
+  .p-chip { --x: 71; --y: 42; --w: 26; --h: 8.4; }
+}
+.stage[data-scene="invoices"] {
+  .p-base { --x: 11; --w: 89; --bg: #f6f4fa; }
+  .p-note { --x: -1; --y: 4.5; --w: 35; --h: 49; --r: 0.9; }
+  .p-main { --x: 37; --y: 7.6; --w: 60; --h: 47.4; }
+  .p-chip { --x: 70; --y: 49; --w: 32; --h: 8.4; }
+}
+.stage[data-scene="followups"] {
+  .p-base { --y: 3; --h: 51; --bg: #fff; }
+  .p-main { --x: 2.6; --y: 10.6; --w: 94.8; --h: 40.8; --bg: #faf4f5; }
+  .p-note { --x: 62; --y: 28.6; --w: 38.5; --h: 18.4; --r: 2; }
+  .p-chip { --x: 74; --y: -1.2; --w: 27.5; --h: 8.4; }
+}
+.stage[data-scene="report"] {
+  .p-base { --x: 5; --w: 90; --bg: #fdfcf8; }
+  .p-strip { --x: 5.6; --y: 7.6; --w: 88.8; --h: 9.2; --bg: #fdfcf8; }
+  &[data-state="closed"] .p-strip .edge { opacity: 0; }
+  &[data-state="closed"] .p-strip .body { --rim: inset 0 0 0 0 transparent; }
+  .p-main { --x: 8; --y: 18; --w: 53; --h: 37; --bg: #f5f2e9; }
+  .p-side { --x: 62.6; --y: 18; --w: 29.4; --h: 37; --bg: #1d1a12; }
+  .p-chip { --x: 70; --y: -4; --w: 28; --h: 8.4; }
+}
+.stage[data-scene="you"] {
+  .p-rail { --x: 3; --y: 4; --w: 18; --h: 50; }
+  .p-strip { --x: 23.5; --y: 4; --w: 73.5; --h: 11; }
+  .p-main { --x: 23.5; --y: 17.5; --w: 46; --h: 36.5; }
+  .p-side { --x: 72; --y: 17.5; --w: 25; --h: 17; }
+  .p-note { --x: 72; --y: 37; --w: 25; --h: 17; }
+  .p-chip { --x: 30; --y: 24; --w: 33; --h: 9; }
+}
+.stage[data-scene="you"][data-said] {
+  .p-chip { --x: 58; --y: -4; }
+}
+.stage[data-scene="you"][data-state="open"] {
+  .p-strip { --z: 1.7; }
+  .p-note { --z: 2.4; }
+  .p-chip { --z: 2.9; }
+}
+.p-x1 { --x: -14; --y: 12; --w: 23; --h: 8.4; }
+.p-x2 { --x: -14; --y: 22.4; --w: 23; --h: 8.4; }
+@media (max-width: 1180px) {
+  .p-x1, .p-x2 { --x: -4; }
+}
+
+/* Téléphone : une scène en hauteur, des plaques empilées, des textes plus grands à l'écran. */
+@media (max-width: 760px) {
+  .stage {
+    --cam: 130em;
+    --tilt-x: 54deg;
+    --tilt-z: -34deg;
+    --tilt-s: 0.74;
+    --gap: 6.4em;
+  }
+  .tilt {
+    font-size: min(calc(100cqw / 43), calc(100cqh / 47));
+  }
+  .object {
+    --ox: 20em;
+    --oy: 22em;
+    width: 40em;
+    height: 44em;
+  }
+  .ui-bar {
+    height: 6em;
+    padding: 0 1.8em;
+  }
+  .ui-bar u {
+    width: 2.2em;
+    height: 2.2em;
+  }
+  .ui-chip {
+    padding: 0 1.4em;
+    gap: 1em;
+  }
+  .ui-chip i {
+    width: 3.6em;
+    height: 3.6em;
+    border-radius: 1em;
+  }
+  .p-base { --w: 40; --h: 44; }
+  .stage[data-scene="quote"] {
+    .p-main { --x: 1.5; --y: 6; --w: 37; --h: 19.5; }
+    .p-strip { --x: 2.8; --y: 19.4; --w: 21; --h: 5; --r: 2.5; }
+    .p-side { --x: 1.5; --y: 27; --w: 37; --h: 15.5; }
+    .p-note { --x: 20; --y: 34; --w: 10; --h: 6; }
+    .p-chip { --x: 13.6; --y: -4; --w: 27.4; --h: 7; }
+  }
+  .stage[data-scene="messages"] {
+    .p-base { --x: 0; --w: 40; }
+    .p-main { --x: 1.5; --y: 6; --w: 37; --h: 36.5; }
+    .p-rail { --x: 10; --y: 20; --w: 10; --h: 10; }
+    .p-side { --x: 12; --y: 28.6; --w: 29; --h: 17; }
+    .p-chip { --x: 16; --y: -4; --w: 25; --h: 7; }
+  }
+  .stage[data-scene="production"] {
+    .p-base { --x: 0; --y: 0; --w: 40; --h: 44; }
+    .p-strip { --x: 1.5; --y: 6; --w: 37; --h: 8.4; }
+    .p-main { --x: 1.5; --y: 15.6; --w: 37; --h: 19.4; }
+    .p-side { --x: 1.5; --y: 36.2; --w: 37; --h: 6.4; }
+    .p-chip { --x: 8; --y: -4; --w: 33; --h: 7; }
+  }
+  .stage[data-scene="sites"] {
+    .p-main { --x: 0; --y: 0; --w: 40; --h: 44; }
+    .p-strip { --x: 2; --y: 2; --w: 36; --h: 5.4; --r: 2.7; }
+    .p-side { --x: 2; --y: 25.6; --w: 36; --h: 16.6; }
+    .p-chip { --x: 16; --y: 8.8; --w: 23.4; --h: 7; }
+  }
+  .stage[data-scene="invoices"] {
+    .p-base { --x: 0; --w: 40; }
+    .p-note { --x: 5; --y: 5.8; --w: 30; --h: 23; }
+    .p-main { --x: 1.5; --y: 25; --w: 37; --h: 17.5; --z: 1; }
+    .p-chip { --x: 11; --y: -4; --w: 30; --h: 7; }
+  }
+  .stage[data-scene="followups"] {
+    .p-base { --y: 0; --h: 44; }
+    .p-main { --x: 1.5; --y: 6; --w: 37; --h: 36.5; }
+    .p-note { --x: 4; --y: 29.4; --w: 36; --h: 14; }
+    .p-chip { --x: 16; --y: -4; --w: 25; --h: 7; }
+  }
+  .stage[data-scene="report"] {
+    .p-base { --x: 0; --w: 40; }
+    .p-strip { --x: 1.5; --y: 6; --w: 37; --h: 7.6; }
+    .p-main { --x: 1.5; --y: 14.4; --w: 37; --h: 16; }
+    .p-side { --x: 1.5; --y: 31.6; --w: 37; --h: 11; }
+    .p-chip { --x: 14.6; --y: -4; --w: 26.4; --h: 7; }
+  }
+  .stage[data-scene="you"] {
+    .p-rail { --x: 2; --y: 2; --w: 36; --h: 6; }
+    .p-strip { --x: 2; --y: 9.6; --w: 36; --h: 8; }
+    .p-main { --x: 2; --y: 19.2; --w: 36; --h: 13; }
+    .p-side { --x: 2; --y: 33.8; --w: 17.2; --h: 8.2; }
+    .p-note { --x: 20.8; --y: 33.8; --w: 17.2; --h: 8.2; }
+    .p-chip { --x: 5; --y: 22; --w: 26; --h: 6.4; }
+  }
+  .stage[data-scene="you"][data-said] {
+    .p-chip { --x: 13; --y: -2.6; }
+  }
+  .stage[data-scene="quote"] .p-note,
+  .stage[data-scene="messages"] .p-rail {
+    display: none;
+  }
+  .p-x1 { --x: -1; --y: 39.4; --w: 20.4; --h: 6.8; }
+  .p-x2 { --x: 20.6; --y: 39.4; --w: 20.4; --h: 6.8; }
+  .stage[data-scene="messages"] :is(.p-x1, .p-x2) { --y: 11; }
+}

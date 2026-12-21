@@ -1,0 +1,82 @@
+---
+import Icon from "../Icon.astro";
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Un studio : la relance s'écrit et part toute seule, le prospect change de colonne. */
+interface Props { t: CollectionEntry<"scenes">["data"]["followups"]; plate: Plate }
+const { t, plate } = Astro.props;
+const columns = [[1], [0, 3, 4], [2]];
+---
+
+{plate === "base" && <div class="ui-bar"><i><Icon name="People" /></i><b>{t.app}</b><span>{t.tab}</span></div>}
+
+{plate === "main" && (
+  <div class="board">
+    {t.cols.map((name, c) => (
+      <section class={`c${c}`}>
+        <h4>{name}</h4>
+        {columns[c]!.map((k) => (
+          <p class={k === 0 ? "go" : undefined}><i class={`k${k}`}></i><b>{t.cards[k]![0]}</b><span>{t.cards[k]![1]}</span></p>
+        ))}
+      </section>
+    ))}
+  </div>
+)}
+
+{plate === "note" && (
+  <div class="mail">
+    <span>{t.mailTo}</span>
+    <p>{t.mail.split(" ").map((w, i) => <><i class={`w${Math.min(17, i)}`} data-a="fade">{w}</i>{" "}</>)}</p>
+    <em data-a="pop"><Icon name="ArrowUp" stroke={2.8} /></em>
+  </div>
+)}
+
+{plate === "chip" && <div class="ui-chip"><i><Icon name="Message" stroke={2.4} /></i><div><b>{t.chip}</b><span>{t.chipSub}</span></div></div>}
+
+<style>
+  .board { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6em; padding: 1.6em; }
+  .board section { display: grid; gap: 1em; align-content: start; }
+  .board h4 { font-size: 1.4em; font-weight: 600; padding: 0.35em 0.4em 0.1em; color: #6e4a52; }
+  .board p { position: relative; background: #fff; border-radius: 1.3em; padding: 1.4em 1.5em 1.4em 6.4em; box-shadow: 0 0.15em 0.9em rgb(90 10 30 / 0.07); }
+  .board p i { position: absolute; left: 1.4em; top: 50%; width: 3.8em; height: 3.8em; margin-top: -1.9em; border-radius: 1em; background: linear-gradient(140deg, #ffd3dc, #ff8fa6); }
+  .board p .k1 { background: linear-gradient(140deg, #ffe7c2, #ffb84d); }
+  .board p .k2 { background: linear-gradient(140deg, #cfeeda, #58c284); }
+  .board p .k3 { background: linear-gradient(140deg, #d5dcff, #7f92f5); }
+  .board p .k4 { background: linear-gradient(140deg, #ecd9f7, #b37cd6); }
+  .board b, .board span { display: block; white-space: nowrap; }
+  .board b { font-size: 1.45em; font-weight: 600; letter-spacing: -0.01em; }
+  .board span { font-size: 1.3em; color: #6e6e73; font-variant-numeric: tabular-nums; }
+  .board .go { box-shadow: 0 0 0 0.2em #ff3f68, 0 1em 2.4em rgb(255 63 104 / 0.25); z-index: 1; }
+  .mail { position: absolute; inset: 0; padding: 1.7em 2em; }
+  .mail span { font-size: 1.3em; color: #6e6e73; }
+  .mail p { margin-top: 0.5em; font-size: 1.6em; line-height: 1.42; }
+  .mail p i { font-style: normal; --t: 0.25s; }
+  .mail em { position: absolute; right: 1.4em; bottom: 1.3em; width: 3.8em; height: 3.8em; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #ff3f68; --d: 1.55s; }
+  .mail em :global(svg) { width: 2.1em; height: 2.1em; }
+  .w0 { --d: 0.15s; } .w1 { --d: 0.23s; } .w2 { --d: 0.31s; } .w3 { --d: 0.39s; } .w4 { --d: 0.47s; } .w5 { --d: 0.55s; }
+  .w6 { --d: 0.63s; } .w7 { --d: 0.71s; } .w8 { --d: 0.79s; } .w9 { --d: 0.87s; } .w10 { --d: 0.95s; } .w11 { --d: 1.03s; }
+  .w12 { --d: 1.11s; } .w13 { --d: 1.17s; } .w14 { --d: 1.23s; } .w15 { --d: 1.29s; } .w16 { --d: 1.35s; } .w17 { --d: 1.41s; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .on .go { animation: hop 1s 2.1s var(--assemble) both paused; }
+    :global(.stage[data-live]) .on .go { animation-play-state: running; }
+    :global(.stage[data-paused]) .on .go { animation-play-state: paused; }
+  }
+  /* D'une colonne à l'autre : une largeur de carte + la gouttière, une hauteur de carte plus bas. */
+  @keyframes hop { from { translate: calc(-100% - 1.6em) calc(100% + 1em); } }
+  @media (max-width: 760px) {
+    .board { grid-template-columns: repeat(2, 1fr); gap: 1em; padding: 1em; }
+    .board .c2 { display: none; }
+    .board h4 { font-size: 1.2em; }
+    .board section { gap: 0.7em; }
+    .board p { padding: 0.9em 0.6em 0.9em 4.2em; border-radius: 1.1em; }
+    .board p i { left: 0.8em; width: 2.8em; height: 2.8em; margin-top: -1.4em; border-radius: 0.8em; }
+    .board b { font-size: 1.15em; overflow: hidden; text-overflow: ellipsis; }
+    .board span { font-size: 1.1em; }
+    .mail { padding: 1.3em 1.6em; }
+    .mail span { font-size: 1.15em; }
+    .mail p { font-size: 1.38em; }
+    .mail em { width: 3.2em; height: 3.2em; right: 1.1em; bottom: 1em; }
+    @keyframes hop { from { translate: calc(-100% - 1em) calc(100% + 0.7em); } }
+  }
+</style>

@@ -1,114 +1,188 @@
-@import "tailwindcss";
-
 /*
- * Thème. Tailwind 4 a redessiné sa palette (OKLCH, teintes légèrement différentes) : on reprend les valeurs
- * exactes de Tailwind 3 pour les couleurs utilisées, afin que le site garde son apparence au pixel près.
+ * Base commune du site : fond noir, texte blanc, une seule famille de police, des boutons en capsule.
+ * Pas de framework CSS : chaque composant porte ses styles, ce fichier ne garde que ce qui est partagé.
  */
-@theme {
-  --color-cyan-100: #cffafe;
-  --color-cyan-300: #67e8f9;
-  --color-cyan-400: #22d3ee;
-  --color-cyan-500: #06b6d4;
-  --color-cyan-600: #0891b2;
-  --color-teal-300: #5eead4;
-  --color-teal-400: #2dd4bf;
-  --color-teal-500: #14b8a6;
-  --color-gray-300: #d1d5db;
-  --color-gray-400: #9ca3af;
-  --color-gray-600: #4b5563;
+:root {
+  color-scheme: dark;
+  --text: #f5f5f7;
+  --soft-text: #a1a1a6;
+  --line: rgb(255 255 255 / 0.14);
+  --panel: #161617;
+  --cyan: #3fd0e8;
+  --gutter: clamp(1.125rem, 4vw, 2.75rem);
 
-  /* Mac/iPhone : police système (San Francisco), comme l'ancien site. Ailleurs : Inter (voir astro.config.mjs).
-     Idéogrammes : polices chinoises de chaque système. */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "Noto Sans SC", sans-serif;
+  /* Mac et iPhone : police système (San Francisco). Ailleurs : Inter. Idéogrammes : police chinoise du système. */
+  --font: -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 
-  --animate-shimmer-slow: shimmer-slow 6s linear infinite;
-  --animate-border-color-flow: border-color-flow 5s ease-in-out infinite;
-
-  @keyframes shimmer-slow {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(100%);
-    }
-  }
-
-  @keyframes border-color-flow {
-    0%,
-    100% {
-      border-color: rgba(255, 255, 255, 0.1);
-      box-shadow: 0 0 5px rgba(255, 255, 255, 0.05);
-    }
-    25%,
-    75% {
-      border-color: rgba(6, 182, 212, 0.3);
-      box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
-    }
-    50% {
-      border-color: rgba(6, 182, 212, 0.5);
-      box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
-    }
-  }
+  /* Ressorts échantillonnés (raideur/amortissement) : assemblage 46/11,2 ; doux 60/15,5 ; rebond 260/20. */
+  --assemble: linear(0, 0.043, 0.141, 0.258, 0.387, 0.51, 0.621, 0.715, 0.793, 0.852, 0.9, 0.937, 0.963, 0.982, 0.994, 1.002, 1.006, 1.009, 1.009, 1.009, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+  --soft: linear(0, 0.049, 0.152, 0.269, 0.392, 0.504, 0.602, 0.684, 0.749, 0.804, 0.848, 0.883, 0.909, 0.931, 0.947, 0.96, 0.97, 0.977, 0.982, 0.987, 0.99, 0.993, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
+  --pop: linear(0, 0.075, 0.238, 0.434, 0.624, 0.786, 0.911, 0.997, 1.046, 1.073, 1.08, 1.074, 1.061, 1.045, 1.03, 1.017, 1.007, 1, 0.996, 0.994, 0.994, 0.994, 0.995, 0.996, 0.998, 0.999, 0.999, 1, 1);
 }
 
-@layer base {
-  html,
-  body {
-    background-color: #000;
-    overflow-x: clip;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    color-scheme: dark;
-  }
-
-  body {
-    font-weight: 300;
-  }
-
-  /* Tailwind 4 ne met plus la main sur les boutons ; l'ancien site (Tailwind 3) le faisait. */
-  button,
-  [role="button"] {
-    cursor: pointer;
-  }
-
-  *:focus-visible {
-    outline: 2px solid rgb(6 182 212 / 0.8);
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  background: #000;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: #000;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+:lang(zh) body,
+body:lang(zh) {
+  letter-spacing: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+:is(h1, h2, h3):lang(zh) {
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+p {
+  text-wrap: pretty;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg {
+  display: block;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+::selection {
+  background: rgb(63 208 232 / 0.35);
 }
 
-@layer components {
-  .btn-glass-filled,
-  .btn-glass-outline {
-    @apply relative rounded-full border border-white/20 px-4 py-1.5 text-xs font-light text-white backdrop-blur-md transition-all duration-300 ease-out active:scale-95 sm:px-5 sm:py-2 sm:text-sm;
-  }
-  .btn-glass-filled {
-    @apply bg-white/10 hover:border-white/30 hover:bg-white/20;
-  }
-  .btn-glass-outline {
-    @apply bg-transparent hover:border-white/30 hover:bg-white/10;
-  }
+.sr-only:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
 }
 
-/*
- * Note de portage (Tailwind 3 → 4) : en v3, une taille de texte responsive (sm:text-lg…) remettait aussi
- * l'interligne à sa valeur par défaut, même avec une classe leading-* ; en v4, leading-* l'emporte toujours.
- * Les éléments concernés portent donc des leading-* responsives explicites pour garder le rendu d'origine.
- */
+/* Capsules : pleine (une seule action principale par écran) ou discrète. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 2.75rem;
+  padding: 0 1.3rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: #000;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    scale 0.4s var(--soft);
+}
+.pill:hover {
+  background: #fff;
+}
+.pill:active {
+  scale: 0.96;
+}
+.pill.quiet {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--text);
+}
+.pill.quiet:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.pill svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.link {
+  color: var(--cyan);
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* D'une page à l'autre : un fondu, et le visuel d'une réalisation qui grandit jusqu'à sa page. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--soft);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

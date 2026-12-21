@@ -1,0 +1,136 @@
+---
+import Icon from "../Icon.astro";
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Un menuisier : la bibliothèque se dessine, le prix suit, le devis part. */
+interface Props { t: CollectionEntry<"scenes">["data"]["quote"]; plate: Plate; money: (n: number) => string }
+const { t, plate, money } = Astro.props;
+
+// La bibliothèque : 4 modules, 3 rayons ouverts et une porte. Livres et objets sont fixés ici.
+const M = 106, X = 73, T = 62, B = 404, S = 7;
+const rows = [T, 146, 226, 304];
+const books: [w: number, h: number, c: string][][] = [
+  [[9, 52, "#c8553d"], [7, 46, "#f2cc8f"], [11, 56, "#3d405b"], [8, 49, "#81b29a"], [7, 43, "#e9e2d4"]],
+  [[8, 47, "#2f4858"], [10, 54, "#e07a5f"], [7, 50, "#f4f1de"], [9, 45, "#577590"], [6, 51, "#c9a227"], [8, 42, "#9b2f2f"]],
+  [[10, 50, "#6d7f5e"], [7, 55, "#d9b48f"], [9, 46, "#1f3a5f"]],
+];
+const shelf = [["b0", "vase", "b1"], ["frame", "b2", "bowl"], ["b1", "plant", "b0"], ["bowl", "b0", "stack"]];
+---
+
+{plate === "base" && (
+  <div class="ui-bar"><i><Icon name="Quote" /></i><b class="serif">{t.app}</b><span>{t.tab}</span></div>
+)}
+
+{plate === "main" && (
+  <div class="room">
+    <svg viewBox="0 0 570 474" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="q-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".3" /><stop offset="1" stop-color="#000" stop-opacity=".1" /></linearGradient>
+        <radialGradient id="q-fl"><stop offset="0" stop-color="#5a4632" stop-opacity=".42" /><stop offset="1" stop-color="#5a4632" stop-opacity="0" /></radialGradient>
+      </defs>
+      <ellipse cx="285" cy="407" rx="262" ry="17" fill="url(#q-fl)" />
+      {shelf.map((items, m) => (
+        <g class={`mod m${m}`} data-a={m > 1 ? "grow-y" : undefined}>
+          <rect class="wood" x={X + m * M} y={T} width={M} height={B - T} rx="2" />
+          {rows.slice(0, 3).map((y, r) => {
+            const x0 = X + m * M + S, w = M - 2 * S, y0 = y + S, h = rows[r + 1]! - y - S, floor = y0 + h, item = items[r]!;
+            let bx = x0 + 8;
+            return (
+              <>
+                <rect x={x0} y={y0} width={w} height={h} fill="url(#q-sh)" />
+                {item.startsWith("b") && item !== "bowl" && books[Number(item[1])]!.map(([bw, bh, c]) => {
+                  const x = bx; bx += bw + 1.4;
+                  return <rect x={x} y={floor - bh} width={bw} height={bh} rx="1" fill={c} />;
+                })}
+                {item === "vase" && <path d={`M${x0 + 38} ${floor} c-14 -10 -12 -28 -3 -34 v-9 h20 v9 c9 6 11 24 -3 34z`} fill="#f6f1e7" />}
+                {item === "frame" && <><rect x={x0 + 20} y={floor - 52} width="42" height="52" fill="#2b2724" /><rect x={x0 + 25} y={floor - 47} width="32" height="42" fill="#e8d3b4" /><circle cx={x0 + 41} cy={floor - 28} r="9" fill="#d1603d" /></>}
+                {item === "bowl" && <path d={`M${x0 + 20} ${floor - 22} h50 c-2 16 -12 22 -25 22 s-23 -6 -25 -22z`} fill="#5b7065" />}
+                {item === "stack" && <><rect x={x0 + 14} y={floor - 9} width="58" height="9" rx="1" fill="#3d405b" /><rect x={x0 + 18} y={floor - 17} width="50" height="8" rx="1" fill="#e07a5f" /><rect x={x0 + 16} y={floor - 26} width="54" height="9" rx="1" fill="#f4f1de" /></>}
+                {item === "plant" && <><path d={`M${x0 + 34} ${floor} l-4 -20 h32 l-4 20z`} fill="#c8553d" /><path d={`M${x0 + 46} ${floor - 20} c-20 -6 -24 -26 -20 -36 c12 4 18 14 20 26 c2 -14 10 -24 22 -26 c2 16 -6 30 -22 36z`} fill="#55745a" /></>}
+              </>
+            );
+          })}
+          <rect class="door" x={X + m * M + S} y={rows[3]! + S} width={M - 2 * S} height={B - rows[3]! - 2 * S} rx="1.5" />
+          <rect x={X + m * M + (m % 2 ? 16 : M - 20)} y="332" width="4" height="26" rx="2" fill="#000" fill-opacity=".45" />
+        </g>
+      ))}
+    </svg>
+    <p><b class="serif">{t.product}</b><span>{t.size}</span></p>
+  </div>
+)}
+
+{plate === "strip" && (
+  <ul class="woods">{t.woods.map((w, i) => <li class={`w${i}`}><i></i><span>{w}</span></li>)}</ul>
+)}
+
+{plate === "side" && (
+  <div class="lines">
+    {t.lines.map(([label, value], i) => <p><span>{label}</span>{i === 0 ? <b data-steps="2,3@350,4@950">{value}</b> : <b>{value}</b>}</p>)}
+    <div><span>{t.total}</span><strong class="serif" data-count="2180,3080@350,3980@950">{money(3980)}</strong></div>
+  </div>
+)}
+
+{plate === "note" && (
+  <div class="sign">
+    <span>{t.sign}</span>
+    <svg viewBox="0 0 190 62"><path data-a="draw" pathLength="1" d="M8 44C20 8 36 2 34 26S14 62 30 50 52 20 58 28s-12 26 0 24 16-24 24-24-6 24 4 22 14-22 22-20-4 18 6 18 14-18 24-22 14 12 40-8" /></svg>
+  </div>
+)}
+
+{plate === "chip" && <div class="ui-chip"><i><Icon name="Check" stroke={2.6} /></i><div><b>{t.chip}</b><span>{t.chipSub}</span></div></div>}
+
+<style>
+  .serif { font-family: ui-serif, "New York", Georgia, "Songti SC", "Noto Serif SC", serif; }
+  .ui-bar .serif { font-weight: 600; }
+  .room { position: absolute; inset: 0; background: linear-gradient(#ece5d8 81%, #d8cbb6 81%, #e0d5c3); }
+  .room svg { position: absolute; inset: 0; width: 100%; height: 100%; --wood: #7a5540; }
+  .room p { position: absolute; right: 2em; bottom: 1.5em; text-align: right; color: #4b3a2a; }
+  .room b { display: block; font-size: 1.6em; font-weight: 600; }
+  .room span { font-size: 1.3em; opacity: 0.7; }
+  .wood { fill: var(--wood); }
+  .door { fill: color-mix(in oklab, var(--wood) 86%, #fff); }
+  .m2 { --d: 0.35s; }
+  .m3 { --d: 0.95s; }
+  .woods { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 1.4em; }
+  .woods li { display: flex; align-items: center; gap: 0.7em; }
+  .woods span { font-size: 1.3em; color: #6e6e73; }
+  .woods i { width: 2.5em; height: 2.5em; border-radius: 50%; background: #d9b382; box-shadow: inset 0 0 0 0.25em #fff; outline: 0.2em solid transparent; }
+  .w1 i { background: #7a5540; outline-color: #1d1d1f; }
+  .w1 span { color: #1d1d1f; font-weight: 500; }
+  .w2 i { background: #e8dcc6; }
+  .lines { position: absolute; inset: 0; padding: 1.6em 2.4em 2em; display: flex; flex-direction: column; }
+  .lines p { flex: 1; display: flex; align-items: center; justify-content: space-between; border-bottom: 0.1em solid #efeae0; }
+  .lines p > * { font-size: 1.45em; font-weight: 400; }
+  .lines p b { color: #6e6e73; font-variant-numeric: tabular-nums; }
+  .lines div { padding-top: 1.4em; display: flex; align-items: baseline; justify-content: space-between; }
+  .lines div span { font-size: 1.4em; color: #6e6e73; }
+  .lines strong { font-size: 3.5em; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .sign { position: absolute; inset: 0; padding: 1.5em 2.4em; }
+  .sign span { font-size: 1.3em; color: #6e6e73; }
+  .sign svg { position: absolute; left: 2.4em; right: 2.4em; bottom: 1.2em; width: calc(100% - 4.8em); height: 8.5em; }
+  .sign path { fill: none; stroke: #1b3fae; stroke-width: 2.6; stroke-linecap: round; --d: 1.9s; --t: 1.3s; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .on .room svg { animation: wood 0.9s 1.5s ease both paused; }
+    .on .woods i, .on .woods span { animation: 0.4s 1.5s ease both paused; }
+    .on .w0 i { animation-name: ring-off; }
+    .on .w1 i { animation-name: ring-on; }
+    :global(.stage[data-live]) .on :is(.room svg, .woods i) { animation-play-state: running; }
+    :global(.stage[data-paused]) .on :is(.room svg, .woods i) { animation-play-state: paused; }
+  }
+  @keyframes wood { from { --wood: #d9b382; } }
+  @keyframes ring-on { from { outline-color: transparent; } }
+  @keyframes ring-off { from { outline-color: #1d1d1f; } to { outline-color: transparent; } }
+  @media (max-width: 760px) {
+    .room p { right: 1.2em; bottom: auto; top: 1em; }
+    .room p b { font-size: 1.35em; }
+    .room p span { display: none; }
+    .room svg { left: -20%; }
+    .woods { padding: 0 1em; }
+    .woods i { width: 2.2em; height: 2.2em; }
+    .woods span { font-size: 1.15em; }
+    .woods li:last-child span, .woods li:first-child span { display: none; }
+    .lines { padding: 0.7em 1.8em 1em; }
+    .lines div { padding-top: 0.8em; }
+  }
+</style>

@@ -1,0 +1,74 @@
+{
+  "quote": {
+    "sentence": "I spend my evenings writing quotes.",
+    "app": "Morel Joinery", "tab": "Quote 214",
+    "product": "Living-room bookcase", "size": "240 × 210 cm",
+    "woods": ["Oak", "Walnut", "Ash"],
+    "lines": [["Modules", "4"], ["Lower doors", "4"], ["Delivery and fitting", "1 day"]],
+    "total": "Total incl. VAT", "sign": "Approved", "chip": "Quote sent", "chipSub": "Ready before the call ended",
+    "mini": "Quotes", "miniValue": "€3,980"
+  },
+  "messages": {
+    "sentence": "My customers write at night and on weekends.",
+    "app": "Rivage House", "tab": "Messages",
+    "people": [["Lea Renard", "We'll arrive around midnight"], ["Paul Tanaka", "Thanks, see you tomorrow!"], ["Ines Costa", "Breakfast is served at…"], ["Hugo Blin", "Perfect, have a good day"]],
+    "when": "Sunday, 11:14 pm",
+    "in": "Good evening, our train is late. We'll arrive around midnight, is that all right?",
+    "out": "Of course, Lea. Here is your door code. We'll leave the light on.",
+    "auto": "Answered automatically", "room": "Room 12", "roomSub": "2 nights, 2 guests", "code": "Door code",
+    "chip": "Answered in 6 seconds", "chipSub": "You were asleep",
+    "mini": "Messages", "miniValue": "All answered"
+  },
+  "production": {
+    "sentence": "I never know where the workshop stands.",
+    "app": "North Works", "tab": "Production",
+    "kpis": [["In progress", "12"], ["Finished", "38"], ["Late", "0"]],
+    "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "machines": ["Press 1", "Press 2", "Press 3", "Assembly"],
+    "orders": ["Housings", "Covers", "Handles", "Hinges", "Brackets", "Batch 2041", "Batch 2044"],
+    "chip": "Press 1 is down", "chipSub": "Covers moved to press 3",
+    "side": "Delivery on time", "sideSub": "Friday, as planned",
+    "mini": "Production", "miniValue": "On time"
+  },
+  "sites": {
+    "sentence": "Finding one floor plan takes me all morning.",
+    "app": "Linden Campus", "tab": "Buildings",
+    "query": "boiler room building C",
+    "building": "Building C", "buildingSub": "Laboratories, 1987",
+    "docs": [["Basement plan", "PDF, 2024"], ["Asbestos survey", "Page 12"], ["Heating contract", "Until 2028"]],
+    "chip": "Found, page 12", "chipSub": "Boiler room, unit 003",
+    "mini": "Documents", "miniValue": "Found, page 12"
+  },
+  "invoices": {
+    "sentence": "I copy my invoices by hand.",
+    "app": "Lamy Trading", "tab": "Invoices",
+    "supplier": "Delmas Transport", "number": "F-1182", "invoice": "Invoice", "date": "March 3",
+    "items": [["Delivery to Nantes", "€640"], ["Delivery to Rennes", "€524"], ["Delivery to Rennes", "€524"]],
+    "total": "Total", "totalValue": "€1,688",
+    "cols": ["Supplier", "Amount", "Status"],
+    "rows": [["Delmas Transport", "€1,688", "To review"], ["Ora Stationery", "€212", "Filed"], ["Leman Timber", "€3,450", "Filed"], ["South Energy", "€894", "Filed"]],
+    "read": "Read and filed",
+    "chip": "One line billed twice", "chipSub": "€524 to claim back",
+    "mini": "Invoices", "miniValue": "Read and filed"
+  },
+  "followups": {
+    "sentence": "I forget to follow up with my leads.",
+    "app": "Carmine Studio", "tab": "Leads",
+    "cols": ["To follow up", "Talking", "Signed"],
+    "cards": [["Orphee Gallery", "€4,200"], ["Belair Hotel", "€9,600"], ["Tosca House", "€2,900"], ["Vial Estate", "€7,500"], ["Lumen Coffee", "€3,100"]],
+    "mail": "Hello Anna, did you get a chance to look at our proposal? I can call you on Thursday.",
+    "mailTo": "To Anna, Orphee Gallery",
+    "chip": "Anna replied", "chipSub": "Meeting Thursday, 10 am",
+    "mini": "Follow-ups", "miniValue": "None forgotten"
+  },
+  "report": {
+    "sentence": "I rebuild the same reports every Monday.",
+    "app": "Aubin Stores", "tab": "This week",
+    "headline": "A strong week, led by Nantes.",
+    "revenue": "Sales this week", "days": ["M", "T", "W", "T", "F", "S", "S"],
+    "shops": [["Nantes", "€21,400"], ["Rennes", "€15,900"], ["Angers", "€10,910"]],
+    "chip": "Delivered Monday, 7 am", "chipSub": "Before your first coffee",
+    "mini": "Figures", "miniValue": "Monday, 7 am"
+  },
+  "you": { "app": "Your software", "line": "This one doesn't exist yet.", "sub": "That is exactly our job." }
+}

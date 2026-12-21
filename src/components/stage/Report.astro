@@ -1,0 +1,73 @@
+---
+import Icon from "../Icon.astro";
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Des boutiques : le point du lundi s'écrit tout seul, comme une page de journal. */
+interface Props { t: CollectionEntry<"scenes">["data"]["report"]; plate: Plate; money: (n: number) => string }
+const { t, plate, money } = Astro.props;
+const values = [38, 46, 41, 58, 66, 92, 78];
+---
+
+{plate === "base" && <div class="ui-bar"><i><Icon name="Chart" stroke={2.8} /></i><b>{t.app}</b><span>{t.tab}</span></div>}
+
+{plate === "strip" && <p class="headline" data-a="rise">{t.headline}</p>}
+
+{plate === "main" && (
+  <div class="sales">
+    <p><span>{t.revenue}</span><strong data-count="0,48210@900">{money(48210)}</strong></p>
+    <svg viewBox="0 0 700 260" preserveAspectRatio="none">
+      {values.map((v, i) => <rect class={`v${i}`} data-a="grow-y" x={i * 100 + 14} y={260 - v * 2.6} width="72" height={v * 2.6 + 20} rx="12" />)}
+    </svg>
+    <ol>{t.days.map((d) => <li>{d}</li>)}</ol>
+  </div>
+)}
+
+{plate === "side" && (
+  <ul class="shops">
+    {t.shops.map(([name, value], i) => <li class={`s${i}`}><p><b>{name}</b><span>{value}</span></p><i><u data-a="grow-x"></u></i></li>)}
+  </ul>
+)}
+
+{plate === "chip" && <div class="ui-chip"><i><Icon name="Mail" stroke={2.3} /></i><div><b>{t.chip}</b><span>{t.chipSub}</span></div></div>}
+
+<style>
+  .ui-bar i { color: #3b2900; }
+  .headline { position: absolute; inset: 0; padding-left: 0.65em; display: flex; align-items: center; font-family: ui-serif, "New York", Georgia, "Songti SC", "Noto Serif SC", serif; }
+  .headline { font-size: 3.7em; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; }
+  .sales { position: absolute; inset: 0; padding: 2em 2.4em 1.6em; display: flex; flex-direction: column; }
+  .sales p span { display: block; font-size: 1.35em; color: #6b665a; }
+  .sales strong { font-size: 3.8em; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+  .sales svg { flex: 1; min-height: 0; width: 100%; margin-top: 1.2em; overflow: hidden; }
+  .sales rect { fill: #e3dcc8; }
+  .sales .v5 { fill: #ffb400; }
+  .v0 { --d: 0.1s; } .v1 { --d: 0.17s; } .v2 { --d: 0.24s; } .v3 { --d: 0.31s; } .v4 { --d: 0.38s; } .v5 { --d: 0.45s; } .v6 { --d: 0.52s; }
+  .sales ol { display: grid; grid-template-columns: repeat(7, 1fr); padding-top: 0.8em; }
+  .sales li { text-align: center; font-size: 1.3em; color: #6b665a; }
+  .shops { position: absolute; inset: 0; padding: 2.4em; display: flex; flex-direction: column; justify-content: space-between; color: #fdfaf0; }
+  .shops li { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .shops p { display: flex; justify-content: space-between; align-items: baseline; }
+  .shops b { font-size: 1.6em; font-weight: 600; }
+  .shops span { font-size: 1.4em; color: #c9c2ae; font-variant-numeric: tabular-nums; }
+  .shops i { display: block; margin-top: 0.9em; height: 0.9em; border-radius: 1em; background: #3a3527; overflow: hidden; }
+  .shops u { display: block; height: 100%; border-radius: 1em; background: #ffb400; --d: 0.8s; }
+  .s1 u { width: 74%; --d: 0.95s; }
+  .s2 u { width: 51%; --d: 1.1s; }
+  .ui-chip i { color: #3b2900; }
+  @media (max-width: 760px) {
+    .headline { font-size: 1.95em; padding: 0 0.3em; white-space: normal; line-height: 1.15; }
+    .sales { padding: 1.1em 1.6em 0.8em; }
+    .sales p { display: flex; align-items: baseline; justify-content: space-between; }
+    .sales p span { font-size: 1.2em; }
+    .sales strong { font-size: 2.3em; }
+    .sales svg { margin-top: 0.6em; }
+    .sales ol { padding-top: 0.3em; }
+    .sales li { font-size: 1.1em; }
+    .shops { padding: 0.8em 1.6em; }
+    .shops li { flex-direction: row; align-items: center; gap: 1.4em; }
+    .shops p { width: 17em; }
+    .shops b { font-size: 1.3em; }
+    .shops span { font-size: 1.2em; }
+    .shops i { flex: 1; margin: 0; }
+  }
+</style>

@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import tailwindcss from "@tailwindcss/vite";
 
 // Site vitrine statique : chaque page (EN à la racine, FR sous /fr/, ZH sous /zh/) est générée en HTML
 // complet au build. Aucun appel à un service externe au chargement.
@@ -27,13 +26,14 @@ export default defineConfig({
         "font-src 'self'",
         "connect-src 'self'",
         "base-uri 'self'",
-        "form-action 'self'",
+        // Sans JavaScript, le champ de l'accueil ouvre WhatsApp directement (et sa redirection).
+        "form-action 'self' https://wa.me https://api.whatsapp.com",
         "object-src 'none'",
       ],
     },
   },
   // Sur Mac/iPhone, la police système (San Francisco) est utilisée en priorité : c'est le rendu d'origine.
-  // Inter ne sert qu'aux autres systèmes (Windows, Android, Linux), pour un rendu proche et homogène.
+  // Inter ne sert qu'aux autres systèmes (Windows, Android, Linux) ; sa version à taille optique affine les grands titres.
   fonts: [
     {
       provider: fontProviders.local(),
@@ -43,7 +43,7 @@ export default defineConfig({
       options: {
         variants: [
           {
-            src: ["./src/assets/fonts/inter-latin-wght-normal.woff2"],
+            src: ["./src/assets/fonts/inter-latin-opsz-normal.woff2"],
             weight: "100 900",
             style: "normal",
             unicodeRange: [
@@ -69,5 +69,4 @@ export default defineConfig({
       filter: (page) => !page.includes("/legal"),
     }),
   ],
-  vite: { plugins: [tailwindcss()] },
 });

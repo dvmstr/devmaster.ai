@@ -1,0 +1,89 @@
+---
+import Icon from "../Icon.astro";
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Un hôtel : le message de la nuit reçoit sa réponse, et le client sa clé. */
+interface Props { t: CollectionEntry<"scenes">["data"]["messages"]; plate: Plate }
+const { t, plate } = Astro.props;
+---
+
+{plate === "base" && <div class="ui-bar"><i><Icon name="Message" /></i><b>{t.app}</b><span>{t.tab}</span><u></u></div>}
+
+{plate === "rail" && (
+  <ul class="people">
+    {t.people.map(([name, last], i) => <li class={`p${i}`}><i>{[...name][0]}</i><div><b>{name}</b><span>{last}</span></div></li>)}
+  </ul>
+)}
+
+{plate === "main" && (
+  <div class="chat">
+    <time>{t.when}</time>
+    <p class="in">{t.in}</p>
+    <div class="out">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <p data-a="pop">{t.out}</p>
+    </div>
+    <small data-a="fade"><Icon name="Check" stroke={3} />{t.auto}</small>
+  </div>
+)}
+
+{plate === "side" && (
+  <div class="pass">
+    <p><b>{t.app}</b><span>{t.room}</span></p>
+    <div><span>{t.code}</span><strong>4827</strong></div>
+    <em>{t.roomSub}</em>
+  </div>
+)}
+
+{plate === "chip" && <div class="ui-chip"><i><Icon name="Check" stroke={2.6} /></i><div><b>{t.chip}</b><span>{t.chipSub}</span></div></div>}
+
+<style>
+  .people { position: absolute; inset: 0.9em; display: grid; gap: 0.4em; align-content: start; }
+  .people li { display: flex; align-items: center; gap: 1.1em; padding: 1.1em; border-radius: 1.1em; }
+  .people li.p0 { background: #fff; box-shadow: 0 0.2em 1em rgb(0 40 30 / 0.07); }
+  .people i { flex: none; font-size: 1.5em; font-weight: 600; width: 2.4em; height: 2.4em; display: grid; place-items: center; border-radius: 50%; background: #b8e6dc; color: #0b5c4e; font-style: normal; }
+  .people .p1 i { background: #ffd9b8; color: #8a4310; }
+  .people .p2 i { background: #d9d4fb; color: #4a3bab; }
+  .people .p3 i { background: #ffd0dc; color: #97244a; }
+  .people div { min-width: 0; }
+  .people b, .people span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .people b { font-size: 1.4em; font-weight: 600; }
+  .people span { font-size: 1.25em; color: #6e6e73; }
+  .chat { position: absolute; inset: 0; padding: 1.8em 2.4em; display: flex; flex-direction: column; align-items: flex-start; gap: 1em; }
+  .chat time { align-self: center; font-size: 1.3em; color: #6e6e73; }
+  .chat p { font-size: 1.62em; line-height: 1.38; padding: 0.75em 1.05em; border-radius: 1.25em; max-width: 19.5em; letter-spacing: -0.005em; }
+  .in { background: #e9ecee; border-bottom-left-radius: 0.35em; }
+  .out { position: relative; align-self: flex-end; }
+  .out p { background: #0f8f79; color: #fff; border-bottom-right-radius: 0.35em; transform-origin: 100% 100%; --d: 1.45s; }
+  .chat small { align-self: flex-end; display: flex; align-items: center; gap: 0.4em; font-size: 1.3em; color: #0c7d69; --d: 1.8s; }
+  .dots { position: absolute; right: 0; top: 0; display: flex; gap: 0.6em; padding: 1.5em 1.8em; border-radius: 2em; border-bottom-right-radius: 0.6em; background: #0f8f79; opacity: 0; transform-origin: 100% 100%; }
+  .dots i { width: 0.85em; height: 0.85em; border-radius: 50%; background: #fff; }
+  .pass { position: absolute; inset: 0; padding: 1.6em 2.1em; color: #fff; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(120% 90% at 100% 0, #4fe3c4, transparent 60%), linear-gradient(160deg, #13a88e, #075e50); }
+  .pass p { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 1em; border-bottom: 0.1em solid rgb(255 255 255 / 0.28); }
+  .pass p b { font-size: 1.4em; font-weight: 600; }
+  .pass span { font-size: 1.3em; opacity: 0.88; }
+  .pass strong { display: block; font-size: 5.6em; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .pass em { font-size: 1.3em; font-style: normal; opacity: 0.88; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .on .dots { animation: typing 0.95s 0.55s ease both paused; }
+    .on .dots i { animation: dot 0.5s 0.55s ease-in-out 3 alternate both paused; }
+    .on .dots i:nth-child(2) { animation-delay: 0.7s; }
+    .on .dots i:nth-child(3) { animation-delay: 0.85s; }
+    :global(.stage[data-live]) .on :is(.dots, .dots i) { animation-play-state: running; }
+    :global(.stage[data-paused]) .on :is(.dots, .dots i) { animation-play-state: paused; }
+  }
+  @keyframes typing { from { opacity: 0; scale: 0.6; } 18%, 92% { opacity: 1; scale: 1; } to { opacity: 0; } }
+  @keyframes dot { from { opacity: 0.4; } to { opacity: 1; translate: 0 -0.35em; } }
+  @media (max-width: 760px) {
+    .chat { padding: 1.2em 1.5em; gap: 0.8em; }
+    .chat p { font-size: 1.45em; max-width: 19em; }
+    .chat time { font-size: 1.15em; }
+    .chat small { display: none; }
+    .pass { padding: 1.1em 1.6em; }
+    .pass p { padding-bottom: 0.6em; }
+    .pass strong { font-size: 4.4em; }
+    .pass div { display: flex; justify-content: space-between; align-items: center; }
+    .pass em { display: none; }
+  }
+</style>

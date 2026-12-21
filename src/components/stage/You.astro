@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { Plate } from "../../lib/stage";
+
+/** Le logiciel du visiteur, quand sa phrase ne ressemble à aucun des exemples : tout reste à dessiner. */
+interface Props { t: CollectionEntry<"scenes">["data"]["you"]; plate: Plate }
+const { t, plate } = Astro.props;
+---
+
+{plate === "main" && <p class="said"><span data-said></span></p>}
+{plate === "chip" && <p class="line"><b>{t.line}</b><span>{t.sub}</span></p>}
+
+<style>
+  .said, .line { opacity: 0; transition: opacity 0.5s ease; color: #effcff; }
+  :global(.stage[data-said]) :is(.said, .line) { opacity: 1; }
+  .said { position: absolute; inset: 0; display: flex; align-items: center; padding: 3em; }
+  .said span { font-size: 3em; line-height: 1.22; font-weight: 600; letter-spacing: -0.025em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .line { position: absolute; inset: 0; padding: 0 2em; display: flex; flex-direction: column; justify-content: center; }
+  .line b { font-size: 1.6em; font-weight: 600; }
+  .line span { font-size: 1.4em; color: #b9e8f1; }
+  @media (max-width: 760px) {
+    .said { padding: 1.4em 1.8em; }
+    .said span { font-size: 1.8em; -webkit-line-clamp: 4; }
+    .line b { font-size: 1.35em; }
+    .line span { font-size: 1.2em; }
+  }
+</style>

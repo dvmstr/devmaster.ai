@@ -1,307 +1,130 @@
 {
   "meta": {
-    "title": "Devmaster - AI Automation for your Business",
-    "description": "Custom software and AI automation: emails, leads, chatbots, CRM and documents. An audit, your software unveiled live, then a team that keeps improving it with you.",
-    "ogTitle": "Devmaster - AI Automation for your Business",
-    "ogDescription": "Your custom software, unveiled live, then a team that keeps improving it with you.",
-    "keywords": [
-      "AI automation",
-      "artificial intelligence",
-      "n8n",
-      "workflow automation",
-      "AI chatbot",
-      "productivity",
-      "business automation"
-    ]
+    "title": "Devmaster: custom software you try before you sign",
+    "description": "Tell us what eats up your time. We build the first version of your software, you try it, then you decide."
   },
   "a11y": {
     "skipToContent": "Skip to content",
-    "heroLabel": "Hero section",
-    "languageMenu": "Select language",
-    "whatsapp": "Contact on WhatsApp",
-    "home": "Devmaster, back to top"
+    "home": "Devmaster, home",
+    "languageMenu": "Choose language",
+    "menu": "Menu",
+    "close": "Close",
+    "pause": "Pause the animation",
+    "play": "Play the animation",
+    "scenes": "Examples",
+    "stage": "Illustration: a piece of software takes shape from the sentence",
+    "mainNav": "Main navigation"
   },
   "nav": {
-    "items": [
-      {
-        "label": "Solutions",
-        "target": "solutions"
-      },
-      {
-        "label": "Process",
-        "target": "process"
-      },
-      {
-        "label": "Results",
-        "target": "results"
-      }
+    "work": "Work",
+    "method": "Method",
+    "clientArea": "Client area",
+    "contact": "Get in touch"
+  },
+  "home": {
+    "title": [
+      "Software made for you.",
+      "Try it before you sign."
     ],
-    "cta": "Audit",
-    "clientArea": "Client area"
+    "question": "What about you? What eats up your time?",
+    "yourTurn": "Your turn",
+    "placeholder": "In your own words",
+    "build": "Compose",
+    "send": "Send",
+    "sendLabel": "Send your sentence on WhatsApp",
+    "after": "An illustration. Your real first version is one we build with you.",
+    "byEmail": "Send by email",
+    "message": "Hello Devmaster, here is what eats up my time: “{text}”",
+    "mailSubject": "My future software"
   },
-  "hero": {
-    "badge": "Custom software and AI automation",
-    "title": "Transform your business with AI",
-    "description": "Not using Artificial Intelligence? Your company's processes are probably obsolete. We build the software that automates them, and keep improving it with you.",
-    "ctaPrimary": "Book my audit",
-    "ctaSecondary": "How it works",
-    "logos": [
-      "Google",
-      "Salesforce",
-      "HubSpot",
-      "Slack",
-      "Microsoft",
-      "Notion",
-      "Airtable",
-      "OpenAI"
-    ]
+  "contact": {
+    "title": "Let's talk about your software.",
+    "whatsapp": "WhatsApp",
+    "phone": "+33 7 67 49 62 67",
+    "email": "Email"
   },
-  "benefits": {
-    "items": [
+  "work": {
+    "title": "Work",
+    "metaTitle": "Work: custom software in daily use | Devmaster",
+    "lead": "Software in daily use at real companies. To protect them, names and data are fictitious.",
+    "all": "All",
+    "filter": "Filter by need",
+    "tour": "Request a guided tour",
+    "message": "Hello Devmaster, I would like a guided tour of the “{name}” demo.",
+    "invited": "Already invited?",
+    "open": "Open my client area",
+    "next": "See next",
+    "back": "Work",
+    "yours": "The next one is yours.",
+    "yoursCta": "Describe what I need",
+    "empty": "Our work is coming soon."
+  },
+  "method": {
+    "title": "From your sentence to your software.",
+    "metaTitle": "Method: from your need to your software | Devmaster",
+    "metaDescription": "An audit of your processes, a first version you try yourself, then software that evolves with your business.",
+    "steps": [
       {
-        "icon": "Trash2",
-        "title": "Eliminate unnecessary tasks",
-        "description": "AI takes the routine; your teams keep what matters."
+        "name": "Audit",
+        "title": "We look at where your time goes.",
+        "text": "We talk with your teams, map your processes and put a figure on what you could save."
       },
       {
-        "icon": "Rocket",
-        "title": "Stay ahead of the curve",
-        "description": "Get equipped now, while your competitors hesitate."
+        "name": "First version",
+        "title": "You try your software.",
+        "text": "We build a first version and unveil it to you live. You try it yourself, pick your options, then sign online if it suits you."
       },
       {
-        "icon": "TrendingUp",
-        "title": "Boost your revenue",
-        "description": "More time to sell, less needless overhead."
-      },
-      {
-        "icon": "Users",
-        "title": "Empower your employees",
-        "description": "More rewarding work: less repetition, more human."
-      },
-      {
-        "icon": "Shield",
-        "title": "Uncompromising security",
-        "description": "Data encrypted, securely hosted and never shared."
+        "name": "Production",
+        "title": "It grows with you.",
+        "text": "We host it, maintain it and improve it every month, at a price you know in advance. Would you rather keep the code? We hand it over, ready to run."
       }
     ]
   },
   "solutions": {
-    "title": "Our solutions",
-    "subtitle": "What we automate, and what it changes for you",
-    "cta": "Get my personalized audit",
-    "combineWith": "Works great with",
-    "items": [
-      {
-        "id": 1,
-        "title": "Smart Emails",
-        "tagline": "BOOST YOUR CONVERSIONS",
-        "description": "Automatic responses, lead qualification and personalized follow-up to maximize your conversions.",
-        "icon": "Mail",
-        "relatedIds": [
-          2,
-          4
-        ],
-        "impactStat": "Leads that don't go cold"
-      },
-      {
-        "id": 2,
-        "title": "Leads & Prospecting",
-        "tagline": "GENERATE MORE LEADS",
-        "description": "Automated generation, intelligent enrichment and precise scoring of your prospects.",
-        "icon": "Users",
-        "relatedIds": [
-          1,
-          4
-        ],
-        "impactStat": "More leads, better qualified"
-      },
-      {
-        "id": 3,
-        "title": "AI Chatbots",
-        "tagline": "ALWAYS AVAILABLE",
-        "description": "Round-the-clock customer support, automatic qualification and instant responses powered by AI.",
-        "icon": "MessageCircle",
-        "relatedIds": [
-          2,
-          4
-        ],
-        "impactStat": "No customer left waiting"
-      },
-      {
-        "id": 4,
-        "title": "CRM & Follow-ups",
-        "tagline": "AUTOMATE YOUR FOLLOW-UPS",
-        "description": "Multi-platform synchronization, automatic updates and intelligent reminders.",
-        "icon": "Database",
-        "relatedIds": [
-          1,
-          2
-        ],
-        "impactStat": "No missed follow-ups"
-      },
-      {
-        "id": 5,
-        "title": "Social Media",
-        "tagline": "BOOST YOUR VISIBILITY",
-        "description": "Automated posting, performance analysis and optimized engagement across all your channels.",
-        "icon": "Share2",
-        "relatedIds": [
-          7,
-          2
-        ],
-        "impactStat": "A steady presence, effortlessly"
-      },
-      {
-        "id": 6,
-        "title": "Documents & Invoices",
-        "tagline": "SAVE TIME",
-        "description": "Automatic data extraction, intelligent processing and filing without manual intervention.",
-        "icon": "FileText",
-        "relatedIds": [
-          4,
-          7
-        ],
-        "impactStat": "No more manual data entry"
-      },
-      {
-        "id": 7,
-        "title": "Reporting",
-        "tagline": "MONITOR IN REAL-TIME",
-        "description": "Real-time dashboards, personalized alerts and actionable insights to drive your business.",
-        "icon": "BarChart3",
-        "relatedIds": [
-          4,
-          6
-        ],
-        "impactStat": "Real-time"
-      },
-      {
-        "id": 8,
-        "title": "Recruitment",
-        "tagline": "FIND YOUR TALENTS",
-        "description": "Automated sourcing, intelligent candidate qualification and optimized recruitment management.",
-        "icon": "Users",
-        "relatedIds": [
-          1,
-          2
-        ],
-        "impactStat": "Faster hiring"
-      }
-    ]
+    "emails": "Smart Emails",
+    "leads": "Leads & Prospecting",
+    "chatbots": "AI Chatbots",
+    "crm": "CRM & Follow-ups",
+    "social": "Social Media",
+    "documents": "Documents & Invoices",
+    "reporting": "Reporting",
+    "recruitment": "Recruitment"
   },
-  "demos": {
-    "title": "Our interactive demos",
-    "subtitle": "Real projects, in production at companies that agreed to let us show them. To protect our clients, names and data are fictitious: the interfaces, the AI and the automations are the real ones.",
-    "badge": "Real project · sample data",
-    "cta": "Request a guided tour",
-    "message": "Hello Devmaster, I would like a guided tour of the “{name}” demo.",
-    "privateNote": "Demos are private: we open access for your team on request, from your client area.",
-    "clientArea": "Client area"
-  },
-  "testimonials": {
-    "cta": "Join them now",
-    "items": [
-      {
-        "text": "We used to spend our evenings chasing abandoned carts by hand. They connected everything to our Shopify and Klaviyo in two weeks, and the follow-ups now run on their own — we've recovered nearly 18% of revenue on that channel.",
-        "name": "Camille Fontaine",
-        "role": "E-commerce Manager",
-        "company": "Maison Lhéris"
-      },
-      {
-        "text": "My real problem was missing requests over the weekend. Their chatbot handles most of the routine questions and only escalates the serious ones to me. My average response time went from a few hours to a few minutes.",
-        "name": "Karim Benali",
-        "role": "Founder",
-        "company": "Velobi"
-      },
-      {
-        "text": "Entering supplier invoices used to take me two full days a month. Now they're read, filed and reconciled automatically in our accounting tool. I was skeptical at first, but it genuinely holds up.",
-        "name": "Élodie Mercier",
-        "role": "Office Manager",
-        "company": "Perrin & Associés"
-      },
-      {
-        "text": "What I appreciated is that they didn't show up with some over-engineered machine. They targeted three specific tasks that were eating our time, and that was it. My team finally has room for the rest.",
-        "name": "Thomas Rieu",
-        "role": "Co-founder",
-        "company": "Atelier Norré"
-      },
-      {
-        "text": "Before, one lead in three slipped through because we followed up on instinct. Now every prospect has its own sequence in HubSpot and nothing gets lost. We closed two accounts we'd honestly have forgotten about.",
-        "name": "Sarah Lévy",
-        "role": "Head of Sales",
-        "company": "Klariss"
-      },
-      {
-        "text": "We'd been promised the moon elsewhere and ended up disappointed. They started with a clear, costed audit, then delivered in stages. Three months in, the ROI is real — and the numbers aren't inflated.",
-        "name": "Antoine Mercadier",
-        "role": "Operations Director",
-        "company": "Groupe Tessandier"
-      },
-      {
-        "text": "Our reps were spending way too long qualifying leads that weren't a fit. An AI agent now does the first pass and only sends them warm prospects, with the context attached. They handle nearly three times more meetings that actually matter.",
-        "name": "Inès Khelifi",
-        "role": "Growth Lead",
-        "company": "Brevio"
-      },
-      {
-        "text": "On the technical side, I was worried we'd inherit a black box. It's the opposite — everything is documented, the n8n workflows are clean, and my developers were able to take over without any trouble.",
-        "name": "Julien Roux",
-        "role": "CTO",
-        "company": "Finovo"
-      },
-      {
-        "text": "We were sending the same newsletter to our entire list. They segmented it and automated the journeys based on how subscribers actually behave. Open rates jumped, and best of all we're selling while we sleep.",
-        "name": "Margaux Lefèvre",
-        "role": "Marketing Manager",
-        "company": "Côté Jardin"
-      }
-    ]
-  },
-  "process": {
-    "title": "Our method in 3 steps",
-    "subtitle": "From the audit to your software in production, with no surprises",
-    "steps": [
-      {
-        "number": "01",
-        "badge": "Starting point",
-        "heading": "Audit",
-        "description": "We analyze your processes and measure what they really cost you.",
-        "boxTitle": "What's included:",
-        "items": [
-          "Interviews with your teams",
-          "A map of your current processes",
-          "Identification of repetitive tasks",
-          "Estimate of the time and money saved"
-        ]
-      },
-      {
-        "number": "02",
-        "badge": "Live",
-        "heading": "Your software unveiled",
-        "description": "We build a first version of your software and present it to you during a call.",
-        "boxTitle": "What you get:",
-        "items": [
-          "A first version you can try yourself",
-          "A clear quote where you pick your options",
-          "A projection of your gains",
-          "Online signature in a few clicks"
-        ]
-      },
-      {
-        "number": "03",
-        "badge": "Continuous",
-        "heading": "Production & evolution",
-        "description": "Your software goes into production, then evolves at the pace of your business.",
-        "boxTitle": "Production launch:",
-        "items": [
-          "Hosting, maintenance and fixes",
-          "New improvements every month, priced upfront",
-          "Your gains measured in your client space",
-          "Or a turnkey delivery, if you'd rather keep the code"
-        ]
-      }
-    ]
-  },
+  "services": [
+    {
+      "title": "Smart Emails",
+      "description": "Automatic responses, lead qualification and personalized follow-up to maximize your conversions."
+    },
+    {
+      "title": "Leads & Prospecting",
+      "description": "Automated generation, intelligent enrichment and precise scoring of your prospects."
+    },
+    {
+      "title": "AI Chatbots",
+      "description": "Round-the-clock customer support, automatic qualification and instant responses powered by AI."
+    },
+    {
+      "title": "CRM & Follow-ups",
+      "description": "Multi-platform synchronization, automatic updates and intelligent reminders."
+    },
+    {
+      "title": "Social Media",
+      "description": "Automated posting, performance analysis and optimized engagement across all your channels."
+    },
+    {
+      "title": "Documents & Invoices",
+      "description": "Automatic data extraction, intelligent processing and filing without manual intervention."
+    },
+    {
+      "title": "Reporting",
+      "description": "Real-time dashboards, personalized alerts and actionable insights to drive your business."
+    },
+    {
+      "title": "Recruitment",
+      "description": "Automated sourcing, intelligent candidate qualification and optimized recruitment management."
+    }
+  ],
   "faq": {
     "title": "Frequently Asked Questions",
     "items": [
@@ -339,26 +162,9 @@
       }
     ]
   },
-  "cta": {
-    "title": "Book your audit",
-    "subtitle": "Tell us what eats up your time: we'll show you what AI can automate in your business.",
-    "whatsapp": "WhatsApp: +33 7 67 49 62 67",
-    "email": "Send an email",
-    "points": [
-      "Personalized audit",
-      "Your software unveiled live",
-      "No hidden fees"
-    ]
-  },
   "footer": {
-    "tagline": "The AI automation agency that transforms your business with intelligent, personalized solutions.",
-    "navigation": "Navigation",
-    "solutions": "Solutions",
-    "contact": "Contact",
-    "requestAudit": "Request an audit",
     "legal": "Legal Notice",
-    "copyright": "© {year} Devmaster. All rights reserved.",
-    "clientArea": "Client area"
+    "copyright": "© {year} Devmaster"
   },
   "notFound": {
     "title": "Page not found",
