@@ -552,6 +552,18 @@ async function start() {
   if (at() === "work") {
     const slug = location.pathname.startsWith(cfg.work) ? location.pathname.slice(cfg.work.length).replace(/\/$/, "") : "";
     view("work", slug, { push: false });
+    return;
+  }
+  // Le visiteur a pu agir avant que le verre soit prêt : on reprend là où il en est, jamais par-dessus lui.
+  const asked = asks.find((b) => b.getAttribute("aria-pressed") === "true");
+  const said = input.value.trim();
+  if (asked) answer(asked.dataset.askKey as Answer);
+  else if (form.dataset.mode === "done" && said) build(said);
+  else if (document.activeElement === input || said) {
+    mode("edit");
+    ghost.textContent = "";
+    mark(-1);
+    begin(blank);
   } else {
     play(0, "arrive");
     if (location.hash === "#say") input.focus();
