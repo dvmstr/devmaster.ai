@@ -32,12 +32,10 @@
     "halles": "#b1a0c7",
     "ECOLE": "#92d050",
     "ecole": "#92d050",
-    "CP": "#bfbfbf"
+    "CP": "#bfbfbf",
+    "École": "#92d050"
    },
-   "notes": ["⚠ JAMAIS Karim et Paul ensemble !!!", "voir avec Sofia", "NE PAS TRIER (Paul)", "mdp : chantier44"],
-   "apart": [
-    ["Karim", "Paul"]
-   ]
+   "notes": ["⚠ JAMAIS Karim et Paul ensemble !!!", "voir avec Sofia", "NE PAS TRIER (Paul)", "mdp : chantier44"]
   },
   {
    "key": "orders",
@@ -171,7 +169,7 @@
   },
   {
    "key": "calls",
-   "name": "Interventions",
+   "name": "SAV",
    "file": "INTERVENTIONS sav - copie.xlsx",
    "formula": "=SI(E2=\"\";\"voir Nadia\";E2)",
    "tabs": ["SAV", "Feuil2 (2)", "vieux"],

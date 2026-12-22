@@ -13,16 +13,22 @@ const site = defineCollection({
   schema: z.object({
     meta: z.object({ title: text, description: text, ogTitle: text, ogDescription: text }),
     header: z.object({ client: text }),
-    /** Le titre, en deux lignes. Le mot du milieu de la première se touche, et fait venir un autre Excel. */
-    hero: z.object({ title: z.tuple([z.tuple([text, text, z.string()]), text]), offer: text, replay: text }),
-    /** Les Excel au choix, et le bouton pour ouvrir le sien. */
-    files: z.object({ label: text, try: text, again: text }),
+    /** Le titre, en deux lignes au téléphone. */
+    hero: z.object({ title: z.tuple([text, text]) }),
+    /** Les Excel au choix, et celui du visiteur. */
+    files: z.object({ label: text, yours: text }),
     /** Le panneau où il ouvre le sien. */
     choose: z.object({ title: text, open: text, safe: text, photo: text, message: text }),
-    /** Le titre, une fois qu'il l'a ouvert ; le mot du milieu se touche aussi. */
-    yours: z.tuple([text, text, text]),
-    /** L'autre porte, discrète ; après son essai, elle devient le bouton (`after`). Et le panneau qu'elle ouvre. */
-    talk: z.object({ label: text, after: text, title: text, text, whatsapp: text, mail: text, message: text, subject: text }),
+    /** Le titre, une fois qu'il l'a ouvert. */
+    yours: text,
+    /**
+     * La bulle du bas. `lines` : l'idée qu'elle propose, selon la mini-appli qu'on regarde (la clé de l'exemple, ou `yours`) ;
+     * elle tient sur une ligne au téléphone. `hello`, ou `tried` après son essai : ce qui la précède dans le message envoyé.
+     */
+    talk: z.object({
+      ask: text, hello: z.string().min(1), tried: z.string().min(1), thanks: text, send: text, mail: text, offer: text, subject: text,
+      lines: z.record(text, text.max(31)),
+    }),
     /** Pourquoi un fichier ne s'ouvre pas (src/scripts/lire.ts), ou rien ne se charge. */
     errors: z.object({ format: text, protege: text, vide: text, casse: text, "trop-gros": text, reseau: text }),
     footer: z.object({ legal: text, languages: text }),
@@ -45,7 +51,6 @@ const examples = defineCollection({
         columns: z.array(z.tuple([z.string(), z.enum(["text", "date", "money", "number"])])),
         rows: z.array(z.array(z.union([z.string(), z.number()]))),
         colors: z.record(text, z.string().regex(/^#[0-9a-f]{6}$/)),
-        apart: z.array(z.tuple([text, text])).optional(),
         notes: z.tuple([text, text, text, text]),
       }),
     ),

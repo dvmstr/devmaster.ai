@@ -25,7 +25,7 @@
   :root {
     /* Tout suit le corps du texte, lui-même tiré de la hauteur : de 1280 à 2560, la même image, plus ou moins grande. */
     --text: clamp(17px, min(2.35vw, 2.7svh), 30px);
-    --title: clamp(36px, min(4.3vw, 7svh), 72px);
+    --title: clamp(34px, min(3.9vw, 6.2svh), 66px);
     --small: clamp(14px, var(--text) * 0.6, 18px);
     --tight: -0.038em;
   }
@@ -39,7 +39,7 @@
   }
   @media (min-width: 700px) {
     :root {
-      --title: clamp(37px, min(4.4vw, 7.1svh), 74px);
+      --title: clamp(35px, min(4vw, 6.3svh), 68px);
     }
   }
 }
@@ -51,7 +51,7 @@
 }
 @media (min-width: 700px) {
   :root:lang(zh) {
-    --title: clamp(38px, min(4.6vw, 7.4svh), 76px);
+    --title: clamp(36px, min(4.2vw, 6.6svh), 70px);
   }
 }
 @media (max-width: 350px) {

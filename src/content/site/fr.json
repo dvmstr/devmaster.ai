@@ -1,25 +1,19 @@
 {
   "meta": {
     "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
-    "description": "Devmaster transforme vos fichiers Excel en logiciel sur mesure pour votre PME. Essayez avec le vôtre, ici, sans rien envoyer. Et la première version, avant de signer.",
-    "ogTitle": "Votre Excel devient un logiciel.",
-    "ogDescription": "Devmaster le fait sur mesure. Vous l’essayez avant de signer."
+    "description": "Devmaster, à Nantes, transforme vos idées, vos fichiers Excel et vos cahiers en logiciel sur mesure pour votre PME. Essayez avec votre Excel, ici, sans rien envoyer.",
+    "ogTitle": "Vos idées deviennent un logiciel sur mesure.",
+    "ogDescription": "Essayez avec votre Excel : la page en fait une appli, sous vos yeux."
   },
   "header": {
     "client": "Espace client"
   },
   "hero": {
-    "title": [
-      ["Votre ", "Excel", " devient"],
-      "un logiciel sur mesure."
-    ],
-    "offer": "Vous l’essayez avant de signer.",
-    "replay": "Un autre Excel"
+    "title": ["Vos idées deviennent", "un logiciel sur mesure."]
   },
   "files": {
     "label": "Choisissez un Excel",
-    "try": "Essayer avec mon Excel",
-    "again": "Un autre fichier"
+    "yours": "Le vôtre"
   },
   "choose": {
     "title": "Et avec le vôtre ?",
@@ -28,16 +22,24 @@
     "photo": "Un cahier ? Envoyez‑nous une photo",
     "message": "Bonjour Devmaster, voici notre tableau :"
   },
-  "yours": ["C’était votre ", "Excel", "."],
+  "yours": "C’était votre Excel.",
   "talk": {
-    "label": "Nous écrire",
-    "title": "Parlons du vôtre.",
-    "text": "On commence par un audit.\nPuis une première version, à essayer avant de signer.",
-    "whatsapp": "WhatsApp",
+    "ask": "Votre idée, en une phrase",
+    "hello": "Bonjour Devmaster ! Mon idée : ",
+    "tried": "Bonjour Devmaster ! J’ai essayé avec mon Excel. ",
+    "lines": {
+      "planning": "Ce planning, pour mon équipe",
+      "orders": "Ce suivi, pour mes commandes",
+      "stock": "Être prévenu avant la rupture",
+      "quotes": "Ne plus oublier une relance",
+      "calls": "Pareil, pour mes techniciens",
+      "yours": "On le construit pour de vrai ?"
+    },
+    "thanks": "Merci ! On vous répond vite.",
+    "send": "Envoyer sur WhatsApp",
     "mail": "E-mail",
-    "message": "Bonjour Devmaster, j’aimerais parler d’un logiciel pour mon entreprise.",
-    "subject": "Un logiciel pour mon entreprise",
-    "after": "Le construire pour de vrai"
+    "offer": "Vous l’essayez avant de signer.",
+    "subject": "Mon idée de logiciel"
   },
   "errors": {
     "format": "Ce format ne s’ouvre pas ici. Enregistrez‑le en .xlsx, ou envoyez‑le‑nous.",

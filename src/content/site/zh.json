@@ -1,25 +1,19 @@
 {
   "meta": {
     "title": "Devmaster · 为中小企业定制软件",
-    "description": "Devmaster 把您的 Excel 表格做成专属软件。现在就用您自己的表格试试，文件不会上传。第一个版本，也是先试用，再签约。",
-    "ogTitle": "您的 Excel 变成软件。",
-    "ogDescription": "Devmaster 为您量身定制。先试用，再签约。"
+    "description": "Devmaster 把您的想法、Excel 表格和笔记本做成专属软件。现在就用您自己的表格试试，文件不会上传。",
+    "ogTitle": "您的想法，变成专属软件。",
+    "ogDescription": "用您的 Excel 试试：页面当场把它变成应用。"
   },
   "header": {
     "client": "客户专区"
   },
   "hero": {
-    "title": [
-      ["您的 ", "Excel", ""],
-      "变成专属软件。"
-    ],
-    "offer": "先试用，再签约。",
-    "replay": "换一张 Excel"
+    "title": ["您的想法，", "变成专属软件。"]
   },
   "files": {
     "label": "选一张 Excel",
-    "try": "用我的 Excel 试试",
-    "again": "换一个文件"
+    "yours": "您的"
   },
   "choose": {
     "title": "换成您的呢？",
@@ -28,16 +22,24 @@
     "photo": "写在纸上？拍张照发给我们",
     "message": "您好 Devmaster，这是我们的表格："
   },
-  "yours": ["它原本是您的 ", "Excel", "。"],
+  "yours": "它原本是您的 Excel。",
   "talk": {
-    "label": "给我们写信",
-    "title": "聊聊您的需求。",
-    "text": "先做一次调研。\n再做第一个版本，试用后再签约。",
-    "whatsapp": "WhatsApp",
+    "ask": "用一句话说说您的想法",
+    "hello": "您好 Devmaster！我的想法：",
+    "tried": "您好 Devmaster！我用自己的 Excel 试过了。",
+    "lines": {
+      "planning": "给我的团队也做一个排班",
+      "orders": "这样跟踪我的订单",
+      "stock": "缺货之前先提醒我",
+      "quotes": "再也不忘记跟进报价",
+      "calls": "给我的技师也做一个",
+      "yours": "真的做出来吧？"
+    },
+    "thanks": "谢谢！我们会尽快回复。",
+    "send": "用邮件发送",
     "mail": "电子邮件",
-    "message": "您好 Devmaster，我想聊一聊为我的企业做一个软件。",
-    "subject": "为我的企业做一个软件",
-    "after": "真的做出来"
+    "offer": "先试用，再签约。",
+    "subject": "我的软件想法"
   },
   "errors": {
     "format": "这里打不开这种格式。请另存为 .xlsx，或直接发给我们。",

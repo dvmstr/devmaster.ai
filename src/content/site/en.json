@@ -1,25 +1,19 @@
 {
   "meta": {
     "title": "Devmaster · Custom software for small businesses",
-    "description": "Devmaster turns your spreadsheets into custom software for your business. Try it with yours, right here, nothing is uploaded. And try the first version before you sign.",
-    "ogTitle": "Your spreadsheet becomes software.",
-    "ogDescription": "Custom-made by Devmaster. You try it before you sign."
+    "description": "Devmaster turns your ideas, spreadsheets and notebooks into custom software for your business. Try it with your spreadsheet, right here, nothing is uploaded.",
+    "ogTitle": "Your ideas become custom software.",
+    "ogDescription": "Try it with your spreadsheet: the page turns it into an app, before your eyes."
   },
   "header": {
     "client": "Client area"
   },
   "hero": {
-    "title": [
-      ["Your ", "spreadsheet", " becomes"],
-      "custom software."
-    ],
-    "offer": "You try it before you sign.",
-    "replay": "Another spreadsheet"
+    "title": ["Your ideas become", "custom software."]
   },
   "files": {
     "label": "Pick a spreadsheet",
-    "try": "Try it with my spreadsheet",
-    "again": "Another file"
+    "yours": "Yours"
   },
   "choose": {
     "title": "And with yours?",
@@ -28,16 +22,24 @@
     "photo": "On paper? Send us a photo",
     "message": "Hello Devmaster, here is our spreadsheet:"
   },
-  "yours": ["This was your ", "spreadsheet", "."],
+  "yours": "This was your spreadsheet.",
   "talk": {
-    "label": "Write to us",
-    "title": "Let’s talk about yours.",
-    "text": "We start with an audit.\nThen a first version, to try before you sign.",
-    "whatsapp": "WhatsApp",
+    "ask": "Your idea, in one sentence",
+    "hello": "Hello Devmaster! My idea: ",
+    "tried": "Hello Devmaster! I tried it with my spreadsheet. ",
+    "lines": {
+      "planning": "This schedule, for my team",
+      "orders": "This, for my own orders",
+      "stock": "A warning before we run out",
+      "quotes": "Never forget a quote again",
+      "calls": "The same, for my technicians",
+      "yours": "Shall we build it for real?"
+    },
+    "thanks": "Thank you! We’ll reply soon.",
+    "send": "Send on WhatsApp",
     "mail": "Email",
-    "message": "Hello Devmaster, I would like to talk about software for my business.",
-    "subject": "Software for my business",
-    "after": "Build it for real"
+    "offer": "You try it before you sign.",
+    "subject": "My software idea"
   },
   "errors": {
     "format": "This format won’t open here. Save it as .xlsx, or send it to us.",

@@ -4,7 +4,7 @@
  * classeur, ils suivent le même chemin que le fichier d'un visiteur.
  */
 import type { Cellule, Classeur } from "./lire";
-import { picture, type Cell, type Sheet } from "./sheet";
+import { picture, type Cell, type Sheet } from "./sheet.ts";
 
 export interface Example {
   key: string;
@@ -18,9 +18,7 @@ export interface Example {
   rows: (string | number)[][];
   /** La couleur de certains mots. */
   colors: Record<string, string>;
-  /** Deux noms qui ne vont jamais ensemble, comme le dit l'alerte. */
-  apart?: [string, string][];
-  /** Ce qui traîne sous le tableau : une alerte en rouge, un mot surligné, un ordre, un aveu. */
+  /** Ce qui traîne sous le tableau : une alerte en rouge (la mini-appli y lit une règle), un mot surligné, un ordre, un aveu. */
   notes: [alert: string, marked: string, order: string, secret: string];
 }
 
@@ -91,5 +89,5 @@ export function drawing(x: Example, lang: string, W: number): Sheet {
   put(end, 2, { t: marked, bg: "#ffff00" });
   put(end + 2, 0, { t: order });
   put(end + 4, 1, { t: secret, italic: true, ink: "#808080" });
-  return { ...sheet, formula: x.formula, rows };
+  return { ...sheet, formula: x.formula, rows, head: x.heading ? 1 : 0 };
 }

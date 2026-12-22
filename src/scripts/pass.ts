@@ -31,6 +31,8 @@ export interface Setting {
   /** La hauteur où le nom ralentit : l'avant et l'après, d'un seul regard. */
   mid: number;
   folds: Fold[];
+  /** Ce qui arrive, une seule fois, quand le bord passe au-dessus d'une hauteur : une ligne de l'Excel s'envole. */
+  cues?: [y: number, go: () => void][];
   /** Au départ : la page, ou l'Excel. */
   open: boolean;
 }
@@ -47,11 +49,13 @@ export class Pass {
   private frame = 0;
   private then = 0;
   private folds: (Fold & { t: number; v: number; margin: number })[];
+  private cues: [y: number, go: () => void][];
   private done: (() => void)[] = [];
 
   constructor(private on: Setting) {
     this.full = on.full;
     this.at = on.open ? 0 : on.full;
+    this.cues = [...(on.cues ?? [])].sort((a, b) => a[0] - b[0]);
     this.folds = on.folds.map((f) => ({ ...f, t: on.open ? 1 : 0, v: 0, margin: f.trim === undefined ? 0 : parseFloat(getComputedStyle(f.el).marginTop) }));
     on.paper.style.height = `${on.full}px`;
     root.classList.add("passing");
@@ -162,6 +166,7 @@ export class Pass {
       this.at = at;
       if (over) this.way = undefined;
     }
+    while (this.cues.length && this.at < this.cues.at(-1)![0]) this.cues.pop()![1]();
     let calm = !this.way && !this.held;
     for (const f of this.folds) {
       const goal = this.at < f.line ? 1 : 0;
@@ -202,6 +207,7 @@ export class Pass {
   /** Fini : on ne voit plus que la page. */
   land() {
     this.held = false;
+    for (const [, go] of this.cues.splice(0).reverse()) go();
     cancelAnimationFrame(this.frame);
     [this.frame, this.at, this.way] = [0, 0, undefined];
     for (const f of this.folds) [f.t, f.v] = [1, 0];

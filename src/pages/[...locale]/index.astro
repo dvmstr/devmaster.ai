@@ -53,7 +53,7 @@ const jsonLd = [
 ---
 
 <Base locale={locale} path="/" {...t.meta} jsonLd={jsonLd}>
-  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ examples, yours: t.yours, again: t.files.again, after: t.talk.after, errors: t.errors }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ examples, yours: t.yours, talk: t.talk, errors: t.errors }).replaceAll("<", "\\u003c")} />
 
   <div id="stage">
     <header>
@@ -64,14 +64,21 @@ const jsonLd = [
     </header>
 
     <main>
-      <h1><span>{t.hero.title[0][0]}<button type="button" title={t.hero.replay}>{t.hero.title[0][1]}</button>{t.hero.title[0][2]}</span> <span>{t.hero.title[1]}</span></h1>
+      <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
       <section id="app" tabindex="-1"></section>
-      <div id="files" role="group" aria-label={t.files.label}>
-        {examples.map((x, i) => <button type="button" aria-pressed={i ? "false" : "true"}>{x.name}</button>)}
-      </div>
-      <div class="act">
-        <button type="button" class="go" id="try">{t.files.try}</button>
-        <a class="quiet" id="talk-open" href={send + encodeURIComponent(t.talk.message)} {...away}>{t.talk.label}</a>
+      <div class="bar">
+        <div id="files" role="group" aria-label={t.files.label}>
+          {examples.map((x, i) => <button type="button" data-i={i} aria-pressed={i ? "false" : "true"}>{x.name}</button>)}
+          <button type="button" id="try" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>{t.files.yours}</button>
+        </div>
+        <div class="talk">
+          <div id="idea">
+            <input id="say" type="text" aria-label={t.talk.ask} maxlength="300" autocomplete="off" enterkeyhint="send" />
+            <p id="ghost" aria-hidden="true"><span></span></p>
+            <a id="send" href={send + encodeURIComponent(t.talk.hello)} aria-label={t.talk.send} title={t.talk.send} {...away}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5M5.8 11.7 12 5.5l6.2 6.2" /></svg></a>
+          </div>
+          <p class="ways"><span>{t.talk.offer}</span> <a href={`tel:${SITE.phone}`}>{phone}</a> <a id="mail" href={`${mailto}&body=${encodeURIComponent(t.talk.hello)}`}>{t.talk.mail}</a></p>
+        </div>
       </div>
     </main>
 
@@ -85,16 +92,6 @@ const jsonLd = [
     <p>{t.choose.safe}</p>
     <p id="wrong" role="alert"></p>
     <div class="other"><a href={send + encodeURIComponent(t.choose.message)} {...away}>{t.choose.photo}</a></div>
-  </dialog>
-
-  <dialog id="talk" aria-labelledby="talk-title">
-    <h2 id="talk-title" tabindex="-1" autofocus>{t.talk.title}</h2>
-    <p>{t.talk.text}</p>
-    {!chinese && <a class="go" href={send + encodeURIComponent(t.talk.message)} {...away}>{t.talk.whatsapp}</a>}
-    <div class="other">
-      <a href={`tel:${SITE.phone}`}>{phone}</a>
-      <a href={mailto}>{SITE.email}</a>
-    </div>
   </dialog>
 
   <footer>
@@ -232,13 +229,6 @@ const jsonLd = [
     display: block;
     white-space: nowrap;
   }
-  /* « Excel » se touche : un autre arrive. */
-  h1 :global(button) {
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
   /* La mini-appli va d'un bord à l'autre et prend toute la hauteur qui reste. */
   #app {
     position: relative;
@@ -250,14 +240,25 @@ const jsonLd = [
     outline: 0;
     text-align: left;
   }
+  /* Les listes gardent la marge de la page ; les bulles du planning, elles, vont jusqu'aux bords. */
+  #app:global(.liste) {
+    width: calc(100% - 44px);
+  }
+  .bar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
   #files {
     display: flex;
     flex: none;
     justify-content: safe center;
-    gap: clamp(9px, 3.5vw, 20px);
+    gap: clamp(8px, 2.8vw, 20px);
     max-width: 100%;
-    margin-top: clamp(4px, 1.4svh, 12px);
-    padding: 0 12px;
+    margin-top: clamp(2px, 1vh, 10px);
+    padding: 0 10px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -267,79 +268,158 @@ const jsonLd = [
     border: 0;
     background: none;
     color: var(--soft);
-    font-size: clamp(13px, 3.6vw, 15px);
+    font-size: clamp(12.5px, 3.5vw, 15.5px);
     font-weight: 500;
-    line-height: 40px;
+    line-height: 42px;
     cursor: pointer;
     transition: color 0.25s;
   }
   #files button:is([aria-pressed="true"], :hover) {
     color: var(--ink);
   }
-  .act {
+  /* Le sien : la seule note vive de la rangée. */
+  #files #try {
     display: flex;
-    flex: none;
-    flex-direction: column;
     align-items: center;
-    margin-top: clamp(4px, 1.4svh, 12px);
-    padding-bottom: clamp(6px, 1.6svh, 14px);
+    gap: 5px;
+    color: var(--cyan);
+    font-weight: 600;
   }
-  .go {
+  #try svg {
+    width: 10px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* ---------- La bulle : votre idée, et la flèche qui l'envoie (src/scripts/idea.ts) ---------- */
+  .talk {
+    flex: none;
+    width: min(100% - 32px, 440px);
+    padding: 4px 0 clamp(4px, 1.2svh, 12px);
+  }
+  #idea {
+    position: relative;
+    height: 56px;
+    border-radius: 28px;
+    background: #11171a;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    transition: box-shadow 0.25s;
+  }
+  #idea:hover {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+  #idea:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--cyan);
+  }
+  #say,
+  #ghost {
+    padding: 0 56px 0 20px;
+    /* Sous 16 px, Safari agrandit la page quand on écrit. */
+    font-size: clamp(16px, 4.1vw, 17px);
+    line-height: 56px;
+    text-align: left;
+  }
+  #say {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    caret-color: var(--cyan);
+  }
+  #ghost {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
+  }
+  #ghost::after {
+    content: "";
+    flex: none;
+    width: 2px;
+    height: 1.3em;
+    margin-left: 2px;
+    border-radius: 2px;
+    background: var(--cyan);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  #say:focus ~ #ghost,
+  :global(.mine) > #ghost {
+    visibility: hidden;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  #send {
+    position: absolute;
+    top: 6px;
+    right: 6px;
     display: grid;
     place-items: center;
-    height: 48px;
-    padding: 0 25px;
-    border: 0;
-    border-radius: 99px;
-    background: var(--ink);
-    color: #000;
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
-      background 0.2s;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #001418;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
-  .go:hover {
-    background: #d9f8fd;
+  #send svg {
+    width: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .go:active {
-    transform: scale(0.965);
+  #send:hover {
+    transform: scale(1.07);
   }
-  .quiet {
-    padding: 0 16px;
-    border: 0;
-    background: none;
+  #send:active {
+    transform: scale(0.92);
+  }
+  /* La phrase est écrite : la flèche se signale, une fois. */
+  #send::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--cyan);
+    opacity: 0;
+  }
+  :global(.call) > #send::before {
+    animation: call 1.1s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  @keyframes call {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.75);
+    }
+  }
+  .ways {
+    margin-top: 7px;
     color: var(--soft);
-    font-size: 16px;
-    line-height: 40px;
-    cursor: pointer;
+    font-size: clamp(11.5px, 3.3vw, 13.5px);
+    line-height: 26px;
+    white-space: nowrap;
   }
-  .quiet:hover {
+  .ways a {
+    margin-left: 0.7em;
     color: var(--ink);
   }
-  /* Après son essai, la suite est de nous parler : les deux portes échangent leur allure. */
-  .tried .act {
-    flex-direction: column-reverse;
-  }
-  .tried .act .go {
-    height: auto;
-    padding: 0 16px;
-    background: none;
-    color: var(--soft);
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 40px;
-  }
-  .tried .act .quiet {
-    height: 48px;
-    padding: 0 25px;
-    border-radius: 99px;
-    background: var(--ink);
-    color: #000;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 48px;
+  .ways a:hover {
+    color: var(--cyan);
   }
 
   /* ---------- Le passage (src/scripts/pass.ts) : l'Excel, et la lumière qui suit son bord ---------- */
@@ -458,6 +538,18 @@ const jsonLd = [
     letter-spacing: var(--tight);
     outline: 0;
   }
+  .go {
+    display: grid;
+    place-items: center;
+    height: 48px;
+    padding: 0 25px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: #000;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
   dialog .go {
     position: relative;
     margin-top: clamp(16px, 4svh, 32px);
@@ -510,8 +602,8 @@ const jsonLd = [
   :global(.drop) #app {
     opacity: 0.25;
   }
-  :global(.drop) .go {
-    background: var(--cyan);
+  :global(.drop) #idea {
+    opacity: 0.25;
   }
 
   /* Sur iPhone, la page continue sous la barre de Safari : les mentions attendent plus bas, l'air sous le bouton reste vide. */
@@ -528,27 +620,89 @@ const jsonLd = [
     gap: 22px;
   }
 
+  /* ---------- Tablette, ordinateur : la mini-appli a toute la scène ---------- */
   @media (min-width: 700px) {
     main {
-      padding-top: clamp(64px, 11.5svh, 118px);
+      padding-top: clamp(62px, 9.4svh, 104px);
     }
     h1 > :global(span) {
       display: inline;
     }
-    #app {
-      width: min(1040px, 100vw - 60px);
-      margin-top: clamp(12px, 3.6svh, 40px);
+    #app,
+    #app:global(.liste) {
+      width: min(1760px, 100vw - clamp(48px, 6vw, 120px));
+      margin-top: clamp(8px, 2svh, 24px);
     }
     #files {
-      gap: 32px;
-      margin-top: clamp(6px, 2svh, 20px);
+      gap: clamp(18px, 2.2vw, 34px);
     }
     #files button {
       font-size: 17px;
     }
-    .act {
-      margin-top: clamp(6px, 1.8svh, 18px);
-      padding-bottom: clamp(10px, 3svh, 32px);
+  }
+  @media (min-width: 1000px) {
+    /* Une seule ligne : les Excel à gauche, la bulle à droite. */
+    .bar {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(28px, 4vw, 72px);
+      padding: clamp(4px, 1.2svh, 14px) 0 clamp(8px, 2svh, 22px);
+    }
+    #files {
+      margin: 0;
+      padding: 0;
+    }
+    #files button {
+      line-height: 56px;
+    }
+    .talk {
+      width: 430px;
+      padding: 0;
+    }
+  }
+  /* ---------- Téléphone couché : la phrase et les portes à gauche, la mini-appli à droite ---------- */
+  @media (max-height: 519px) and (min-aspect-ratio: 13/10) {
+    #stage {
+      min-height: 300px;
+    }
+    main {
+      display: grid;
+      grid-template: minmax(0, 1fr) auto auto auto minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 0 20px;
+      padding: 50px max(22px, env(safe-area-inset-right)) 10px max(22px, env(safe-area-inset-left));
+    }
+    h1 {
+      grid-area: 2 / 1;
+      font-size: clamp(22px, 3.6vw, 34px);
+    }
+    h1 > :global(span) {
+      display: block;
+    }
+    .bar {
+      grid-area: 3 / 1;
+      flex-direction: column;
+      gap: 0;
+      padding: 0;
+    }
+    #files {
+      gap: 11px;
+      padding: 0;
+    }
+    #files button {
+      font-size: 13px;
+      line-height: 38px;
+    }
+    .talk {
+      width: 100%;
+    }
+    #app,
+    #app:global(.liste) {
+      grid-area: 1 / 2 / 6 / 3;
+      place-self: stretch;
+      width: auto;
+      margin: 0;
+      contain: size;
     }
   }
   /* Assez de place : tout tient dans l'écran, les mentions dans un coin. */

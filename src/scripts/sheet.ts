@@ -15,6 +15,14 @@ export interface Sheet {
   tabs: string[];
   widths: number[];
   rows: (Cell | undefined)[][];
+  /** Combien de lignes précèdent le tableau : son titre, s'il en a un. */
+  head?: number;
+}
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 const FACE = "Calibri, Carlito, Arial, sans-serif";
@@ -39,6 +47,15 @@ export function picture(book: Classeur, page: number, corner: { ligne: number; c
   const [need, room] = [widths.slice(0, used + 1).reduce((a, b) => a + b, 0), W - frame(W).left];
   if (phone && need > room && need < room * 1.5) widths = widths.map((w) => (w * room) / need);
   return { file: book.nom, formula: rows[0]?.[0]?.t ?? "", tabs: book.feuilles.filter((f) => !f.cachee).map((f) => f.nom).slice(0, 6), widths: [...widths, phone ? 60 : 90], rows };
+}
+
+/** La place d'une case du tableau à l'écran, et sa couleur ; rien si elle est au-delà du bord. */
+export function spot(sheet: Sheet, W: number, r: number, c: number): (Box & { color: string }) | undefined {
+  const { left, top, high } = frame(W);
+  const x = left + sheet.widths.slice(0, c).reduce((a, b) => a + b, 0);
+  const row = r + (sheet.head ?? 0);
+  if (x > W - 20 || c >= sheet.widths.length) return;
+  return { x, y: top + row * high, w: Math.min(sheet.widths[c]!, W - x), h: high, color: sheet.rows[row]?.[c]?.bg ?? "#ffffff" };
 }
 
 /** Dessine le tableau, sur toute la largeur W et la hauteur H. */
