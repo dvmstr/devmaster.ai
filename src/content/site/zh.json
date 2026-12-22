@@ -2,22 +2,25 @@
   "meta": {
     "title": "Devmaster · 为中小企业定制软件",
     "description": "Devmaster 把您的 Excel 表格做成专属软件。现在就用您自己的表格试试，文件不会上传。第一个版本，也是先试用，再签约。",
-    "ogTitle": "它原本是一张 Excel。",
-    "ogDescription": "Devmaster 把它做成了软件。您的呢？"
+    "ogTitle": "您的 Excel 变成软件。",
+    "ogDescription": "Devmaster 为您量身定制。先试用，再签约。"
   },
   "header": {
     "client": "客户专区"
   },
   "hero": {
-    "title": ["它原本是一张 ", "Excel", "。"],
-    "text": ["我们把它做成了专属软件。", "您的，也是先试用，再签约。"],
+    "title": ["您的 ", "Excel", " 变成软件。"],
+    "text": ["为您的企业量身定制。", "先试用，再签约。"],
     "replay": "换一张 Excel"
   },
   "go": {
-    "label": "您的呢？"
+    "label": "用我的 Excel 试试",
+    "write": "给我们写信",
+    "message": "您好 Devmaster，我想聊一聊为我的企业做一个软件。"
   },
   "choose": {
-    "open": "打开我的 Excel",
+    "title": "换成您的呢？",
+    "open": "选择我的 Excel",
     "safe": "文件不会离开您的设备。\n页面马上把它变成软件。",
     "photo": "写在纸上？拍张照发给我们",
     "message": "您好 Devmaster，这是我们的表格："

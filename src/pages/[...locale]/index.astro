@@ -21,6 +21,7 @@ const chinese = locale === "zh";
 // En Chine, WhatsApp n'est pas accessible : la page chinoise écrit par e-mail.
 const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(t.yours.subject)}`;
 const send = chinese ? `${mailto}&body=` : `${SITE.whatsappUrl}?text=`;
+const away = chinese ? {} : { target: "_blank", rel: "noopener" };
 const phone = locale === "fr" ? "07 67 49 62 67" : "+33 7 67 49 62 67";
 const languages = LOCALES.filter((l) => l !== locale);
 
@@ -85,7 +86,10 @@ const jsonLd = [
         <p id="toast" role="status"></p>
       </section>
 
-      <div class="act"><button type="button" class="go" id="go">{t.go.label}</button></div>
+      <div class="act">
+        <button type="button" class="go" id="go">{t.go.label}</button>
+        <a class="again" href={send + encodeURIComponent(t.go.message)} {...away}>{t.go.write}</a>
+      </div>
     </main>
 
     <div id="before" aria-hidden="true"><canvas></canvas></div>
@@ -93,12 +97,12 @@ const jsonLd = [
   </div>
 
   <dialog id="choose" aria-labelledby="choose-title">
-    <h2 id="choose-title" tabindex="-1" autofocus>{t.go.label}</h2>
+    <h2 id="choose-title" tabindex="-1" autofocus>{t.choose.title}</h2>
     <label class="go"><input type="file" id="file" accept=".xlsx,.xlsm,.csv,.tsv,.xls,.ods,.numbers" /><span>{t.choose.open}</span></label>
     <p>{t.choose.safe}</p>
     <p id="wrong" role="alert"></p>
     <div class="other">
-      <a href={send + encodeURIComponent(t.choose.message)} {...(chinese ? {} : { target: "_blank", rel: "noopener" })}>{t.choose.photo}</a>
+      <a href={send + encodeURIComponent(t.choose.message)} {...away}>{t.choose.photo}</a>
       <a href={`tel:${SITE.phone}`}>{phone}</a>
       <a href={mailto}>{SITE.email}</a>
     </div>
@@ -306,15 +310,19 @@ const jsonLd = [
   :global(.go:active) {
     transform: scale(0.965);
   }
+  /* L'autre porte, plus discrète. */
   main :global(.again) {
-    height: 44px;
     margin: 2px 0 -12px;
     padding: 0 12px;
     border: 0;
     background: none;
     color: var(--soft);
     font-size: 18px;
+    line-height: 44px;
     cursor: pointer;
+  }
+  main :global(.again:hover) {
+    color: var(--ink);
   }
 
   /* ---------- Un autre Excel, ou celui du visiteur : l'application prend toute la place ---------- */
@@ -608,7 +616,7 @@ const jsonLd = [
       align-self: end;
       /* Le C, rond, dépasse un peu pour paraître aligné sur le L. */
       margin: 0 0 0 -0.035em !important;
-      font-size: clamp(28px, 5vw, 44px) !important;
+      font-size: clamp(23px, 4.1vw, 38px) !important;
     }
     .lead {
       margin-top: 10px !important;

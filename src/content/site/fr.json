@@ -2,22 +2,25 @@
   "meta": {
     "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
     "description": "Devmaster transforme vos fichiers Excel en logiciel sur mesure pour votre PME. Essayez avec le vôtre, ici, sans rien envoyer. Et la première version, avant de signer.",
-    "ogTitle": "C’était un Excel.",
-    "ogDescription": "Devmaster en a fait un logiciel. Et le vôtre ?"
+    "ogTitle": "Votre Excel devient un logiciel.",
+    "ogDescription": "Devmaster le fait sur mesure. Vous l’essayez avant de signer."
   },
   "header": {
     "client": "Espace client"
   },
   "hero": {
-    "title": ["C’était un ", "Excel", "."],
-    "text": ["On en a fait un logiciel sur mesure.", "Le vôtre, vous l’essayez avant de signer."],
+    "title": ["Votre ", "Excel", " devient un logiciel."],
+    "text": ["Sur mesure, pour votre entreprise.", "Vous l’essayez avant de signer."],
     "replay": "Un autre Excel"
   },
   "go": {
-    "label": "Et le vôtre ?"
+    "label": "Essayer avec mon Excel",
+    "write": "Nous écrire",
+    "message": "Bonjour Devmaster, j’aimerais parler d’un logiciel pour mon entreprise."
   },
   "choose": {
-    "open": "Ouvrir mon Excel",
+    "title": "Et avec le vôtre ?",
+    "open": "Choisir mon Excel",
     "safe": "Il ne quitte pas votre appareil.\nLa page en fait un logiciel, tout de suite.",
     "photo": "Un cahier ? Envoyez‑nous une photo",
     "message": "Bonjour Devmaster, voici notre tableau :"

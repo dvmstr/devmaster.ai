@@ -11,7 +11,7 @@
   --warn: #ff9270;
 
   /* Les phrases suivent la largeur, sans jamais sortir de la hauteur. */
-  --title: clamp(34px, min(11.7vw, 7.4svh), 54px);
+  --title: clamp(30px, min(9.9vw, 6.2svh), 48px);
   --text: clamp(15px, 4.5vw, 20px);
   --small: 14px;
   --tight: -0.034em;
@@ -25,7 +25,7 @@
   :root {
     /* Tout suit le corps du texte, lui-même tiré de la hauteur : de 1280 à 2560, la même image, plus ou moins grande. */
     --text: clamp(17px, min(2.35vw, 2.7svh), 30px);
-    --title: calc(var(--text) * 3.6);
+    --title: calc(var(--text) * 2.72);
     --small: clamp(14px, var(--text) * 0.6, 18px);
     --tight: -0.038em;
   }
@@ -33,35 +33,36 @@
 /* San Francisco règle déjà ses approches selon le corps : on n'y ajoute presque rien. Plus étroite qu'Inter, elle monte un peu. */
 @supports (font: -apple-system-body) {
   :root {
-    --title: clamp(35px, min(12vw, 7.6svh), 55px);
+    --title: clamp(31px, min(10.2vw, 6.4svh), 49px);
     --tight: -0.012em;
     --close: 0em;
   }
   @media (min-width: 700px) {
     :root {
-      --title: calc(var(--text) * 3.7);
+      --title: calc(var(--text) * 2.8);
     }
   }
 }
-/* En anglais, le titre prend deux lignes au téléphone ; en chinois, une seule. */
-@media (max-width: 699px) {
+/* En anglais, elle est plus longue. */
+@media (min-width: 700px) {
   :root:lang(en) {
-    --title: clamp(32px, min(10.5vw, 6.4svh), 50px);
-  }
-  :root:lang(zh) {
-    --title: clamp(26px, min(8.7vw, 6.4svh), 42px);
+    --title: calc(var(--text) * 2.36);
   }
 }
+/* En chinois, la phrase est courte : elle tient sur une ligne au téléphone, et se montre en grand ailleurs. */
 :root:lang(zh) {
+  --title: clamp(26px, min(9.2vw, 6.4svh), 44px);
   --tight: 0em;
   --close: 0em;
+}
+@media (min-width: 700px) {
+  :root:lang(zh) {
+    --title: calc(var(--text) * 3.6);
+  }
 }
 @media (max-width: 350px) {
   :root {
     --small: 13px;
-  }
-  :root:lang(fr) {
-    --title: min(11.9vw, 7.4svh);
   }
 }
 

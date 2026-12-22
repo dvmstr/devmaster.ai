@@ -16,9 +16,9 @@ const site = defineCollection({
     header: z.object({ client: text }),
     /** Le titre en trois morceaux : celui du milieu se touche, et rappelle l'Excel. */
     hero: z.object({ title: z.tuple([text, text, text]), text: z.tuple([text, text]), replay: text }),
-    go: z.object({ label: text }),
+    go: z.object({ label: text, write: text, message: text }),
     /** Le panneau qu'ouvre « Et le vôtre ? ». */
-    choose: z.object({ open: text, safe: text, photo: text, message: text }),
+    choose: z.object({ title: text, open: text, safe: text, photo: text, message: text }),
     /** D'autres Excel, qu'on fait venir en tirant le nom : un fichier, ses lignes, et la couleur de certains mots. */
     more: z.array(z.object({ file: text, formula: text, tabs: z.array(text).length(3), rows: z.array(five).min(6), colors: z.record(text, z.string().regex(/^#[0-9a-f]{6}$/)) })).length(2),
     /** Après que le visiteur a ouvert son propre fichier. */

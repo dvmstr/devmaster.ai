@@ -8,8 +8,8 @@
 
 /* ---------- Le rythme : une ligne du planning, l'écart entre deux, un petit vide, un grand ---------- */
 :root {
-  --row: clamp(40px, 7.84svh, 68px);
-  --between: clamp(9px, 1.96svh, 17px);
+  --row: clamp(40px, 7.4svh, 66px);
+  --between: clamp(8px, 1.8svh, 16px);
   --near: clamp(16px, 3.36svh, 31px);
   --far: clamp(24px, 5.46svh, 50px);
   --head: 20px;
@@ -28,12 +28,6 @@
     --go: clamp(44px, var(--text) * 2.1, 62px);
     --switch: clamp(28px, var(--text) * 1.3, 38px);
     --name: clamp(18px, var(--text) * 0.78, 23px);
-  }
-}
-@media (max-width: 699px) {
-  :root:lang(en) {
-    --row: clamp(40px, 7.4svh, 66px);
-    --between: clamp(8px, 1.8svh, 16px);
   }
 }
 @media (max-width: 350px) {

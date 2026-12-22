@@ -2,22 +2,25 @@
   "meta": {
     "title": "Devmaster · Custom software for small businesses",
     "description": "Devmaster turns your spreadsheets into custom software for your business. Try it with yours, right here, nothing is uploaded. And try the first version before you sign.",
-    "ogTitle": "This was a spreadsheet.",
-    "ogDescription": "Devmaster turned it into software. What about yours?"
+    "ogTitle": "Your spreadsheet becomes software.",
+    "ogDescription": "Custom-made by Devmaster. You try it before you sign."
   },
   "header": {
     "client": "Client area"
   },
   "hero": {
-    "title": ["This was a ", "spreadsheet", "."],
-    "text": ["We turned it into custom software.", "You try yours before you sign."],
+    "title": ["Your ", "spreadsheet", " becomes software."],
+    "text": ["Custom-made for your business.", "You try it before you sign."],
     "replay": "Another spreadsheet"
   },
   "go": {
-    "label": "What about yours?"
+    "label": "Try it with my spreadsheet",
+    "write": "Write to us",
+    "message": "Hello Devmaster, I would like to talk about software for my business."
   },
   "choose": {
-    "open": "Open my spreadsheet",
+    "title": "And with yours?",
+    "open": "Choose my spreadsheet",
     "safe": "It never leaves your device.\nThe page turns it into software, right away.",
     "photo": "On paper? Send us a photo",
     "message": "Hello Devmaster, here is our spreadsheet:"
