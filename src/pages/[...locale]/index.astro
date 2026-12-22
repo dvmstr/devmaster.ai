@@ -914,11 +914,12 @@ const jsonLd = [
       justify-content: flex-end;
     }
   }
-  /* Clavier du téléphone ouvert : le trou d'abord. */
-  :global(.typing) .say p,
-  :global(.typing) #steps,
-  :global(.typing) footer {
+  /* Clavier du téléphone ouvert : la question, le trou, et rien d'autre. */
+  :global(.typing) :is(header, .say p, #steps, footer) {
     display: none;
+  }
+  :global(.typing) .say {
+    top: 20px;
   }
 
   /* Sans JavaScript : l'histoire entière, à lire de haut en bas. */
@@ -954,6 +955,11 @@ const jsonLd = [
       position: static;
       padding: 20px var(--g);
       height: auto;
+    }
+    .shade,
+    #wall,
+    .call {
+      display: none;
     }
   }
 
