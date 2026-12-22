@@ -135,7 +135,7 @@ void main(){
 }`;
 
 const FINAL = `#version 300 es
-precision highp float;out vec4 O;uniform sampler2D A,B;uniform vec2 R;uniform vec4 V;uniform float N;
+precision highp float;out vec4 O;uniform sampler2D A,B;uniform vec2 R;uniform vec4 V;uniform float N,J;
 ${COMMON}
 vec3 d(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.02);}
 float coc(float z){return clamp(abs(z-V.x)/V.x-V.z,0.,1.)*V.y*R.y;}
@@ -144,7 +144,8 @@ void main(){
   if(r>.7){float j=hash(gl_FragCoord.xy)*6.283;
     for(int i=1;i<22;i++){float f=sqrt(float(i)/22.)*r,t=float(i)*2.39996+j;vec4 q=texture(A,u+vec2(cos(t),sin(t))*f/R);
       float k=smoothstep(f-1.5,f+.5,coc(q.a)+1.);a+=min(d(q.rgb),vec3(6))*k;w+=k;}a/=w;}
-  a+=texture(B,u).rgb*V.w;a*=1.2*(.05+.95*smoothstep(.02,.19,u.y))*(.22+.78*smoothstep(1.,.80,u.y));a=(a*(2.51*a+.03))/(a*(2.43*a+.59)+.14);
+  a+=texture(B,u).rgb*V.w;float y=1.-(1.-u.y)*J;
+  a*=1.2*(.05+.95*smoothstep(.02-.8*(J-1.),.19,y))*(.22+.78*smoothstep(1.,.80,y))*smoothstep(1.,.96,y);a=(a*(2.51*a+.03))/(a*(2.43*a+.59)+.14);
   a=pow(clamp(a,0.,1.),vec3(1./2.2));O=vec4(a+(hash(gl_FragCoord.xy+N)-.5)/170.,1);
 }`;
 
@@ -194,6 +195,8 @@ export class Wall {
   spill: [number, number, number] = [0, 0, 0];
   width = 1;
   height = 1;
+  /** Ce dont le mur dépasse la page en bas, en pixels CSS : il continue sous la barre du navigateur. */
+  below = 0;
   time = 0;
 
   /** Absent : l'appareil ne sait pas dessiner le mur. Les calculs de perspective, eux, marchent toujours. */
@@ -406,7 +409,8 @@ export class Wall {
     let x1 = -1e9;
     let y0 = 1e9;
     let y1 = -1e9;
-    for (const [px, py] of [[0, 0], [this.width, 0], [0, this.height], [this.width, this.height]] as P2[])
+    const bottom = this.height + this.below;
+    for (const [px, py] of [[0, 0], [this.width, 0], [0, bottom], [this.width, bottom]] as P2[])
       for (const z of [0, H0 + 1]) {
         const [x, y] = this.locate(px, py, z);
         const far = this.view.ty + 26;
@@ -556,12 +560,13 @@ export class Wall {
   }
 
   /** Taille de l'image : `scale` pixels calculés par pixel CSS. */
-  resize(width: number, height: number, scale: number) {
+  resize(width: number, height: number, scale: number, below = 0) {
     this.width = width;
     this.height = height;
+    this.below = below;
     this.fit();
     const w = Math.max(2, Math.round(width * scale));
-    const h = Math.max(2, Math.round(height * scale));
+    const h = Math.max(2, Math.round((height + below) * scale));
     if (this.canvas.width === w && this.canvas.height === h && this.scene) return;
     this.canvas.width = w;
     this.canvas.height = h;
@@ -596,8 +601,12 @@ export class Wall {
     if (!gl || !scene || !multi || gl.isContextLost()) return;
     this.fit();
     this.fill();
-    const { eye, u, f, focal, sx, sy } = this.camera();
-    const aspect = this.width / this.height;
+    const { eye, u, f, ...lens } = this.camera();
+    // L'image est plus haute que la page : même perspective, dans un cadre qui descend plus bas.
+    const tall = this.height + this.below;
+    const k = this.height / tall;
+    const [focal, sx, sy] = [lens.focal * k, lens.sx * k, lens.sy * k + (1 - k) / 2];
+    const aspect = this.width / tall;
     const to = (t: { f: WebGLFramebuffer; w: number; h: number } | null) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.f : null);
       gl.viewport(0, 0, t ? t.w : this.canvas.width, t ? t.h : this.canvas.height);
@@ -721,8 +730,9 @@ export class Wall {
     gl.uniform1i(F.u.B!, 1);
     gl.uniform2f(F.u.R!, this.canvas.width, this.canvas.height);
     // La profondeur est rangée dans la transparence : sur 8 bits, elle ne tient pas, et tout serait flou.
-    gl.uniform4f(F.u.V!, this.view.dist, this.half ? this.view.blur : 0, 0.05, HALO);
+    gl.uniform4f(F.u.V!, this.view.dist, this.half ? this.view.blur * k : 0, 0.05, HALO);
     gl.uniform1f(F.u.N!, (this.time * 7.31) % 1);
+    gl.uniform1f(F.u.J!, 1 / k);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

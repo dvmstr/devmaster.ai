@@ -34,8 +34,13 @@
   margin: 0;
 }
 
-html {
+/* Sur les deux : Safari prend cette couleur pour ce qu'il peint autour de sa barre. */
+html,
+body {
   background: #000;
+}
+
+html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -95,6 +100,14 @@ input {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/*
+ * Sur les liens d'aperçu, Netlify pose un outil de 48 px en bas de la page. Notre CSP en bloque le contenu : il n'en
+ * resterait qu'une bande blanche sur les boutons. Il n'existe pas en production.
+ */
+[data-netlify-deploy-id] {
+  display: none !important;
 }
 
 /* D'une langue à l'autre, la page se fond au lieu de clignoter. */

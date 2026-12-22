@@ -51,6 +51,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** Téléphone, ou tablette debout : la même condition que dans la feuille de style. */
 const tall = matchMedia("(max-width: 1100px) and (max-aspect-ratio: 9/10)");
 const wall = new Wall($<HTMLCanvasElement>("wall"));
+/** iPhone : la barre du navigateur flotte en bas de l'écran, et le mur peut continuer dessous. */
+const iphone = CSS.supports("-webkit-touch-callout", "none") && CSS.supports("overflow", "clip") && screen.width < 500;
 
 // ---------- Ressorts ----------
 
@@ -127,14 +129,18 @@ interface Plan {
   row: number;
 }
 let plan!: Plan;
+/** La page, et ce dont le mur la dépasse en bas. */
 let W = 0;
 let H = 0;
+let below = 0;
 let demo: Demo | undefined;
 
 function layout() {
   const view = { ...wall.view };
   W = stage.clientWidth;
   H = stage.clientHeight;
+  const phone = tall.matches;
+  below = iphone && phone ? Math.max(0, outerHeight - H) : 0;
   wall.width = W;
   wall.height = H;
   // Clavier d'un téléphone ouvert : la page se resserre dans ce qui reste visible (Safari peut l'avoir fait glisser).
@@ -142,8 +148,7 @@ function layout() {
   const seen = vv ? Math.min(H, vv.height) : H;
   const typing = document.activeElement === input && seen < H * 0.8;
   root.classList.toggle("typing", typing);
-  stage.style.translate = typing && vv!.offsetTop > 1 ? `0 ${Math.round(vv!.offsetTop)}px` : "";
-  const phone = tall.matches;
+  stage.style.translate = typing && vv!.pageTop > 1 ? `0 ${Math.round(vv!.pageTop)}px` : "";
   const steps = H >= (phone ? 600 : 520);
   stage.classList.toggle("short", !steps);
   const w = phone ? 3 : 5;
@@ -185,6 +190,12 @@ function layout() {
   plate.set({ y: -2.5, w: 3 });
   go.set({ y: -3, w: 3, d: 1 });
   pair.forEach((m, i) => m.set({ x: i ? 1.5 : -1.5, y: -4.5, w: 1.5 }));
+}
+
+/** Donne sa taille à l'image du mur. */
+function paint() {
+  $("wall").style.height = `${H + below}px`;
+  wall.resize(W, H, scale, below);
 }
 
 /** Les quatre repères. Sur téléphone, celui de la scène s'élargit pour dire son nom ; à l'envoi, ils s'effacent. */
@@ -776,7 +787,7 @@ function measure(gap: number) {
     settled = typical <= 23;
     return;
   }
-  wall.resize(W, H, scale);
+  paint();
 }
 
 function wake() {
@@ -788,12 +799,14 @@ function wake() {
 /** Tout reprend sa place : fenêtre redimensionnée, téléphone tourné, clavier ouvert. */
 function relayout() {
   if (!stage.clientWidth || !stage.clientHeight) return;
+  // Clavier refermé : Safari laisse parfois la page décalée, et le visiteur ne pourrait pas la remettre en place.
+  if (scrollY && document.activeElement !== input && window.visualViewport?.scale === 1) scrollTo(0, 0);
   layout();
   scale = Math.min(trial ? scale : 9, devicePixelRatio || 1, plan.phone ? 2 : 1.35);
   eye.go(scene === 2 ? plan.show : scene === 3 ? plan.close : scene === 6 ? plan.sent : plan.rest, root.classList.contains("typing") ? 200 : 90);
   if (scene === 4) placeBuds();
   else hero.go(scene === 2 || scene === 3 ? plan.screen : plan.hole, 90);
-  wall.resize(W, H, scale);
+  paint();
   figures.filter((f) => f.matches(".live,.past")).forEach(dress);
   placeSteps(true);
   placePlate();
@@ -801,8 +814,7 @@ function relayout() {
   wake();
 }
 
-addEventListener("resize", relayout);
-for (const name of ["resize", "scroll"] as const) window.visualViewport?.addEventListener(name, relayout);
+for (const name of ["resize", "scroll"] as const) (addEventListener(name, relayout), window.visualViewport?.addEventListener(name, relayout));
 document.addEventListener("visibilitychange", wake);
 const flat = () => root.classList.toggle("flat", !wall.gl || wall.gl.isContextLost());
 $("wall").addEventListener("webglcontextlost", (e) => (e.preventDefault(), flat()));

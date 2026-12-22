@@ -109,6 +109,9 @@ scripts/                      génération des icônes (make-icons.mjs) et des i
   moment, et tourner le téléphone en plein film.
 - **Fluide avant tout** : si l'appareil peine, l'image est calculée en moins de points ; si cela n'accélère rien (mode
   économie d'énergie), la qualité revient. Au repos, l'image se fige après une minute.
+- **iPhone** : rien n'est `position: fixed` ni `sticky`. Safari coupe ces éléments au-dessus de sa barre d'adresse et peint
+  lui-même le reste d'une couleur unie ; un contenu ordinaire continue sous la barre. Le mur dépasse donc la page en bas
+  (`Wall.below`), et seulement là.
 - **Sans WebGL**, la touche est dessinée par la page (`.flat`). **Avec « réduire les animations »**, pas de film : le trou
   attend. **Sans JavaScript**, toute l'histoire se lit de haut en bas et les liens marchent.
 - **Langue** : à la racine, Netlify suit la langue du navigateur (`public/_redirects`) ; les liens du site vers l'anglais
@@ -120,6 +123,9 @@ scripts/                      génération des icônes (make-icons.mjs) et des i
   navigateur retient seulement le nombre de visites, pour changer de logiciel.
 - **CSP** : ne pas ajouter d'attribut `style="…"` ni de script en ligne dans les gabarits : ils seraient bloqués.
   Les styles vont dans les blocs `<style>` (Astro les déclare).
+- **Aperçus Netlify** : Netlify y pose son outil, 48 px fixes en bas de la page. La CSP en bloque le contenu, il n'en
+  resterait qu'une bande blanche : `global.css` le cache. Il n'existe pas en production. Un test ne doit donc rien retirer
+  d'un aperçu avant de le regarder.
 
 ## Images
 
