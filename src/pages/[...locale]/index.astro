@@ -67,6 +67,17 @@ const jsonLd = [
   },
   { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url, inLanguage: LOCALE_META[locale].htmlLang, publisher: { "@id": orgId } },
   { "@context": "https://schema.org", "@type": "Service", serviceType: t.meta.title.split(" · ")[1], provider: { "@id": orgId }, areaServed: "Worldwide" },
+  // Ce que montrent les photos, en toutes lettres, pour qui ne les voit pas.
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: t.demos,
+    itemListElement: demos.map((d, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: { "@type": "CreativeWork", name: d.name[locale], about: d.trade[locale], abstract: d.summary[locale], creator: { "@id": orgId } },
+    })),
+  },
 ];
 ---
 
@@ -132,15 +143,10 @@ const jsonLd = [
     height: 100svh;
     min-height: 480px;
   }
-  /* Ici on tire, on glisse, on lance : aucun geste ne doit sélectionner du texte. Un champ, si (sinon Safari n'y écrit plus). */
-  #stage,
-  dialog {
+  /* Ici on tire, on glisse, on balaie : aucun geste ne doit sélectionner du texte. */
+  #stage {
     user-select: none;
     -webkit-user-select: none;
-  }
-  #stage :global(:is(input, textarea)) {
-    user-select: text;
-    -webkit-user-select: text;
   }
 
   /* ---------- L'en-tête : le nom, et la connexion au portail ---------- */

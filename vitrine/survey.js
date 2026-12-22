@@ -38,45 +38,94 @@ export function survey(high) {
   };
   /** Rien n'est posé dessus (on ne peut le savoir que dans l'écran). */
   const clear = (e, r) => {
+    // Ce que la souris traverse n'est pas caché pour autant.
+    if (css(e).pointerEvents === "none") return true;
     const [x, y] = [r.x + Math.min(r.w / 2, 20), r.y + r.h / 2];
     if (y >= H) return true;
     const top = document.elementFromPoint(x, y);
     return !top || top === e || e.contains(top) || top.contains(e);
   };
-  /** Ce qui est accroché à l'écran : une barre d'onglets, un bouton flottant. Une fenêtre qui prend tout n'en est pas. */
+  /** Ce qui est accroché à l'écran : une barre d'onglets, un bouton flottant. Une fenêtre, un grand panneau n'en sont pas. */
   const pinned = (e) => {
     for (let p = e; p; p = p.parentElement)
       if (css(p).position === "fixed") {
         const b = p.getBoundingClientRect();
-        return b.width * b.height < W * H * 0.6 ? p : undefined;
+        return b.width * b.height < W * H * 0.6 && b.height < H * 0.5 ? p : undefined;
       }
   };
+  /** Ceux qui se ressemblent : même balise, mêmes classes. */
+  const all = [...document.querySelectorAll("body *")];
+  const same = new Map();
+  const family = (e) => `${e.tagName} ${e.getAttribute("class") ?? ""}`;
+  for (const e of all) same.set(family(e), (same.get(family(e)) ?? 0) + 1);
 
   // Les mots. `kind` : 0 une donnée, 1 un menu ou l'en-tête, 2 un bouton, 3 quelque chose d'accroché à l'écran.
   const words = [];
+  /** Le paragraphe où un texte est écrit. */
+  const paragraph = (e) => (css(e).display === "inline" && e.parentElement ? paragraph(e.parentElement) : e);
+  let last;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t; (t = walk.nextNode()); ) {
     const text = t.nodeValue.replace(/\s+/g, " ").trim();
     const e = t.parentElement;
+    // Un blanc tout seul, entre deux morceaux d'une phrase.
+    if (!text && last) last.space = true;
     if (!text || !e || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA)$/.test(e.tagName) || !seen(e)) continue;
     const range = document.createRange();
     range.selectNodeContents(t);
     const r = visible(e, range.getBoundingClientRect());
     if (!r || r.h < 5 || r.w < 3 || !clear(e, r)) continue;
-    const kind = pinned(e) ? 3 : e.closest("nav, aside, footer, select, [role=navigation], [role=tablist], [role=toolbar]") || (e.closest("header") && !e.closest("main, article, section")) ? 1 : e.closest("button, label, [role=button]") ? 2 : 0;
-    words.push([text.slice(0, 90), r.x, r.y, r.w, r.h, n(parseFloat(css(e).fontSize)), +css(e).fontWeight >= 600 ? 1 : 0, kind]);
+    // Une ligne de tableau qu'on peut toucher est un bouton, mais ce qu'elle dit est une donnée : il y en a toute une série.
+    const button = e.closest("button, label, [role=button]");
+    const row = button && same.get(family(button)) >= 4 && button.getBoundingClientRect().width > W * 0.3;
+    const kind = pinned(e) ? 3 : e.closest("nav, aside, footer, select, [role=navigation], [role=tablist], [role=toolbar]") || (e.closest("header") && !e.closest("main, article, section")) ? 1 : button && !row ? 2 : 0;
+    // « J- » et « 304 », un lien ou un gras au milieu d'une phrase : la page les écrit en morceaux, on les lit d'une traite.
+    const block = paragraph(e);
+    const space = /\s$/.test(t.nodeValue);
+    if (last?.block === block) {
+      const w = last.word;
+      const [X, Y] = [Math.max(w[1] + w[3], r.x + r.w), Math.max(w[2] + w[4], r.y + r.h)];
+      w[0] = `${w[0]}${last.space || /^\s/.test(t.nodeValue) ? " " : ""}${text}`.slice(0, 90);
+      [w[1], w[2]] = [Math.min(w[1], r.x), Math.min(w[2], r.y)];
+      [w[3], w[4]] = [n(X - w[1]), n(Y - w[2])];
+      last.space = space;
+      continue;
+    }
+    const word = [text.slice(0, 90), r.x, r.y, r.w, r.h, n(parseFloat(css(e).fontSize)), +css(e).fontWeight >= 600 ? 1 : 0, kind];
+    words.push(word);
+    last = { block, word, space };
   }
 
-  // Les pastilles et les barres de couleur.
+  // Ce qui est écrit dans un champ est une donnée aussi.
+  for (const e of document.querySelectorAll("input:not([type=hidden], [type=password], [type=checkbox], [type=radio], [type=file], [type=range]), textarea")) {
+    const text = e.value?.replace(/\s+/g, " ").trim();
+    const r = text && seen(e) && visible(e, e.getBoundingClientRect());
+    if (r && clear(e, r)) words.push([text.slice(0, 90), n(r.x + 10), r.y, n(Math.min(r.w - 12, text.length * 8)), r.h, n(parseFloat(css(e).fontSize)), 0, pinned(e) ? 3 : 0]);
+  }
+
+  // Les pastilles, les barres, les tables rondes d'un plan de salle : ce qui a une couleur à soi, ou, en série, un fond ou un
+  // contour qui se détache. Dans un Excel, on colorie les cases pour bien moins que ça.
   const blocks = [];
-  for (const e of document.querySelectorAll("body *")) {
+  const behind = (e) => {
+    for (let p = e.parentElement; p; p = p.parentElement) {
+      const c = color(css(p).backgroundColor);
+      if (c[3] > 0.6) return c;
+    }
+    return [255, 255, 255, 1];
+  };
+  for (const e of all) {
     if (!seen(e)) continue;
-    const [r, g, b, a] = color(css(e).backgroundColor);
-    const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
-    if (a < 0.35 || max < 60 || (max - min) / max < 0.25) continue;
+    const c = color(css(e).backgroundColor);
+    const [max, min] = [Math.max(...c.slice(0, 3)), Math.min(...c.slice(0, 3))];
+    const edge = parseFloat(css(e).borderTopWidth) >= 1 && parseFloat(css(e).borderTopLeftRadius) >= 6 && color(css(e).borderTopColor)[3] > 0.1;
+    if (c[3] < 0.35 && !edge) continue;
     const box = visible(e, e.getBoundingClientRect());
-    if (!box || box.w < 18 || box.h < 10 || box.w * box.h > W * H * 0.3 || pinned(e) || e.closest("nav, header, [role=tablist]") || !clear(e, box)) continue;
-    blocks.push([box.x, box.y, box.w, box.h, r, g, b]);
+    if (!box || box.w < 18 || box.h < 10 || box.w * box.h > W * H * 0.3) continue;
+    const vivid = c[3] >= 0.35 && max >= 60 && (max - min) / max >= 0.25;
+    const stands = () => edge || Math.max(...behind(e).slice(0, 3).map((v, i) => Math.abs(v - c[i]))) >= 7;
+    const bar = () => box.h >= 13 && box.w > 26 && (box.h <= 66 || box.w * box.h < 14000) && (same.get(family(e)) >= 4 || (edge && box.w * box.h < 14000)) && e.innerText?.trim().length > 1 && stands();
+    if (!(vivid || bar()) || pinned(e) || e.closest("nav, header, [role=tablist]") || !clear(e, box)) continue;
+    blocks.push([box.x, box.y, box.w, box.h, ...c.slice(0, 3)]);
   }
 
   // Les alignements : des frères côte à côte font des colonnes ; l'un sous l'autre, des lignes.
@@ -102,6 +151,6 @@ export function survey(high) {
     links.push({ ...r, text: (e.innerText || e.ariaLabel || "").replace(/\s+/g, " ").trim().slice(0, 60), href: e.href || "", pinned: !!pinned(e) });
   }
 
-  const title = [...document.querySelectorAll("h1, h2")].find((e) => seen(e) && e.getBoundingClientRect().width)?.innerText || document.title;
-  return { title: title.replace(/\s+/g, " ").trim(), words, blocks, cols, rows, links };
+  const heading = [...document.querySelectorAll("h1, h2")].find((e) => seen(e) && e.getBoundingClientRect().width)?.innerText;
+  return { title: (heading || document.title).replace(/\s+/g, " ").trim(), headed: !!heading, words, blocks, cols, rows, links };
 }

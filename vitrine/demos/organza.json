@@ -14,8 +14,8 @@
     }
   ],
   "css": {
-    "all": "[data-testid=demo-switcher], [data-site-footer], a.fixed[href='/mon-mariage/assistant'], .mb-8:has(> div > h1) > div + div { display: none !important }\nnav[aria-label='Mon mariage'] a:is([href$='/equipe-prestataires'], [href$='/rendez-vous'], [href$='/comparer'], [href$='/recherches'], [href$='/services'], [href$='/brief'], [href$='/assistant'], [href$='/equipe']) { display: none !important }\nmain .bg-sage-100.rounded-full { background: linear-gradient(var(--color-sage-100) 0 0), content-box #92d050 !important }",
-    "phone": "[data-site-header] { display: none !important }\nnav[aria-label='Mon mariage'] a:not([href$='/plan-de-table'], [href$='/invites'], [href$='/budget']) { display: none !important }\nnav[aria-label='Mon mariage'] a[href$='/plan-de-table'] { order: -3 } nav[aria-label='Mon mariage'] a[href$='/invites'] { order: -2 }\nmain > .py-8 { padding-top: 20px !important }\n.mb-8:has(> div > h1) { margin-bottom: 16px !important }\nnav.fixed:has([href='/'][aria-current]) [href='/recherche'] { color: var(--color-app-ink) !important; font-weight: 400 !important }"
+    "all": "[data-testid=demo-switcher], [data-testid=account-menu], [data-site-footer], a.fixed[href='/mon-mariage/assistant'], .mb-8:has(> div > h1) > div + div { display: none !important }\nnav[aria-label='Mon mariage'] a:is([href$='/equipe-prestataires'], [href$='/rendez-vous'], [href$='/comparer'], [href$='/recherches'], [href$='/services'], [href$='/brief'], [href$='/assistant'], [href$='/equipe']) { display: none !important }",
+    "phone": "[data-site-header], nav[aria-label='Mon mariage'] a:not([href$='/plan-de-table'], [href$='/invites'], [href$='/budget'], [href='/mon-mariage']) { display: none !important }\nnav[aria-label='Mon mariage'] { gap: 18px !important } main > .py-8 { padding-top: 20px !important } .mb-8:has(> div > h1) { margin-bottom: 16px !important }\nnav.fixed:has([href='/'][aria-current]) [href='/recherche'] { color: var(--color-app-ink) !important; font-weight: 400 !important }"
   },
   "screens": [
     {
@@ -29,9 +29,9 @@
         }
       ],
       "css": {
-        "all": "main .grid:has(form), .space-y-4 > div > label, [aria-label='Invités non placés'] select, [aria-label='Affichage'] { display: none !important }\n[aria-label='Invités non placés'] ul { max-height: none !important; overflow: visible !important }\nli[draggable] > span[aria-hidden] { font-size: 0 } li[draggable] > span[aria-hidden]::before { content: '⠿'; font-size: 14px }\ndiv:has(> img[alt^='Plan de salle']) > img { clip-path: inset(6.1% 0 0 0); opacity: .9 !important }\ndiv:has(> img[alt^='Plan de salle']) > div { background: linear-gradient(#fff 0 0), content-box #ffc000 !important }",
-        "phone": "[aria-label='Invités non placés'] { order: 2 }\ndiv:has(> img[alt^='Plan de salle']) > .rounded-full { width: 82px !important; height: 82px !important }\ndiv:has(> img[alt^='Plan de salle']) > .rounded-xl { height: 50px !important; width: 132px !important }",
-        "wide": "main > .py-8 { padding-top: 24px !important }\n.mb-8:has(> div > h1) { margin-bottom: 20px !important }\ndiv:has(> [aria-label='Invités non placés']) { grid-template-columns: 1fr 640px !important }\n[aria-label='Invités non placés'] li { margin: 0 0 4px !important; height: 34px }\n[aria-label='Invités non placés'] li > span:last-of-type { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }"
+        "all": "main .grid:has(form), .space-y-4 > div:has([aria-label='Affichage']), [aria-label='Invités non placés'] select, li[draggable] > [aria-hidden] { display: none !important } div:has(> img[alt^='Plan de salle']) > img { clip-path: inset(6.1% 0 0 0); opacity: .9 !important }",
+        "phone": "[aria-label='Invités non placés'] { order: 2 } div:has(> img[alt^='Plan de salle']) > .rounded-full { width: 76px !important; height: 76px !important }",
+        "wide": "main > .py-8 { padding-top: 22px !important } .mb-8:has(> div > h1) { margin-bottom: 18px !important } div:has(> [aria-label='Invités non placés']) { grid-template-columns: 1fr 624px !important } div:has(> img[alt^='Plan de salle']) > div { zoom: 1.2 }"
       }
     },
     {
@@ -46,7 +46,30 @@
       "id": "budget",
       "goto": "/mon-mariage/budget",
       "css": {
-        "all": "main section > .surface:has(form), main .space-y-3:has(> .border-l-\\[3px\\]), main details, main form { display: none !important } main section:first-of-type { grid-template-columns: 1fr !important }"
+        "all": "main section > .surface:has(form), main .space-y-3:has(> [class*='border-l-']), main form, main details, main section:has(> .surface > a[href*='/budget/prestataire/']) { display: none !important } main section:first-of-type { grid-template-columns: 1fr !important }",
+        "phone": "main section:first-of-type .grid > div > p.text-xs { display: none !important }"
+      }
+    },
+    {
+      "id": "tableau",
+      "title": {
+        "fr": "Tableau de bord"
+      },
+      "goto": "/mon-mariage",
+      "css": {
+        "all": "main form, main a[href='/mon-mariage/brief'], main section[aria-label='Invités'], main > div > div:has(> section) { display: none !important } [aria-label='Organisation du mariage'] { margin: 0 !important }",
+        "phone": "main h1 + p { display: none !important }"
+      }
+    },
+    {
+      "id": "accueil",
+      "title": {
+        "fr": "Léa et Tom"
+      },
+      "goto": "/",
+      "css": {
+        "all": "main div:has(> form[action='/recherche']) { display: none !important }",
+        "phone": ".sage-field > div { padding-top: 20px !important; gap: 24px !important } .carton { padding-block: 20px !important }"
       }
     },
     {
@@ -56,28 +79,31 @@
       },
       "goto": "/recherche",
       "css": {
-        "all": "main form, main > div > .mt-8, [aria-label='Résultats'] > p { display: none !important }"
+        "all": "main form, main > div > .mt-8, [aria-label='Résultats'] > p, article .mt-2\\.5:has(> .rounded-full), article p.mt-1.text-muted { display: none !important }",
+        "phone": "article .mt-3, article .mt-1\\.5:has(> p.text-xs) { display: none !important } [aria-label='Résultats'] > .grid { row-gap: 18px !important }"
       }
     },
     {
       "id": "domaine",
       "from": "prestataires",
-      "click": "Domaine des Ifs"
-    },
-    {
-      "id": "accueil",
-      "title": {
-        "fr": "Léa et Tom"
-      },
-      "goto": "/",
+      "click": "Domaine des Ifs",
       "css": {
-        "all": "main form, .-mt-7:has(form) { display: none !important }"
+        "all": "main nav[aria-label='Fil d\\'Ariane'], main a[aria-label^='Retour aux'] { display: none !important }",
+        "phone": "main div.md\\:hidden:has(+ div header) { display: none !important }"
       }
     }
   ],
-  "path": [
-    "plan",
-    "invites",
-    "budget"
-  ]
+  "path": {
+    "phone": [
+      "plan",
+      "prestataires",
+      "domaine"
+    ],
+    "wide": [
+      "plan",
+      "invites",
+      "prestataires",
+      "domaine"
+    ]
+  }
 }

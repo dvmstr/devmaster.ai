@@ -5,6 +5,7 @@
     "fr": [{ "goto": "/admin/login" }, { "click": "Direction" }],
     "en": [{ "goto": "/admin/login" }, { "click": "Owner" }]
   },
+  "quiet": ["eviivo"],
   "css": {
     "all": "header.app-topbar, main > details.surface, #conversation > .border-b, .page-actions form { display: none !important }",
     "phone": ".plan-toolbar, .page-toolbar { display: none !important }"

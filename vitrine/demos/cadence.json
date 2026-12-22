@@ -1,0 +1,150 @@
+{
+  "trade": {
+    "fr": "DJ",
+    "en": "DJ",
+    "zh": "DJ"
+  },
+  "scheme": "dark",
+  "enter": [
+    {
+      "goto": "/admin/connexion"
+    },
+    {
+      "click": "L'équipe"
+    }
+  ],
+  "css": {
+    "all": "[aria-label='Mode sombre'], aside button, aside div:has(> p + button) { display: none !important }",
+    "phone": "header, aside div:has(> a[href='/admin']):not(nav) { display: none !important } aside nav { padding: 10px 6px !important } aside nav a { padding-inline: 9px !important } main { padding-top: 24px !important }"
+  },
+  "screens": [
+    {
+      "id": "demandes",
+      "goto": "/admin",
+      "css": {
+        "all": "main h1 ~ div, main li:is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: none !important }",
+        "phone": "main li:is(:nth-child(2), :nth-child(7), :nth-child(8)), main li a > div:first-child > p + p { display: none !important }"
+      }
+    },
+    {
+      "id": "dossier",
+      "title": {
+        "fr": "Dossier"
+      },
+      "from": "demandes",
+      "click": "Alice Simon",
+      "css": {
+        "all": "main li > .mt-3, main details, main .space-y-6 + .space-y-6 > section + section { display: none !important }",
+        "phone": "main > .flex-wrap:has(> a) { display: none !important }"
+      }
+    },
+    {
+      "id": "configurateur",
+      "title": {
+        "fr": "Configurateur"
+      },
+      "steps": [
+        {
+          "goto": "/",
+          "wait": 1200
+        },
+        {
+          "click": "css=video",
+          "wait": 0
+        },
+        {
+          "press": "Space",
+          "wait": 0
+        }
+      ],
+      "css": {
+        "all": "video::-webkit-media-controls { display: none !important }"
+      }
+    },
+    {
+      "id": "pack",
+      "title": {
+        "fr": "Packs"
+      },
+      "from": "configurateur",
+      "click": "Reprendre ma demande",
+      "steps": [
+        {
+          "goto": "/?etape=evenement"
+        },
+        {
+          "click": "Mariage"
+        },
+        {
+          "click": "css=#eventDate"
+        },
+        {
+          "click": "css=td:nth-child(6) button:not([disabled])"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "press": "2"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "press": "0"
+        },
+        {
+          "press": "0"
+        },
+        {
+          "press": "0"
+        },
+        {
+          "click": "100–150"
+        },
+        {
+          "fill": {
+            "#address": "Grange"
+          },
+          "wait": 800
+        },
+        {
+          "click": "css=[role=option]"
+        },
+        {
+          "goto": "/"
+        }
+      ],
+      "css": {
+        "all": "main h1 + p { display: none !important }"
+      }
+    },
+    {
+      "id": "catalogue",
+      "goto": "/admin/catalogue",
+      "css": {
+        "all": "main h1 + p, main form details, main form > div:last-child { display: none !important }"
+      }
+    },
+    {
+      "id": "reglages",
+      "goto": "/admin/reglages"
+    }
+  ],
+  "path": {
+    "phone": [
+      "demandes",
+      "dossier",
+      "configurateur"
+    ],
+    "wide": [
+      "demandes",
+      "dossier",
+      "configurateur",
+      "pack"
+    ]
+  }
+}

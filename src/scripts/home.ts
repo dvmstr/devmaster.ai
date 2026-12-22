@@ -87,6 +87,8 @@ const step = (n: number) => (turn + n + names.length) % names.length;
 /** On choisit : la démo arrive, puis se montre un peu ; elle ne passera pas à la suivante sans qu'on le demande. */
 async function pick(i: number) {
   stop();
+  // Le métier qu'on regarde déjà : retour à son premier écran.
+  if (i === turn && !busy) return frame.go(frame.hero().id);
   if (busy) {
     wanted = i;
     return frame.hurry();

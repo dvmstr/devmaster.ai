@@ -21,6 +21,113 @@
     "fr",
     "en"
    ]
+  },
+  {
+   "slug": "nuvaxo",
+   "trade": {
+    "fr": "Immobilier",
+    "en": "Property",
+    "zh": "不动产"
+   },
+   "name": {
+    "fr": "Nuvaxo — patrimoine immobilier",
+    "en": "Nuvaxo — real-estate portfolio",
+    "zh": "Nuvaxo — 不动产资产管理"
+   },
+   "summary": {
+    "fr": "La carte 3D du patrimoine, les plans posés dessus, les documents rangés et les diagnostics lus par l’IA, à essayer sur trois types de client : un réseau bancaire, un campus et une foncière.",
+    "en": "The 3D map of the estate, floor plans laid on it, documents filed and surveys read by AI, to try on three kinds of client: a bank network, a campus and a property company.",
+    "zh": "不动产资产的三维地图、叠加其上的平面图、归档整理的文档以及由 AI 读取的诊断报告，可在三类客户上体验：银行网点网络、校园和房地产公司。"
+   },
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "slug": "cadence",
+   "trade": {
+    "fr": "DJ",
+    "en": "DJ",
+    "zh": "DJ"
+   },
+   "name": {
+    "fr": "Cadence — devis DJ de mariage",
+    "en": "Cadence — wedding DJ quotes",
+    "zh": "Cadence — 婚礼 DJ 报价"
+   },
+   "summary": {
+    "fr": "Le configurateur de devis en ligne d’un duo de DJ de mariage fictif : vidéo de présentation, lieu et transport estimé, packs de matériel, options, puis l’administration de l’équipe : suivi de chaque dossier en six étapes, devis et factures PDF, catalogue, tarifs et réglages.",
+    "en": "The online quote builder of a fictional wedding DJ duo: presentation video, venue with estimated travel cost, equipment packs, options, then the team's back office: six-step follow-up of each booking, PDF quotes and invoices, catalogue, rates and settings.",
+    "zh": "一个虚构婚礼 DJ 二人组的在线报价配置器：介绍视频、场地与交通费用估算、设备套餐、选项，以及团队后台：每个订单的六步跟进、PDF 报价单与发票、目录、价格与设置。"
+   },
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "slug": "organza",
+   "trade": {
+    "fr": "Mariage",
+    "en": "Wedding",
+    "zh": "婚礼"
+   },
+   "name": {
+    "fr": "Organza — plateforme du mariage",
+    "en": "Organza — wedding platform",
+    "zh": "Organza — 婚礼平台"
+   },
+   "summary": {
+    "fr": "Une plateforme du mariage et ses trois publics, sur un monde fictif : les mariés (recherche de prestataires sur carte, demandes, messagerie, budget, invités et plan de table, site de mariage, assistant IA), les prestataires (vitrine, demandes, calendrier, statistiques, offres Free, Basic et Pro) et l’équipe (back-office : modération, facturation, prospection, contenus, support). Entrée dans chaque rôle en un clic.",
+    "en": "A wedding platform and its three audiences, in a fictional world: couples (vendor search with a map, enquiries, messaging, budget, guests and seating plan, wedding website, AI assistant), vendors (showcase page, enquiries, calendar, statistics, Free, Basic and Pro plans) and the team (back office: moderation, billing, prospecting, content, support). One-click entry into each role.",
+    "zh": "一个婚礼平台及其三类用户，基于虚构世界：新人（地图搜索服务商、询价、消息、预算、宾客与座位图、婚礼网站、AI 助手），服务商（展示页、询价、日历、统计、Free/Basic/Pro 套餐），以及团队后台（审核、计费、拓客、内容、客服）。一键进入每个角色。"
+   },
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "slug": "equerre",
+   "trade": {
+    "fr": "Plans",
+    "en": "Floor plans",
+    "zh": "图纸"
+   },
+   "name": {
+    "fr": "Équerre — production de plans",
+    "en": "Équerre — floor-plan production",
+    "zh": "Équerre — 图纸生产"
+   },
+   "summary": {
+    "fr": "Plateforme de production de plans d'un bureau d'études fictif : plans de niveau au gabarit d'une région, mise à la charte d'un jeu de plans, fiches de vérification.",
+    "en": "Drawing-production platform of a fictional engineering office: floor plans to a region's template, CAD-standard conversion, verification sheets.",
+    "zh": "虚构设计事务所的图纸生产平台：按地区模板制作楼层平面图、图纸标准化、核查单。"
+   },
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "slug": "unison",
+   "trade": {
+    "fr": "Usine",
+    "en": "Factory",
+    "zh": "工厂"
+   },
+   "name": {
+    "fr": "Unison — l'usine à l'unisson",
+    "en": "Unison — the whole plant in sync",
+    "zh": "Unison 同频 — 全厂同频"
+   },
+   "summary": {
+    "fr": "Unison, la plateforme d’usine à modules, sur une usine fictive d’injection plastique à Dongguan. On choisit la licence de l’usine et l’application se recompose : la Communication (discussions WeCom en plusieurs langues, chaque demande et promesse suivie jusqu’à sa clôture, ce qu’on ne dit pas à la direction, rapport du jour), la Production (le plan à capacité finie, les retards et pourquoi, « Et si… », règles approuvées, matières, déclarations à l’atelier), ou les deux, avec l’option Évaluations. L’assistant Xiaopin en cinq langues ; entrée par profil en un clic.",
+    "en": "Unison, the modular factory platform, on a fictional plastic injection-moulding plant in Dongguan. Choose the plant’s licence and the app rearranges itself: Communication (multilingual WeCom chats, every request and promise followed until closed, what management is not told, the daily report), Production (the finite-capacity plan, late orders and why, “What if…”, approved rules, materials, shop-floor reporting), or both, with the Reviews option. The Xiaopin assistant in five languages; one-click entry by profile.",
+    "zh": "同频 Unison，模块化工厂平台，场景为东莞一家虚构的注塑工厂。选择工厂的许可证，应用随之重组：沟通（多语言企业微信群聊，每个请求和承诺跟进到闭环，管理层听不到的声音，日清报告）、排产（有限产能排产计划，延期订单及原因，“如果……”模拟，经审批的规则，物料齐套，车间报工），或两者兼有，另可加月度绩效选项。小频助手支持五种语言；按角色一键进入。"
+   },
+   "languages": [
+    "fr",
+    "en",
+    "zh"
+   ]
   }
  ]
 }

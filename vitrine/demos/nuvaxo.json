@@ -1,0 +1,67 @@
+{
+  "service": "campus",
+  "webgl": true,
+  "scheme": "dark",
+  "trade": { "fr": "Immobilier", "en": "Property", "zh": "不动产" },
+  "enter": [{ "goto": "/connexion" }, { "click": "Se connecter", "wait": 1500 }],
+  "css": {
+    "all": "* { backdrop-filter: none !important } :where(.verre) { background: var(--verre) !important } body > header, body > div [data-zone-controle], body > div .z-20, .nvx-nom, body > section > button, body > section nav:not([aria-label*='tages']), body > section label, body > nav a:is([href^='/a-faire'], [href^='/base']) { display: none !important } body > section { position: absolute !important }",
+    "wide": "body > nav { bottom: 84px !important } body > section { top: 12px !important; bottom: 84px !important }",
+    "phone": "body > nav { max-width: 250px !important } body > section { inset: 0 0 auto !important; height: auto !important; padding-top: 14px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important } section div:has(> nav[aria-label*='tages']) { margin-bottom: 400px }"
+  },
+  "screens": [
+    {
+      "id": "campus",
+      "steps": [
+        { "click": "css=button[data-nord='non']", "wait": 1 },
+        { "drag": [780, 480, 855, 452], "button": "right", "only": "wide", "wait": 1 },
+        { "drag": [131, 330, 206, 318], "button": "right", "only": "phone", "wait": 1 },
+        { "press": "=", "wait": 1 },
+        { "press": "=", "only": "phone", "wait": 1 },
+        { "press": "ArrowDown", "wait": 1 },
+        { "press": "ArrowLeft", "wait": 8000 }
+      ],
+      "css": {
+        "all": "section div:has(> h1) ~ :not(:has(> a[href^='/b/'])), section h1 ~ p + p { display: none !important } section a { padding-block: 0 !important }",
+        "wide": "body > section { width: 468px !important } section div:has(> a) { margin-top: 20px } section a { height: 34px } section a > :first-child { margin-right: 18px; scale: .86 } section a > :nth-child(2) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px } section a > :nth-child(2) > :last-child { flex: none } section a > :last-child { min-width: 58px } canvas { mask-image: linear-gradient(#0000 5%, #000 34%) }",
+        "phone": "body > section { background: linear-gradient(#0e0e0d 90%, #0e0e0d00) !important } body > section > div { padding-bottom: 14px !important } section h1 ~ p, section a:nth-child(n+6), section a > :nth-child(2) > :last-child { display: none !important } section div:has(> a) { margin-top: 8px } section a { height: 29px } section a > :first-child { margin-right: 8px; scale: .82 } canvas { mask-image: linear-gradient(#0000 180px, #000 225px) }"
+      }
+    },
+    {
+      "id": "batiment",
+      "goto": "/b/B03",
+      "wait": 9000,
+      "css": {
+        "all": "section h1 ~ div:has(a[href^='/a-faire']), section h1 ~ div:last-child { display: none !important }",
+        "wide": "canvas { mask-image: linear-gradient(#0000, #000 22%) }",
+        "phone": "body > section { background: linear-gradient(#0000 500px, #0e0e0d 560px) !important } canvas { mask-image: linear-gradient(#0000 40px, #000 190px) }"
+      }
+    },
+    {
+      "id": "etage",
+      "title": { "fr": "Étage R+3" },
+      "steps": [
+        { "goto": "/b/B03/n/3", "wait": 2000 },
+        { "click": "css=button[data-nord='non']:not([aria-label*='340°'])", "wait": 1 },
+        { "drag": [771, 500, 872, 420], "button": "right", "only": "wide", "wait": 6000 },
+        { "drag": [130, 350, 231, 270], "button": "right", "only": "phone", "wait": 1 },
+        { "press": "=", "only": "phone", "wait": 6000 }
+      ],
+      "css": {
+        "all": "section h1 ~ p ~ :not(:has(a[href^='/l/'], nav)) { display: none !important } section h1 ~ :last-child { margin-top: 14px }",
+        "wide": "canvas { mask-image: linear-gradient(#0000, #000 22%) }",
+        "phone": "body > section { background: linear-gradient(#0000 500px, #0e0e0d 560px) !important } canvas { mask-image: linear-gradient(#0000 40px, #000 190px) }"
+      }
+    },
+    {
+      "id": "echeances",
+      "goto": "/obligations",
+      "css": {
+        "all": "section a[href^='/api'], section [aria-label='Année des échéances'], section [aria-label='Regrouper'] { display: none !important }",
+        "phone": "section [role=group] { display: none !important }"
+      }
+    },
+    { "id": "pilotage", "goto": "/pilotage" }
+  ],
+  "path": ["campus", "batiment", "etage"]
+}

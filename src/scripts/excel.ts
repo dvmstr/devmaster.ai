@@ -104,12 +104,14 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   const main = shot.cols.filter((c) => inside(c, shot.w).length > 3 && Y(c[0]!) < place.end).sort((a, b) => inside(b, shot.w).length - inside(a, shot.w).length || a[0]! - b[0]!)[0];
   const piles = shot.rows.filter((r) => r.length > 5).sort((a, b) => b.length * b[1]! - a.length * a[1]!);
   const pile = piles[0];
-  // Son en-tête : la première rangée qui a les mêmes bords.
-  const head = main && shot.cols.filter((c) => c.length === main.length && c.slice(2).every((v, i) => Math.abs(v - main[i + 2]!) < 4)).sort((a, b) => a[0]! - b[0]!)[0]!;
-  // Une rangée haute n'est pas un en-tête : ce sont des cartes côte à côte.
-  const tall = !!head && head[1]! * scale > 78;
-  const zone = main && { x: X(Math.max(0, main[2]!)) - 4, y: Y(head![0]!) - 4, head: tall ? 0 : Y(head![0]! + head![1]!) };
-  const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : 34);
+  // Son en-tête : la première des rangées qui ont les mêmes bords.
+  const twins = main ? shot.cols.filter((c) => c.length === main.length && c.slice(2).every((v, i) => Math.abs(v - main[i + 2]!) < 4)).sort((a, b) => a[0]! - b[0]!) : [];
+  const head = main && twins[0]!;
+  // Une rangée haute n'est pas un en-tête (ce sont des cartes côte à côte), ni celle qui contient déjà des chiffres.
+  const first = head ? shot.words.filter((w) => w[2] >= head[0]! - 2 && w[2] + w[4] <= head[0]! + head[1]! + 2 && w[1] >= head[2]! - 2) : [];
+  const plain = !head || head[1]! * scale > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0]));
+  const zone = main && { x: X(Math.max(0, main[2]!)) - 4, y: Y(head![0]!) - 4, head: plain ? 0 : Y(head![0]! + head![1]!) };
+  const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : 26);
   const ys = edges(
     [...(head ? [Y(head[0]!), Y(head[0]! + head[1]!)] : []), ...shot.rows.filter((r) => pile && Math.abs(r[0]! - pile[0]!) < 40).flatMap((r) => r.slice(2)).map(Y)].filter((v) => v < place.end),
     top, H + 22, 21, 14,
@@ -130,39 +132,65 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     const lines = words.filter((w) => w[0].length > 2).map((w) => w[0]);
     // Un bouton de couleur n'est pas une donnée.
     if (words.some((w) => w[7] === 1) || (words.some((w) => w[7] === 2) && !(zone && X(b[0]!) > zone.x && Y(b[1]!) > zone.y))) continue;
-    const c0 = at(xs, X(b[0]!) + 8);
-    const c1 = Math.max(c0, at(xs, X(b[0]! + b[2]!) - 8));
+    let c0 = at(xs, X(b[0]!) + 8);
+    let c1 = Math.max(c0, at(xs, X(b[0]! + b[2]!) - 8));
     const [y0, y1] = [Y(b[1]!), Y(b[1]! + b[3]!)];
     const over = ys.slice(0, -1).flatMap((y, i) => (Math.min(y1, ys[i + 1]!) - Math.max(y0, y) > (ys[i + 1]! - y) * 0.45 ? [i] : []));
     const [r0, r1] = over.length ? [over[0]!, over.at(-1)!] : [at(ys, (y0 + y1) / 2), at(ys, (y0 + y1) / 2)];
-    const merge = { c0, c1, r0, r1, lines, color: PAINT[hash(lines[0] ?? `${b[0]}`) % PAINT.length]! };
-    const spots = Array.from({ length: (r1 - r0 + 1) * (c1 - c0 + 1) }, (_, i) => key(r0 + Math.floor(i / (c1 - c0 + 1)), c0 + (i % (c1 - c0 + 1))));
+    const area = () => Array.from({ length: (r1 - r0 + 1) * (c1 - c0 + 1) }, (_, i) => key(r0 + Math.floor(i / (c1 - c0 + 1)), c0 + (i % (c1 - c0 + 1))));
+    // Deux voisines se disputent une colonne : la seconde se serre, du côté de l'autre (à gauche, presque toujours).
+    const busy = (c: number) => ys.some((_, r) => r >= r0 && r <= r1 && cells.has(key(r, c)));
+    while (c0 < c1 && busy(c0)) c0++;
+    while (c1 > c0 && busy(c1)) c1--;
+    const spots = area();
     if (spots.some((k) => cells.has(k))) continue;
+    const merge = { c0, c1, r0, r1, lines, color: PAINT[hash(lines[0] ?? `${b[0]}`) % PAINT.length]! };
     for (const k of spots) cells.set(k, merge);
     words.forEach((w) => taken.add(w));
     merges.push(merge);
   }
 
   // ---------- Les mots ----------
+  // Écrits sur une même ligne, ils vont dans la même rangée, quelle que soit leur taille.
+  const lines: Word[][] = [];
+  for (const w of [...shot.words].sort((a, b) => a[2] + a[4] / 2 - b[2] - b[4] / 2)) {
+    const line = lines.at(-1);
+    const gap = line && w[2] + w[4] / 2 - (line[0]![2] + line[0]![4] / 2);
+    if (gap !== undefined && gap < Math.min(w[4], line![0]![4]) * 0.45) line!.push(w);
+    else lines.push([w]);
+  }
+  const level = new Map(lines.flatMap((line) => {
+    const main = line.reduce((a, b) => (b[5] > a[5] ? b : a));
+    return line.map((w) => [w, main[2] + main[4] / 2] as const);
+  }));
+  const moved: [r: number, c: number, cell: Cell][] = [];
   for (const w of [...shot.words].sort((a, b) => b[5] - a[5] || a[2] - b[2])) {
     const [text, x, y, width, h, , bold, kind] = w;
-    // L'initiale d'un avatar.
-    if (/^\p{L}$/u.test(text)) continue;
-    const mid = Y(y + h / 2);
+    // L'initiale d'un avatar, un point entre deux mots.
+    if (/^(?:\p{L}|[^\p{L}\p{N}]+)$/u.test(text)) continue;
+    const mid = Y(level.get(w)!);
     const table = !!zone && X(x) > zone.x && mid > zone.y;
     if (taken.has(w) || kind === 3 || (kind === 2 && !table) || !shown(y, h)) continue;
     const heading = table && mid < zone.head;
     const c = at(xs, X(x) + 6);
     const r = at(ys, mid);
-    const k = [key(r, c), key(r + 1, c), key(r - 1, c)].find((k) => !cells.has(k));
-    if (k !== undefined) cells.set(k, { text, bold: !!bold || heading, center: heading && width * scale < xs[c + 1]! - xs[c]! });
+    const cell = { text, bold: !!bold || heading, center: heading && width * scale < xs[c + 1]! - xs[c]! };
+    if (cells.has(key(r, c))) moved.push([r, c, cell]);
+    else cells.set(key(r, c), cell);
   }
-  // Ce qui traîne : au-dessus et au-dessous de l'appli.
-  const free = (r: number, c: number) => ![0, 1, 2].some((i) => cells.has(key(r, c + i)));
-  const [low, wide] = [at(ys, place.end) + 1, at(xs, W - 130)];
+  // La case était prise : à côté, ou juste en dessous ; jamais à la place d'un autre.
+  for (const [r, c, cell] of moved) {
+    const k = [key(r, c + 1), key(r + 1, c), key(r - 1, c)].find((k) => !cells.has(k));
+    if (k !== undefined) cells.set(k, cell);
+  }
+  // Ce qui traîne : au-dessus et au-dessous de l'appli, sur des lignes vides.
+  const low = at(ys, place.end) + 1;
+  const wide = Math.max(1, at(xs, W - 130) - 1);
+  const empty = (r: number) => r < ys.length - 1 && ![...cells.keys()].some((k) => Math.floor(k / 1000) === r);
+  const spots: [r: number, c: number, ink?: string][] = [[low + 1, 1, "#c00000"], [0, wide], [low + 3, 2], [low + 2, wide, "#808080"]];
   labels.notes.forEach((text, i) => {
-    const [r, c] = [[low + 1, 1], [0, Math.max(1, wide - 1)], [low + 3, 2], [low + 2, Math.max(1, wide - 2)]][i % 4] as [number, number];
-    if (free(r, c)) cells.set(key(r, c), { text, bold: i === 0, center: false, ink: i === 0 ? "#c00000" : i === 3 ? "#808080" : undefined });
+    const [r, c, ink] = spots[i % spots.length]!;
+    if (empty(r)) cells.set(key(r, c), { text, bold: !i, center: false, ink });
   });
 
   // ---------- Le dessin ----------
@@ -211,7 +239,10 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     let end = c + 1;
     while (end < xs.length - 1 && !cells.has(key(r, end))) end++;
     const [x, y, h] = [xs[c]!, ys[r]!, ys[r + 1]! - ys[r]!];
-    clip(x, y, xs[end]! - x - 2, h, () => write(cell.text, cell.center ? (x + xs[c + 1]!) / 2 : x + 4, y + h / 2 + 1, cell.ink ?? "#000", `${cell.bold ? "700 " : ""}12.5px ${FACE}`, cell.center ? "center" : "left"));
+    const font = `${cell.bold ? "700 " : ""}12.5px ${FACE}`;
+    g.font = font;
+    const center = cell.center && g.measureText(cell.text).width < xs[c + 1]! - x - 4;
+    clip(x, y, xs[end]! - x - 2, h, () => write(cell.text, center ? (x + xs[c + 1]!) / 2 : x + 4, y + h / 2 + 1, cell.ink ?? "#000", font, center ? "center" : "left"));
   }
 
   // Le cadre du tableur : nom du fichier, formule, lettres, numéros, onglets.
