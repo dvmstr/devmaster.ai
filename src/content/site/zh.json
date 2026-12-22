@@ -9,13 +9,17 @@
     "client": "客户专区"
   },
   "hero": {
-    "title": ["您的 ", "Excel", " 变成专属软件。"],
+    "title": [
+      ["您的 ", "Excel", ""],
+      "变成专属软件。"
+    ],
     "offer": "先试用，再签约。",
     "replay": "换一张 Excel"
   },
   "files": {
     "label": "选一张 Excel",
-    "yours": "您的"
+    "try": "用我的 Excel 试试",
+    "again": "换一个文件"
   },
   "choose": {
     "title": "换成您的呢？",
@@ -24,23 +28,16 @@
     "photo": "写在纸上？拍张照发给我们",
     "message": "您好 Devmaster，这是我们的表格："
   },
-  "yours": "它原本是您的 Excel。",
+  "yours": ["它原本是您的 ", "Excel", "。"],
   "talk": {
-    "label": "聊聊您的需求",
+    "label": "给我们写信",
     "title": "聊聊您的需求。",
     "text": "先做一次调研。\n再做第一个版本，试用后再签约。",
     "whatsapp": "WhatsApp",
     "mail": "电子邮件",
     "message": "您好 Devmaster，我想聊一聊为我的企业做一个软件。",
-    "subject": "为我的企业做一个软件"
-  },
-  "app": {
-    "search": "搜索",
-    "all": "全部",
-    "none": "这里没有内容。",
-    "back": "返回",
-    "done": "已保存。",
-    "label": "团队排班，可以试用：拖动任意一项。"
+    "subject": "为我的企业做一个软件",
+    "after": "真的做出来"
   },
   "errors": {
     "format": "这里打不开这种格式。请另存为 .xlsx，或直接发给我们。",

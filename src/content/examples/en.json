@@ -34,7 +34,10 @@
     "school": "#92d050",
     "HOL": "#bfbfbf"
    },
-   "notes": ["⚠ NEVER Karim and Paul together !!!", "ask Sofia", "DO NOT SORT (Paul)", "pw: worksite44"]
+   "notes": ["⚠ NEVER Karim and Paul together !!!", "ask Sofia", "DO NOT SORT (Paul)", "pw: worksite44"],
+   "apart": [
+    ["Karim", "Paul"]
+   ]
   },
   {
    "key": "orders",

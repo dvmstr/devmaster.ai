@@ -9,13 +9,17 @@
     "client": "Espace client"
   },
   "hero": {
-    "title": ["Votre ", "Excel", " devient un logiciel sur mesure."],
+    "title": [
+      ["Votre ", "Excel", " devient"],
+      "un logiciel sur mesure."
+    ],
     "offer": "Vous l’essayez avant de signer.",
     "replay": "Un autre Excel"
   },
   "files": {
     "label": "Choisissez un Excel",
-    "yours": "Le vôtre"
+    "try": "Essayer avec mon Excel",
+    "again": "Un autre fichier"
   },
   "choose": {
     "title": "Et avec le vôtre ?",
@@ -24,23 +28,16 @@
     "photo": "Un cahier ? Envoyez‑nous une photo",
     "message": "Bonjour Devmaster, voici notre tableau :"
   },
-  "yours": "C’était votre Excel.",
+  "yours": ["C’était votre ", "Excel", "."],
   "talk": {
-    "label": "Parlons du vôtre",
+    "label": "Nous écrire",
     "title": "Parlons du vôtre.",
     "text": "On commence par un audit.\nPuis une première version, à essayer avant de signer.",
     "whatsapp": "WhatsApp",
     "mail": "E-mail",
     "message": "Bonjour Devmaster, j’aimerais parler d’un logiciel pour mon entreprise.",
-    "subject": "Un logiciel pour mon entreprise"
-  },
-  "app": {
-    "search": "Rechercher",
-    "all": "Tout",
-    "none": "Rien à cet endroit.",
-    "back": "Retour",
-    "done": "C’est noté.",
-    "label": "Planning de l’équipe, à essayer : déplacez une affectation."
+    "subject": "Un logiciel pour mon entreprise",
+    "after": "Le construire pour de vrai"
   },
   "errors": {
     "format": "Ce format ne s’ouvre pas ici. Enregistrez‑le en .xlsx, ou envoyez‑le‑nous.",

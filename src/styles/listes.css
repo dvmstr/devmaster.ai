@@ -1,0 +1,223 @@
+/* La mini-appli des listes. Du noir, du blanc, un gris, le cyan pour ce qui est fait, une teinte chaude pour un problème. */
+.mini {
+  --encre: #f5f7f8;
+  --gris: #7f8b90;
+  --cyan: #22d3ee;
+  --chaud: #ff9270;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--encre);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.mini canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------- Le nombre ---------- */
+.mini .cadran {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.mini .nombre {
+  position: relative;
+  font-size: 84px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-feature-settings: "tnum";
+  white-space: pre;
+}
+.mini .nombre .c {
+  display: inline-block;
+}
+.mini:is([data-figure="courbe"], [data-figure="bulles"]) .nombre {
+  font-size: 58px;
+}
+.mini .dit,
+.mini .alerte {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-height: 1.35em;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  white-space: pre-line;
+}
+.mini .dit {
+  margin-top: 5px;
+}
+.mini .dit > *,
+.mini .alerte > * {
+  grid-area: 1 / 1;
+}
+.mini .alerte {
+  color: var(--chaud);
+  font-size: 15px;
+}
+.mini .alerte.doux {
+  color: var(--gris);
+}
+
+/* ---------- La pile ---------- */
+.mini .pile {
+  position: absolute;
+}
+.mini .lieu {
+  position: absolute;
+  inset: 0;
+}
+.mini .carte {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 14px;
+  padding: 0 22px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #14191c;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.16), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  touch-action: none;
+  cursor: grab;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.mini .carte .voile {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--ombre, 0);
+  transition: opacity 0.3s;
+  z-index: 1;
+  pointer-events: none;
+}
+.mini .carte strong {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.028em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini .carte b {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-feature-settings: "tnum";
+}
+.mini .carte p {
+  overflow: hidden;
+  color: var(--gris);
+  font-size: 15.5px;
+  line-height: 1.3;
+  letter-spacing: -0.014em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini .carte .vif {
+  color: var(--chaud);
+}
+.mini .appel {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-right: -4px;
+  border-radius: 50%;
+  background: #22292d;
+}
+.mini .appel svg {
+  width: 21px;
+  fill: var(--encre);
+}
+
+/* Ce que la carte découvre quand on la tire. */
+.mini .geste {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  opacity: 0;
+}
+.mini .non {
+  justify-content: flex-end;
+  color: var(--gris);
+}
+.mini .oui {
+  color: var(--cyan);
+}
+.mini .anneau {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: rgb(34 211 238 / 0.25);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mini .anneau .tour {
+  stroke: var(--cyan);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--u, 0));
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.mini .anneau path {
+  stroke: #00171c;
+  opacity: 0;
+}
+.mini .pret .anneau .tour {
+  fill: var(--cyan);
+}
+.mini .pret .anneau path {
+  opacity: 1;
+}
+.mini .pret .anneau {
+  animation: mini-pret 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes mini-pret {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+/* ---------- Sur un ordinateur ---------- */
+.mini.large .nombre {
+  font-size: 132px;
+}
+.mini.large:is([data-figure="courbe"], [data-figure="bulles"]) .nombre {
+  font-size: 92px;
+}
+.mini.large .dit {
+  font-size: 24px;
+}
+.mini.large .alerte {
+  font-size: 18px;
+}

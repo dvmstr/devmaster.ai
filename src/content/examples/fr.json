@@ -34,7 +34,10 @@
     "ecole": "#92d050",
     "CP": "#bfbfbf"
    },
-   "notes": ["⚠ JAMAIS Karim et Paul ensemble !!!", "voir avec Sofia", "NE PAS TRIER (Paul)", "mdp : chantier44"]
+   "notes": ["⚠ JAMAIS Karim et Paul ensemble !!!", "voir avec Sofia", "NE PAS TRIER (Paul)", "mdp : chantier44"],
+   "apart": [
+    ["Karim", "Paul"]
+   ]
   },
   {
    "key": "orders",

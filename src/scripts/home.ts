@@ -4,7 +4,7 @@
  * fichier d'un visiteur suivent exactement le même chemin (open.ts). Avec « réduire les animations », ou au retour d'une
  * autre page, on arrive directement au logiciel.
  */
-import type { App, Words } from "./app";
+import type { App } from "./app";
 import { drawing, type Example } from "./examples";
 import type { Illisible } from "./lire";
 import { Pass, type Fold } from "./pass";
@@ -12,8 +12,10 @@ import { paint, type Sheet } from "./sheet";
 
 interface Data {
   examples: Example[];
-  yours: string;
-  app: Words;
+  /** Le titre, une fois qu'il a ouvert le sien ; les deux boutons, alors. */
+  yours: [string, string, string];
+  again: string;
+  after: string;
   errors: Record<Illisible["raison"] | "reseau", string>;
 }
 
@@ -42,9 +44,9 @@ const box = (el: HTMLElement) => {
   const [a, b] = [stage.getBoundingClientRect(), el.getBoundingClientRect()];
   return { y: b.y - a.y, h: b.height };
 };
-/** Les pièces de l'application attendent que le nom soit passé, puis prennent leur place. */
+/** Ce qui attend que le nom soit passé, puis prend sa place. */
 const folds = (): Fold[] =>
-  [...(app?.pieces ?? []), ...main.querySelectorAll<HTMLElement>("#files, .act")].map((el) => {
+  [...main.querySelectorAll<HTMLElement>("#files, .act")].map((el) => {
     const { y, h } = box(el);
     return { el, line: y + Math.min(h * 0.6, 90), dy: 18, fade: true };
   });
@@ -59,6 +61,7 @@ function cover(open = false) {
 
 // ---------- Un Excel, puis son logiciel ----------
 
+const options = (source: Example | File) => ("key" in source ? { title: source.name, apart: source.apart } : {});
 let busy = false;
 let turn = 0;
 /** Le visiteur a ouvert le sien. */
@@ -79,7 +82,7 @@ async function show(source: Example | File, ready?: () => void) {
     sheet = picture;
     if (!calm.matches) await cover(true).fall();
     app?.close();
-    app = mount(place, content, data.app, root.lang, "key" in source ? source.name : undefined);
+    app = mount(place, content, root.lang, options(source));
     if (calm.matches) return;
     const p = cover();
     await wait(600);
@@ -116,13 +119,20 @@ name.addEventListener("pointerdown", (e) => {
   pass!.hold(e, () => !busy && (void another(), true));
 });
 
-/** La phrase parle de tout le monde, ou de lui ; le mot « Excel » y reste un bouton. */
+/** La phrase et les boutons parlent de tout le monde, ou de lui ; le mot « Excel » reste un bouton. */
 const words = h1.innerHTML;
+const [first, second] = [$("try"), $("talk-open")];
+const labels = [first.textContent!, second.textContent!] as const;
 function title() {
   h1.innerHTML = words;
   const button = h1.querySelector("button")!;
-  if (own) h1.replaceChildren(...data.yours.split(new RegExp(`(${button.textContent})`)).map((t, i) => (i % 2 ? button : t)));
   button.addEventListener("click", another);
+  if (own) h1.replaceChildren(data.yours[0], button, data.yours[2]);
+  // Après son essai, la suite est de nous parler : les deux portes échangent leur place.
+  main.classList.toggle("tried", own);
+  const [a, b] = own ? [data.again, data.after] : labels;
+  first.textContent = a;
+  second.textContent = b;
 }
 title();
 
@@ -131,8 +141,8 @@ title();
 const choose = $<HTMLDialogElement>("choose");
 const talk = $<HTMLDialogElement>("talk");
 const input = $<HTMLInputElement>("file");
-for (const [opener, dialog] of [["yours", choose], ["go", talk]] as const)
-  $(opener).addEventListener("click", (e) => {
+for (const [opener, dialog] of [[first, choose], [second, talk]] as const)
+  opener.addEventListener("click", (e) => {
     e.preventDefault();
     $("wrong").textContent = "";
     dialog.showModal();
@@ -153,9 +163,10 @@ async function mine(file: File) {
       place.focus({ preventScroll: true });
     });
   } catch (e) {
-    const why = (e as Partial<Illisible>).raison ?? (e instanceof TypeError ? "reseau" : "casse");
-    if (why === "casse") console.error(e);
-    $("wrong").textContent = data.errors[why];
+    // Un refus prévu, un module qui n'est pas arrivé, ou un vrai défaut de notre part.
+    const { raison } = e as Partial<Illisible>;
+    if (!raison) console.error(e);
+    $("wrong").textContent = data.errors[raison ?? (/import|module|fetch/i.test(String(e)) ? "reseau" : "casse")];
     if (!choose.open) choose.showModal();
   } finally {
     choose.classList.remove("busy");
@@ -178,17 +189,17 @@ async function start() {
   const back = performance.getEntriesByType("navigation").some((n) => (n as PerformanceNavigationTiming).type === "back_forward");
   // Le script a trop tardé, et la page s'est montrée seule : on ne la recouvre pas.
   const late = getComputedStyle(main).opacity === "1";
-  const first = data.examples[0]!;
+  const example = data.examples[0]!;
   if (calm.matches || back || late) {
     root.classList.add("ready");
     const { read, mount } = await load();
-    const { content, picture } = await read(first, root.lang, root.clientWidth);
+    const { content, picture } = await read(example, root.lang, root.clientWidth);
     sheet = picture;
-    app = mount(place, content, data.app, root.lang, first.name);
+    app = mount(place, content, root.lang, options(example));
     return;
   }
   busy = true;
-  sheet = drawing(first, root.lang, root.clientWidth);
+  sheet = drawing(example, root.lang, root.clientWidth);
   cover();
   root.classList.add("ready");
   // Pressé ? Toucher l'écran, défiler, ou une touche, termine le passage.
@@ -196,7 +207,7 @@ async function start() {
   for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, (e) => e.target !== name && pass!.finish(), { signal: skip.signal, passive: true });
   try {
     const [{ read, mount }] = await Promise.all([load(), wait(700)]);
-    app = mount(place, (await read(first, root.lang, root.clientWidth)).content, data.app, root.lang, first.name);
+    app = mount(place, (await read(example, root.lang, root.clientWidth)).content, root.lang, options(example));
   } catch (e) {
     console.error(e);
   }

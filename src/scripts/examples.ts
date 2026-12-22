@@ -18,6 +18,8 @@ export interface Example {
   rows: (string | number)[][];
   /** La couleur de certains mots. */
   colors: Record<string, string>;
+  /** Deux noms qui ne vont jamais ensemble, comme le dit l'alerte. */
+  apart?: [string, string][];
   /** Ce qui traîne sous le tableau : une alerte en rouge, un mot surligné, un ordre, un aveu. */
   notes: [alert: string, marked: string, order: string, secret: string];
 }

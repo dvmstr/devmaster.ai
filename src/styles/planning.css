@@ -1,0 +1,125 @@
+/* Le planning vivant : une phrase, une scène de verre, les jours. */
+.pv {
+  --cyan: #22d3ee;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  color: #f5f7f8;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pv-dit {
+  margin: 0;
+  padding: 0 20px;
+  min-height: 1.35em;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: #869196;
+  text-wrap: balance;
+}
+.pv-dit b {
+  font-weight: 600;
+  color: #f5f7f8;
+}
+.pv-scene {
+  position: relative;
+  min-height: 0;
+  touch-action: none;
+  overflow: visible;
+}
+.pv-verre {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pv-lieu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: #e8f3f5;
+  pointer-events: none;
+  will-change: transform;
+}
+.pv-gens {
+  --l: 1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: color-mix(in srgb, #05090b calc(var(--l) * 100%), #97a4a9);
+  background: radial-gradient(circle at 50% 18%, color-mix(in srgb, #ffffff calc(var(--l) * 100%), #20282b), color-mix(in srgb, #e3ecee calc(var(--l) * 100%), #161c1f) 78%);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 5px 14px rgb(0 0 0 / 0.38);
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
+}
+.pv-gens:active {
+  cursor: grabbing;
+}
+.pv-gens span {
+  pointer-events: none;
+}
+.pv-gens:focus-visible,
+.pv-jours:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Les jours : un curseur cyan qu'on fait glisser. */
+.pv-jours {
+  position: relative;
+  height: 52px;
+  touch-action: none;
+  cursor: pointer;
+  border-radius: 26px;
+  outline: none;
+}
+.pv-jours > * {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  height: 40px;
+  line-height: 40px;
+  pointer-events: none;
+  will-change: transform;
+}
+.pv-curseur {
+  width: 40px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.pv-jours span {
+  --p: 0;
+  width: 40px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, #021014 calc(var(--p) * 100%), #7d898e);
+}
+.pv-serre span {
+  width: 24px;
+  font-size: calc(9px + 6px * var(--p));
+}

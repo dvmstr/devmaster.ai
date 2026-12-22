@@ -9,13 +9,17 @@
     "client": "Client area"
   },
   "hero": {
-    "title": ["Your ", "spreadsheet", " becomes custom software."],
+    "title": [
+      ["Your ", "spreadsheet", " becomes"],
+      "custom software."
+    ],
     "offer": "You try it before you sign.",
     "replay": "Another spreadsheet"
   },
   "files": {
     "label": "Pick a spreadsheet",
-    "yours": "Yours"
+    "try": "Try it with my spreadsheet",
+    "again": "Another file"
   },
   "choose": {
     "title": "And with yours?",
@@ -24,23 +28,16 @@
     "photo": "On paper? Send us a photo",
     "message": "Hello Devmaster, here is our spreadsheet:"
   },
-  "yours": "This was your spreadsheet.",
+  "yours": ["This was your ", "spreadsheet", "."],
   "talk": {
-    "label": "Let’s talk about yours",
+    "label": "Write to us",
     "title": "Let’s talk about yours.",
     "text": "We start with an audit.\nThen a first version, to try before you sign.",
     "whatsapp": "WhatsApp",
     "mail": "Email",
     "message": "Hello Devmaster, I would like to talk about software for my business.",
-    "subject": "Software for my business"
-  },
-  "app": {
-    "search": "Search",
-    "all": "All",
-    "none": "Nothing here.",
-    "back": "Back",
-    "done": "Saved.",
-    "label": "Team schedule, try it: move a job."
+    "subject": "Software for my business",
+    "after": "Build it for real"
   },
   "errors": {
     "format": "This format won’t open here. Save it as .xlsx, or send it to us.",

@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
-import "../../styles/app.css";
+import "../../styles/listes.css";
+import "../../styles/planning.css";
 import Base from "../../layouts/Base.astro";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
@@ -52,7 +53,7 @@ const jsonLd = [
 ---
 
 <Base locale={locale} path="/" {...t.meta} jsonLd={jsonLd}>
-  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ examples, yours: t.yours, app: t.app, errors: t.errors }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ examples, yours: t.yours, again: t.files.again, after: t.talk.after, errors: t.errors }).replaceAll("<", "\\u003c")} />
 
   <div id="stage">
     <header>
@@ -63,14 +64,15 @@ const jsonLd = [
     </header>
 
     <main>
-      <h1>{t.hero.title[0]}<button type="button" title={t.hero.replay}>{t.hero.title[1]}</button>{t.hero.title[2]}</h1>
-      <p class="lead">{t.hero.offer}</p>
+      <h1><span>{t.hero.title[0][0]}<button type="button" title={t.hero.replay}>{t.hero.title[0][1]}</button>{t.hero.title[0][2]}</span> <span>{t.hero.title[1]}</span></h1>
       <section id="app" tabindex="-1"></section>
       <div id="files" role="group" aria-label={t.files.label}>
         {examples.map((x, i) => <button type="button" aria-pressed={i ? "false" : "true"}>{x.name}</button>)}
-        <a id="yours" href="#choose" role="button">{t.files.yours}</a>
       </div>
-      <div class="act"><a class="go" id="go" href={send + encodeURIComponent(t.talk.message)} {...away}>{t.talk.label}</a></div>
+      <div class="act">
+        <button type="button" class="go" id="try">{t.files.try}</button>
+        <a class="quiet" id="talk-open" href={send + encodeURIComponent(t.talk.message)} {...away}>{t.talk.label}</a>
+      </div>
     </main>
 
     <div id="before" aria-hidden="true"><canvas></canvas></div>
@@ -210,21 +212,25 @@ const jsonLd = [
     transform: scaleX(0);
   }
 
-  /* ---------- La phrase, la mini-appli, les Excel au choix, le bouton ---------- */
+  /* ---------- La phrase, la mini-appli, les Excel au choix, les deux portes ---------- */
   main {
     display: flex;
     flex-direction: column;
     align-items: center;
     height: 100%;
-    padding: 72px 22px clamp(18px, 3.6svh, 30px);
+    padding-top: clamp(60px, 10svh, 72px);
     text-align: center;
   }
   h1 {
+    flex: none;
     font-size: var(--title);
     font-weight: 600;
-    line-height: 1.06;
+    line-height: 1.1;
     letter-spacing: var(--tight);
-    text-wrap: balance;
+  }
+  h1 > :global(span) {
+    display: block;
+    white-space: nowrap;
   }
   /* « Excel » se touche : un autre arrive. */
   h1 :global(button) {
@@ -233,63 +239,52 @@ const jsonLd = [
     background: none;
     cursor: pointer;
   }
-  .lead {
-    margin-top: 0.55em;
-    color: var(--soft);
-    font-size: var(--text);
-    line-height: 1.38;
-  }
-  h1:lang(zh) {
-    word-break: keep-all;
-  }
+  /* La mini-appli va d'un bord à l'autre et prend toute la hauteur qui reste. */
   #app {
     position: relative;
     isolation: isolate;
     flex: 1 1 0;
     width: 100%;
     min-height: 0;
-    margin-top: clamp(10px, 2.6svh, 24px);
+    margin-top: clamp(8px, 2.6svh, 22px);
     outline: 0;
     text-align: left;
   }
   #files {
     display: flex;
-    gap: 4px;
+    flex: none;
+    justify-content: safe center;
+    gap: clamp(9px, 3.5vw, 20px);
     max-width: 100%;
-    margin-top: clamp(8px, 2svh, 18px);
+    margin-top: clamp(4px, 1.4svh, 12px);
+    padding: 0 12px;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  #files > * {
+  #files button {
     flex: none;
-    height: 36px;
-    padding: 0 12px;
+    padding: 0;
     border: 0;
-    border-radius: 99px;
     background: none;
     color: var(--soft);
-    font-size: 15px;
-    line-height: 36px;
+    font-size: clamp(13px, 3.6vw, 15px);
+    font-weight: 500;
+    line-height: 40px;
     cursor: pointer;
-    transition:
-      background 0.25s,
-      color 0.25s;
+    transition: color 0.25s;
   }
-  #files :is([aria-pressed="true"], :hover) {
+  #files button:is([aria-pressed="true"], :hover) {
     color: var(--ink);
   }
-  #files [aria-pressed="true"] {
-    background: var(--off);
-    font-weight: 600;
-  }
-  #yours {
-    color: var(--cyan) !important;
-  }
   .act {
+    display: flex;
     flex: none;
-    margin-top: clamp(10px, 2.2svh, 20px);
+    flex-direction: column;
+    align-items: center;
+    margin-top: clamp(4px, 1.4svh, 12px);
+    padding-bottom: clamp(6px, 1.6svh, 14px);
   }
-  :global(.go) {
+  .go {
     display: grid;
     place-items: center;
     height: 48px;
@@ -305,11 +300,46 @@ const jsonLd = [
       transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
       background 0.2s;
   }
-  :global(.go:hover) {
+  .go:hover {
     background: #d9f8fd;
   }
-  :global(.go:active) {
+  .go:active {
     transform: scale(0.965);
+  }
+  .quiet {
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: var(--soft);
+    font-size: 16px;
+    line-height: 40px;
+    cursor: pointer;
+  }
+  .quiet:hover {
+    color: var(--ink);
+  }
+  /* Après son essai, la suite est de nous parler : les deux portes échangent leur allure. */
+  .tried .act {
+    flex-direction: column-reverse;
+  }
+  .tried .act .go {
+    height: auto;
+    padding: 0 16px;
+    background: none;
+    color: var(--soft);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 40px;
+  }
+  .tried .act .quiet {
+    height: 48px;
+    padding: 0 25px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: #000;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 48px;
   }
 
   /* ---------- Le passage (src/scripts/pass.ts) : l'Excel, et la lumière qui suit son bord ---------- */
@@ -477,10 +507,10 @@ const jsonLd = [
     pointer-events: none;
   }
   /* Un fichier au-dessus de la page : tout s'éteint, sauf l'endroit où le lâcher. */
-  :global(.drop) :is(.lead, #app) {
+  :global(.drop) #app {
     opacity: 0.25;
   }
-  :global(.drop) .act :global(.go) {
+  :global(.drop) .go {
     background: var(--cyan);
   }
 
@@ -500,10 +530,25 @@ const jsonLd = [
 
   @media (min-width: 700px) {
     main {
-      padding-top: clamp(64px, 11svh, 110px);
+      padding-top: clamp(64px, 11.5svh, 118px);
+    }
+    h1 > :global(span) {
+      display: inline;
     }
     #app {
-      max-width: 720px;
+      width: min(1040px, 100vw - 60px);
+      margin-top: clamp(12px, 3.6svh, 40px);
+    }
+    #files {
+      gap: 32px;
+      margin-top: clamp(6px, 2svh, 20px);
+    }
+    #files button {
+      font-size: 17px;
+    }
+    .act {
+      margin-top: clamp(6px, 1.8svh, 18px);
+      padding-bottom: clamp(10px, 3svh, 32px);
     }
   }
   /* Assez de place : tout tient dans l'écran, les mentions dans un coin. */
