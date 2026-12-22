@@ -5,9 +5,9 @@
     "fr": [{ "goto": "/admin/login" }, { "click": "Direction" }],
     "en": [{ "goto": "/admin/login" }, { "click": "Owner" }]
   },
-  "quiet": ["eviivo"],
+  "quiet": ["eviivo", "Cliquez une nuit libre", "Click a free night"],
   "css": {
-    "all": "header.app-topbar, main > details.surface, #conversation > .border-b, .page-actions form { display: none !important }",
+    "all": "header.app-topbar, .search-trigger, main > details.surface, #conversation > .border-b, .page-actions form { display: none !important }",
     "phone": ".plan-toolbar, .page-toolbar { display: none !important }"
   },
   "screens": [

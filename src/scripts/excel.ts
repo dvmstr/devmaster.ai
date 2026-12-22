@@ -107,9 +107,10 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   // Son en-tête : la première des rangées qui ont les mêmes bords.
   const twins = main ? shot.cols.filter((c) => c.length === main.length && c.slice(2).every((v, i) => Math.abs(v - main[i + 2]!) < 4)).sort((a, b) => a[0]! - b[0]!) : [];
   const head = main && twins[0]!;
-  // Une rangée haute n'est pas un en-tête (ce sont des cartes côte à côte), ni celle qui contient déjà des chiffres.
+  // Une rangée haute n'est pas un en-tête (ce sont des cartes côte à côte), ni celle qui contient déjà des chiffres (une année,
+  // si).
   const first = head ? shot.words.filter((w) => w[2] >= head[0]! - 2 && w[2] + w[4] <= head[0]! + head[1]! + 2 && w[1] >= head[2]! - 2) : [];
-  const plain = !head || head[1]! * scale > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0]));
+  const plain = !head || head[1]! * scale > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0].replace(/\b(?:19|20)\d\d\b/, "")));
   const zone = main && { x: X(Math.max(0, main[2]!)) - 4, y: Y(head![0]!) - 4, head: plain ? 0 : Y(head![0]! + head![1]!) };
   const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : 26);
   const ys = edges(
