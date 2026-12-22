@@ -17,15 +17,15 @@
     },
     "software": {
       "title": "On en fait un logiciel.",
-      "text": "On regarde comment vous travaillez, puis on construit le vôtre."
+      "text": "Un logiciel entier, construit autour de votre façon de travailler."
     },
     "trial": {
       "title": "Vous l’essayez avant de signer.",
-      "text": "Une première version, entre vos mains. Si elle ne vous va pas, vous ne signez pas."
+      "text": "Une première version, entre vos mains. Si elle ne vous va pas, vous ne signez pas."
     },
     "growth": {
       "title": "Un bouton en amène un autre.",
-      "text": "Votre logiciel évolue chaque mois. On l’héberge, on l’entretient, à prix connu d’avance."
+      "text": "Votre logiciel grandit avec vous, à prix connu d’avance. Si vous partez, vous emportez le code."
     },
     "yours": {
       "title": "On commence par lequel ?",
@@ -56,12 +56,16 @@
       "Répondre aux demandes",
       "Retrouver un document"
     ],
-    "write": "Écrivez‑le ici"
+    "write": "Écrivez‑le ici",
+    "tries": [
+      "Planifier les tournées",
+      "Faire les devis"
+    ]
   },
   "demos": {
     "escale": {
       "need": "Suivre le ménage des hôtels",
-      "legend": "Ici, Escale, fait pour un groupe d’hôtels",
+      "legend": "Ici, pour un groupe d’hôtels",
       "grow": [
         "Ménage",
         "Messages",
@@ -72,22 +76,9 @@
         "Revenus"
       ]
     },
-    "nuvaxo": {
-      "need": "Voir tous nos bâtiments",
-      "legend": "Ici, Nuvaxo, fait pour un parc immobilier",
-      "grow": [
-        "Bâtiments",
-        "Plans",
-        "Surfaces",
-        "Documents",
-        "Diagnostics",
-        "Échéances",
-        "Usages"
-      ]
-    },
     "cadence": {
-      "need": "Suivre toutes nos demandes",
-      "legend": "Ici, Cadence, fait pour des DJ de mariage",
+      "need": "Répondre aux demandes",
+      "legend": "Ici, pour des DJ de mariage",
       "grow": [
         "Demandes",
         "Devis",
@@ -98,9 +89,22 @@
         "Transport"
       ]
     },
+    "unison": {
+      "need": "Voir venir les retards",
+      "legend": "Ici, pour une usine",
+      "grow": [
+        "Le plan",
+        "Commandes",
+        "Retards",
+        "Règles",
+        "Matières",
+        "Atelier",
+        "Et si…"
+      ]
+    },
     "equerre": {
-      "need": "Produire tous les plans",
-      "legend": "Ici, Équerre, fait pour un bureau d’études",
+      "need": "Vérifier chaque plan",
+      "legend": "Ici, pour un bureau d’études",
       "grow": [
         "Projets",
         "Plans",
@@ -112,16 +116,29 @@
       ]
     },
     "organza": {
-      "need": "Voir ce qu’il reste à faire",
-      "legend": "Ici, Organza, fait pour les futurs mariés",
+      "need": "Savoir ce qui reste à payer",
+      "legend": "Ici, pour les futurs mariés",
       "grow": [
+        "Budget",
         "À faire",
         "Invités",
         "Tables",
-        "Budget",
         "Prestataires",
         "Messages",
         "Déroulé"
+      ]
+    },
+    "nuvaxo": {
+      "need": "Retrouver un plan",
+      "legend": "Ici, pour un parc immobilier",
+      "grow": [
+        "Bâtiments",
+        "Plans",
+        "Surfaces",
+        "Documents",
+        "Diagnostics",
+        "Échéances",
+        "Usages"
       ]
     }
   },
@@ -140,7 +157,7 @@
     "another": "Un autre"
   },
   "footer": {
-    "trust": "Vos données restent à vous. Si vous partez, vous emportez le code.",
+    "trust": "On l’héberge, on l’entretient. Vos données restent à vous.",
     "legal": "Mentions légales"
   },
   "notFound": {

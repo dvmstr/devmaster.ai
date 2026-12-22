@@ -90,8 +90,9 @@ void main(){
       float a=ox*exp(-dl.x*4.)+oy*exp(-dl.y*4.);c*=1.-min(a*1.1,.8);c+=lum(e)*a*.09;
     }
     vec2 to=normalize(K.xy-p+1e-4);
-    c+=CY*f.b*(1.+5.*bev*max(dot(g,to),0.));
+    c+=CY*f.b*(S>.5?.18:1.+5.*bev*max(dot(g,to),0.));
     c+=lum(e)*smoothstep(.045,0.,edge)*.12;
+    if(S>.5)c+=lum(e*smoothstep(.62,.35,vB.z))*exp(-edge*7.)*.55;
     // Écran allumé : une lueur blanche sous l'image que la page pose dessus.
     if(S>.5&&Q.w>0.)c=mix(c,vec3(.62,.72,.80)*Q.w,smoothstep(.05,.14,edge));
   }else{
@@ -129,7 +130,7 @@ void main(){
   if(rd.z>-.02){O=vec4(0);return;}
   float t0=max((8.-E.z)/rd.z,0.),t1=(P.y-E.z)/rd.z,dt=(t1-t0)/22.,j=.4+.2*hash(gl_FragCoord.xy);
   for(int i=0;i<22;i++){vec3 s=E+rd*(t0+dt*(float(i)+j));float z=max(s.z-P.y,0.);
-    vec2 d=max(abs(s.xy-K.xy)-vec2(K.z*(.92+z*.02),K.w*.6),0.)/(.18+z*.30);a+=CY*exp(-dot(d,d)-z*.42)/(1.+z*.13);}
+    vec2 d=max(abs(s.xy-K.xy)-vec2(K.z*(.92+z*.02),K.w*.6),0.)/(.18+z*.30);a+=CY*exp(-dot(d,d)-z*.42)/(1.+z*.13)*smoothstep(.1,1.5,z);}
   O=vec4(a*dt*P.x*.1,0);
 }`;
 
@@ -143,7 +144,7 @@ void main(){
   if(r>.7){float j=hash(gl_FragCoord.xy)*6.283;
     for(int i=1;i<22;i++){float f=sqrt(float(i)/22.)*r,t=float(i)*2.39996+j;vec4 q=texture(A,u+vec2(cos(t),sin(t))*f/R);
       float k=smoothstep(f-1.5,f+.5,coc(q.a)+1.);a+=min(d(q.rgb),vec3(6))*k;w+=k;}a/=w;}
-  a+=texture(B,u).rgb*V.w;a*=1.2*(.10+.90*smoothstep(0.,.15,u.y))*(.22+.78*smoothstep(1.,.80,u.y));a=(a*(2.51*a+.03))/(a*(2.43*a+.59)+.14);
+  a+=texture(B,u).rgb*V.w;a*=1.2*(.05+.95*smoothstep(.02,.19,u.y))*(.22+.78*smoothstep(1.,.80,u.y));a=(a*(2.51*a+.03))/(a*(2.43*a+.59)+.14);
   a=pow(clamp(a,0.,1.),vec3(1./2.2));O=vec4(a+(hash(gl_FragCoord.xy+N)-.5)/170.,1);
 }`;
 
@@ -196,7 +197,7 @@ export class Wall {
   time = 0;
 
   /** Absent : l'appareil ne sait pas dessiner le mur. Les calculs de perspective, eux, marchent toujours. */
-  readonly gl: WebGL2RenderingContext | null;
+  gl: WebGL2RenderingContext | null;
   private prog!: Record<"scene" | "down" | "up" | "beam" | "final", { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>;
   private mesh!: { vao: WebGLVertexArrayObject; n: number };
   private field?: WebGLTexture;
@@ -222,8 +223,14 @@ export class Wall {
   private left = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" });
-    this.init();
+    this.gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false });
+    try {
+      this.init();
+    } catch (e) {
+      // Un pilote refuse un shader : la page se passe du mur.
+      console.warn(e);
+      this.gl = null;
+    }
   }
 
   /** (Re)crée tout ce qui vit dans le GPU : au départ, et après une perte de contexte. */
@@ -296,6 +303,7 @@ export class Wall {
     gl.bindVertexArray(null);
     this.mesh = { vao, n: index.length };
 
+    this.field = undefined;
     this.multi = undefined;
     this.scene = undefined;
     this.chain = [];
@@ -363,6 +371,9 @@ export class Wall {
     const i = (dx1 * sy - sx * dy1) / den;
     const m = [(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + i * x3) / h, (y3 - y0 + i * y3) / h, 0, i / h, 0, 0, 1, 0, x0, y0, 0, 1];
     el.style.transform = `matrix3d(${m.map((n) => +n.toFixed(7)).join()})`;
+    // Loin du centre, la perspective penche les lettres : on en redresse les deux tiers.
+    const lean = ((x0 + x1 - x2 - x3) / 2 / h) * ((2 * w) / (x1 - x0 + x2 - x3));
+    el.style.setProperty("--skew", `${((Math.atan(lean * 0.68) * 180) / Math.PI).toFixed(2)}deg`);
   }
 
   // ---------- Le mouvement ----------
@@ -426,6 +437,7 @@ export class Wall {
     });
     const { gl } = this;
     if (!gl) return;
+    if (this.field) gl.deleteTexture(this.field);
     this.field = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.field);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, this.nx, this.ny, 0, gl.RGBA, gl.FLOAT, null);
@@ -499,7 +511,7 @@ export class Wall {
           const env = Math.exp(-d * 0.028) * r.force * Math.min(1, r.age * 9) * (r.w ? Math.min(1, 0.12 + d * 0.24) : 1);
           const crest = Math.exp(-f * f * 0.13);
           h += env * (crest * 0.95 - 0.55 * Math.exp(-(f + 4) * (f + 4) * 0.1));
-          e += env * (crest * 1.15 + 0.4 * Math.exp(-(f + 3) * (f + 3) * 0.06));
+          e += env * (0.34 + 0.66 * Math.exp(-d * 0.16)) * (crest * 1.15 + 0.4 * Math.exp(-(f + 3) * (f + 3) * 0.06));
         }
         if (p.on > 0.01) e += p.on * 0.42 * Math.exp(-((x - p.x) ** 2 + (y - p.y) ** 2) * 0.16);
         let seen = -1;
@@ -554,7 +566,7 @@ export class Wall {
     this.canvas.width = w;
     this.canvas.height = h;
     const { gl } = this;
-    if (!gl) return;
+    if (!gl || gl.isContextLost()) return;
     for (const t of [this.scene, ...this.chain, ...this.ups]) if (t) (gl.deleteTexture(t.t), gl.deleteFramebuffer(t.f));
     if (this.multi) (gl.deleteFramebuffer(this.multi.f), gl.deleteRenderbuffer(this.multi.c), gl.deleteRenderbuffer(this.multi.d));
     const format = this.half ? gl.RGBA16F : gl.RGBA8;
@@ -581,7 +593,7 @@ export class Wall {
 
   draw() {
     const { gl, scene, multi, prog } = this;
-    if (!gl || !scene || !multi) return;
+    if (!gl || !scene || !multi || gl.isContextLost()) return;
     this.fit();
     this.fill();
     const { eye, u, f, focal, sx, sy } = this.camera();
@@ -644,7 +656,7 @@ export class Wall {
     for (const k of this.keys) {
       if (k.z < 0.03) continue;
       gl.uniform4f(S.K!, k.x, k.y, k.w, k.d);
-      gl.uniform4f(S.Q!, k.z, k.slope, k.radius, k === hero ? k.screen : 0);
+      gl.uniform4f(S.Q!, k.z, k.slope, k.radius, k.screen);
       gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_SHORT, 0);
     }
     gl.bindVertexArray(null);

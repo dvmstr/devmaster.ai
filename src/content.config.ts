@@ -25,6 +25,8 @@ const site = defineCollection({
     key: z.object({
       /** Nom du champ, pour les lecteurs d'écran ; ce que dit le trou au début du film, puis quand c'est au visiteur ; le bouton au bout de la touche. */
       label: text, empty: text, write: text, press: text,
+      /** Deux besoins d'autres métiers, essayés au début du film avant celui du logiciel montré. */
+      tries: z.array(text.max(26)).length(2),
       /** Ce que le trou propose à voix basse quand personne n'écrit. */
       ideas: z.array(text.max(34)).min(4),
     }),

@@ -1,7 +1,9 @@
 ---
 import { getEntry } from "astro:content";
-import { getImage, inferRemoteSize } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
+import clicks from "../../assets/film/clics.json";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { showcaseDemos } from "../../lib/demos";
 import { SITE } from "../../lib/site";
@@ -19,41 +21,46 @@ const t = entry.data;
 const chinese = locale === "zh";
 
 /**
- * Ce que le film montre de chaque logiciel, en parts de sa capture (tout est entre 0 et 1) :
- * `phone`, le cadrage sur téléphone (gauche, haut, largeur) ; `lift`, ce qui se détache de l'écran quand on l'essaie :
- * la réponse au besoin écrit sur la touche (gauche, haut, largeur, hauteur) ; `liftPhone`, la même chose, plus étroite.
+ * Les logiciels du film. Le portail dit lesquels on peut montrer (src/lib/demos.ts) ; `demos`, dans les textes, lesquels
+ * passent dans cette langue et dans quel ordre ; src/assets/film/ garde deux captures de chacun, avant et après un vrai
+ * clic, à la taille d'un ordinateur (`d`) et d'un téléphone (`m`) : `<démo>-<langue>-<a|b>-<d|m>.webp`. Si l'app ne
+ * parle pas cette langue : l'anglais, puis le français. `clics.json` : où ce clic a eu lieu (parts de la capture).
  */
-type Box = [number, number, number, number];
-const SHOTS: Record<string, { phone: [number, number, number]; lift: Box; liftPhone?: Box }> = {
-  escale: { phone: [0.598, 0.155, 0.39], lift: [0.609, 0.1945, 0.176, 0.391] },
-  nuvaxo: { phone: [0, 0.33, 0.46], lift: [0.0125, 0.398, 0.236, 0.264] },
-  cadence: { phone: [0.2, 0.05, 0.5], lift: [0.2125, 0.15, 0.7625, 0.157], liftPhone: [0.2125, 0.15, 0.382, 0.157] },
-  equerre: { phone: [0.213, 0.17, 0.5], lift: [0.225, 0.21, 0.7375, 0.119], liftPhone: [0.225, 0.21, 0.369, 0.119] },
-  organza: { phone: [0.045, 0.2, 0.5], lift: [0.06, 0.545, 0.43, 0.335] },
-};
+const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/film/*.webp", { eager: true });
+const file = (name: string) => files[`../../assets/film/${name}.webp`]?.default;
+const spoken = (slug: string) => [locale, "en", "fr"].find((l) => file(`${slug}-${l}-a-d`));
 
-const portal = new Map((await showcaseDemos()).filter((d) => d.image).map((d) => [d.slug, d]));
-// L'ordre des textes est celui du film : le premier logiciel est montré à la première visite.
+const catalogue = await showcaseDemos();
 const demos = await Promise.all(
   Object.entries(t.demos)
-    .filter(([slug]) => portal.has(slug) && SHOTS[slug])
+    .filter(([slug]) => (!catalogue.length || catalogue.some((d) => d.slug === slug)) && spoken(slug))
     .map(async ([slug, words]) => {
-      const d = portal.get(slug)!;
-      const src = d.image!;
-      const { width, height } = await inferRemoteSize(src);
-      const widths = [960, 1440, 2160].filter((w) => w < width).concat(width <= 2160 ? width : []);
-      const make = (format: "avif" | "webp", quality: number) => getImage({ src, width, height, widths, format, quality });
-      const [avif, webp] = await Promise.all([make("avif", 52), make("webp", 76)]);
-      return { slug, ...words, ...SHOTS[slug]!, summary: d.summary[locale], width, height, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src };
+      const lang = spoken(slug)!;
+      const images = await Promise.all(
+        ["a", "b"].flatMap((state) =>
+          [["m", [780, 1170]], ["d", [1120, 1680, 2240]]].map(async ([size, widths]) => {
+            const src = file(`${slug}-${lang}-${state}-${size}`)!;
+            const make = (format: "avif" | "webp", quality: number) => getImage({ src, widths: widths as number[], format, quality });
+            const [avif, webp] = await Promise.all([make("avif", 55), make("webp", 78)]);
+            return { state, size, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src, width: src.width, height: src.height };
+          }),
+        ),
+      );
+      const tap = (clicks as unknown as Record<string, Record<string, { d: [number, number]; m: [number, number] }>>)[slug]![lang]!;
+      return { slug, ...words, tap, images, summary: catalogue.find((d) => d.slug === slug)?.summary[locale] ?? words.legend };
     }),
 );
-const SIZES = "(max-width: 1100px) and (max-aspect-ratio: 9/10) 230vw, min(72vw, 118svh)";
+if (!demos.length && process.env.CONTEXT === "production") throw new Error("Aucun logiciel pour le film : voir src/assets/film et src/content/site.");
+const PHONE = "(max-width: 1100px) and (max-aspect-ratio: 9/10)";
+const SIZES = `${PHONE} 96vw, min(72vw, 118svh)`;
+const pick = (d: (typeof demos)[number], state: string, size: string) => d.images.find((i) => i.state === state && i.size === size)!;
 
 // En Chine, WhatsApp n'est pas accessible : la page chinoise écrit par e-mail.
 const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(t.send.subject)}&body=`;
 const send = chinese ? mailto : `${SITE.whatsappUrl}?text=`;
 const hello = chinese ? `mailto:${SITE.email}` : SITE.whatsappUrl;
 const target = chinese ? {} : { target: "_blank", rel: "noopener" };
+const phone = locale === "fr" ? "07 67 49 62 67" : "+33 7 67 49 62 67";
 const languages = LOCALES.filter((l) => l !== locale);
 
 const beats = [
@@ -93,7 +100,8 @@ const jsonLd = [
 
 <Base locale={locale} path="/" {...t.meta} jsonLd={jsonLd}>
   <script type="application/json" id="data" is:inline set:html={JSON.stringify({
-    demos: demos.map(({ slug, need, legend, grow, phone, lift, liftPhone }) => ({ slug, need, legend, grow, phone, lift, liftPhone })),
+    demos: demos.map(({ slug, need, legend, grow, tap }) => ({ slug, need, legend, grow, tap })),
+    tries: t.key.tries,
     ideas: t.key.ideas,
     empty: t.key.empty,
     write: t.key.write,
@@ -138,19 +146,23 @@ const jsonLd = [
         })}
       </div>
 
-      {demos.map((d, i) => (
+      {demos.map((d) => (
         <figure data-slug={d.slug} hidden>
           <div class="screen">
-            <picture class="pan">
-              <source type="image/avif" srcset={d.avif} sizes={SIZES} />
-              <img src={d.src} srcset={d.webp} sizes={SIZES} width={d.width} height={d.height} alt={d.summary} decoding="async" fetchpriority={i ? undefined : "low"} />
-            </picture>
-          </div>
-          <div class="lift" aria-hidden="true">
-            <picture class="pan">
-              <source type="image/avif" srcset={d.avif} sizes={SIZES} />
-              <img src={d.src} srcset={d.webp} sizes={SIZES} width={d.width} height={d.height} alt="" decoding="async" />
-            </picture>
+            <div class="pan">
+              {["a", "b"].map((state) => {
+                const [m, wide] = [pick(d, state, "m"), pick(d, state, "d")];
+                return (
+                  <picture class={state}>
+                    <source media={PHONE} type="image/avif" srcset={m.avif} sizes={SIZES} width={m.width} height={m.height} />
+                    <source media={PHONE} type="image/webp" srcset={m.webp} sizes={SIZES} width={m.width} height={m.height} />
+                    <source type="image/avif" srcset={wide.avif} sizes={SIZES} />
+                    <img src={wide.src} srcset={wide.webp} sizes={SIZES} width={wide.width} height={wide.height} alt={state === "a" ? d.summary : ""} loading="lazy" decoding="async" />
+                  </picture>
+                );
+              })}
+              <i class="tap"></i>
+            </div>
           </div>
         </figure>
       ))}
@@ -170,19 +182,19 @@ const jsonLd = [
           <button class="enter" aria-label={t.key.press} title={t.key.press}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 9.5 4.5 14 9 18.5" /></svg>
           </button>
-          <a id="send" class="go" href={send} {...target}>
-            {!chinese && (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.69 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23a7.4 7.4 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z" />
-              </svg>
-            )}
-            <span>{t.send.button}</span>
-          </a>
         </div>
       </form>
+      <a id="send" href={send} {...target}>
+        {!chinese && (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.69 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23a7.4 7.4 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z" />
+          </svg>
+        )}
+        <span>{t.send.button}</span>
+      </a>
       <div id="after">
-        {chinese ? <span /> : <a class="mail" href={mailto}>{t.send.mail}</a>}
-        <button type="button" id="edit">{t.send.edit}</button>
+        {chinese ? <a href={`tel:${SITE.phone}`}><span>{phone}</span></a> : <a class="mail" href={mailto}><span>{t.send.mail}</span></a>}
+        <button type="button" id="edit"><span>{t.send.edit}</span></button>
       </div>
 
       <nav id="steps" aria-label={t.film.steps}>
@@ -199,6 +211,7 @@ const jsonLd = [
         <span class="sr-only" data-pause={t.film.pause} data-play={t.film.play}>{t.film.play}</span>
       </button>
       <a class="pill direct" href={hello} {...target}>{t.send.direct}</a>
+      <a class="quiet" href={`tel:${SITE.phone}`}>{phone}</a>
       <a class="quiet address" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       <span class="small">
         {languages.map((l) => (
@@ -341,10 +354,10 @@ const jsonLd = [
     transform: translateY(10px);
     filter: blur(8px);
     transition:
-      opacity 0.28s ease-in,
-      transform 0.28s ease-in,
-      filter 0.28s ease-in,
-      visibility 0s 0.28s;
+      opacity 0.2s ease-in,
+      transform 0.2s ease-in,
+      filter 0.2s ease-in,
+      visibility 0s 0.2s;
   }
   .say section.on {
     visibility: visible;
@@ -352,23 +365,23 @@ const jsonLd = [
     transform: none;
     filter: none;
     transition:
-      opacity 0.6s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
-      transform 0.7s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
-      filter 0.6s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.35s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.5s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 0.35s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
       visibility 0s;
   }
   h1,
   h2 {
     font-size: var(--title);
     font-weight: 600;
-    line-height: 1.04;
-    letter-spacing: -0.044em;
+    line-height: 1.05;
+    letter-spacing: -0.038em;
     text-wrap: balance;
   }
   .say p {
     max-width: 44em;
     margin: 0.85em auto 0;
-    color: #b4bdc2;
+    color: #c9d2d6;
     font-size: var(--text);
     line-height: 1.42;
     letter-spacing: -0.012em;
@@ -402,6 +415,7 @@ const jsonLd = [
   /* ---------- Ce qui est posé sur le mur (home.ts en donne la place et la perspective) ---------- */
   #key,
   figure,
+  #send,
   #steps button,
   #after > *,
   #plate,
@@ -419,48 +433,60 @@ const jsonLd = [
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
   }
-  #legend,
-  .go {
+  /* Une vraie touche sous le doigt : son contour s'allume quand on y écrit au clavier. */
+  #key:has(#need:focus-visible)::before {
+    content: "";
+    position: absolute;
+    inset: 2% 0.6%;
+    border: 2px solid rgb(165 243 252 / 0.75);
+    border-radius: calc(var(--kh) * 0.16);
+    pointer-events: none;
+  }
+  #legend {
     grid-area: 1 / 1;
     font-weight: 600;
-    letter-spacing: -0.026em;
+    letter-spacing: -0.024em;
     line-height: 1.2;
     white-space: pre;
-    color: #eafdff;
+    color: #f2feff;
     text-shadow:
       0 0 0.55em #22d3ee,
       0 0 0.16em rgb(34 211 238 / 0.6);
     /* La perspective écrase les lettres : on les redresse. */
-    transform: scaleY(1.26);
+    transform: scaleY(1.24);
+    transition: opacity 0.16s;
+  }
+  #legend.two {
+    white-space: pre-wrap;
+    text-align: center;
+    line-height: 1.08;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
   #key[data-mode="ghost"] #legend {
-    color: #a5f3fc;
-    opacity: 0.82;
+    text-shadow: 0 0 0.5em rgb(34 211 238 / 0.7);
+    translate: 0 -5%;
+    opacity: 0.88;
   }
-  #key[data-mode="off"] #legend,
-  #key[data-mode="send"] #legend {
+  #key[data-mode="off"] #legend {
     opacity: 0;
-  }
-  #legend {
-    transition: opacity 0.18s;
   }
   /* Le curseur : on peut écrire ici. */
   #legend::after {
     content: "";
     display: inline-block;
-    width: max(2px, 0.06em);
+    width: max(2px, 0.055em);
     height: 0.98em;
     margin-left: 0.07em;
     vertical-align: -0.13em;
     border-radius: 2px;
-    background: #eaffff;
+    background: #fff;
     box-shadow: 0 0 0.6em #22d3ee;
   }
   :global(.ready) #legend::after {
     animation: blink 1.06s step-end infinite;
   }
-  [data-scene="2"] #legend::after,
-  :global(.done) #legend::after {
+  :is([data-scene="2"], [data-scene="6"]) #legend::after {
     display: none;
   }
   @keyframes blink {
@@ -475,7 +501,6 @@ const jsonLd = [
     height: 100%;
     padding: 0;
     border: 0;
-    border-radius: 14px;
     background: none;
     color: transparent;
     caret-color: transparent;
@@ -484,6 +509,12 @@ const jsonLd = [
     text-align: center;
     opacity: 0;
     cursor: text;
+  }
+  [data-scene="6"] #need {
+    visibility: hidden;
+  }
+  .full {
+    padding-right: calc(var(--kh) * 0.84);
   }
   .enter {
     position: absolute;
@@ -498,20 +529,17 @@ const jsonLd = [
     background: var(--cyan);
     color: #00171c;
     cursor: pointer;
+    visibility: hidden;
     opacity: 0;
     transform: scale(0.8);
-    pointer-events: none;
     transition:
       opacity 0.2s,
       transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
-  .full:not([data-mode="off"], [data-mode="send"]) {
-    padding-right: calc(var(--kh) * 0.84);
-  }
-  .full:not([data-mode="off"], [data-mode="send"]) .enter {
+  .full .enter {
+    visibility: visible;
     opacity: 1;
     transform: none;
-    pointer-events: auto;
   }
   svg {
     width: 1.4em;
@@ -527,47 +555,6 @@ const jsonLd = [
     height: 60%;
     stroke-width: 2.2;
   }
-  .go {
-    display: flex;
-    align-items: center;
-    gap: 0.45em;
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 0.35s 0.1s;
-  }
-  /* Toute la touche se touche. */
-  .go::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--kw);
-    height: var(--kh);
-    transform: translate(-50%, -50%) scaleY(0.794);
-    border-radius: 0.8em;
-  }
-  .go:focus-visible {
-    outline: none;
-  }
-  .go:focus-visible::before {
-    outline: 3px solid var(--cyan);
-    outline-offset: 5px;
-  }
-  .go svg {
-    width: 1.05em;
-    height: 1.05em;
-    fill: currentColor;
-    stroke: none;
-  }
-  [data-mode="send"] .go {
-    visibility: visible;
-    opacity: 1;
-    color: #00161b;
-    text-shadow: none;
-  }
-  [data-mode="send"] #need {
-    display: none;
-  }
 
   /* ---------- L'écran du logiciel ---------- */
   figure {
@@ -576,19 +563,16 @@ const jsonLd = [
     opacity: 0;
     visibility: hidden;
     transition:
-      opacity 0.25s ease-in,
-      visibility 0s 0.25s;
+      opacity 0.22s ease-in,
+      visibility 0s 0.22s;
   }
-  .lifted figure {
-    z-index: 3;
-  }
-  .short:not([data-scene="6"]) #steps {
-    display: none;
-  }
-  .shown figure {
+  .shown figure:is(.live, .past) {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .shown .live {
+    z-index: 2;
   }
   .screen {
     position: absolute;
@@ -596,15 +580,9 @@ const jsonLd = [
     overflow: hidden;
     border-radius: 2.4% / 3.6%;
     background: #0b0d0e;
-    transition: filter 0.6s;
-  }
-  .lifted .screen {
-    filter: brightness(0.38) saturate(0.7);
   }
   .pan {
-    position: absolute;
-    left: 0;
-    top: 0;
+    position: relative;
     width: 100%;
   }
   .pan img {
@@ -612,30 +590,51 @@ const jsonLd = [
     width: 100%;
     height: auto;
   }
-  .lift {
+  /* Chargée seulement pour le logiciel qu'on essaie. */
+  .pan .b {
+    display: none;
     position: absolute;
-    inset: 1.1%;
+    inset: 0;
     opacity: 0;
-    filter: drop-shadow(0 0 0 rgb(0 0 0 / 0));
-    transition:
-      opacity 0.2s 0.25s,
-      filter 0.5s;
   }
-  .lift .pan {
-    transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.45, 1);
+  .try .b {
+    display: block;
   }
-  .lifted .lift {
+  .tapped .live .b {
     opacity: 1;
-    filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.55));
-    transition:
-      opacity 0.12s,
-      filter 0.7s;
+    transition: opacity 0.3s 0.16s;
   }
-  .lifted .lift .pan {
-    transform: translate(var(--dx), var(--dy)) scale(var(--zoom));
+  /* Un doigt : il arrive, il touche, le logiciel répond. */
+  .tap {
+    position: absolute;
+    width: clamp(34px, 7%, 64px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(12 74 88 / 0.42);
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 0.85),
+      0 0 0 3px rgb(8 51 61 / 0.35),
+      0 10px 26px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(320%, 420%) scale(1.15);
+  }
+  .reach .live .tap {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+    transition:
+      transform 0.85s cubic-bezier(0.3, 0.1, 0.15, 1),
+      opacity 0.25s;
+  }
+  .tapped .live .tap {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+    transition:
+      transform 0.14s,
+      opacity 0.3s 0.18s;
   }
 
-  /* ---------- Repères du film, et touches ajoutées ---------- */
+  /* ---------- Ce que disent les petites touches ---------- */
+  #send,
   #steps button,
   #after > *,
   #plate,
@@ -654,9 +653,52 @@ const jsonLd = [
     white-space: nowrap;
     list-style: none;
   }
+  :is(#send, #steps button, #after > *, #plate) > * {
+    transform: skewX(var(--skew, 0deg)) scaleY(1.18);
+  }
+  #send,
+  #after > * {
+    z-index: 3;
+    visibility: hidden;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .offer #send {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.18s;
+  }
+  .offer #after > * {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.3s 0.3s;
+  }
+  #send {
+    color: #06181c;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    gap: 0.45em;
+  }
+  #send svg {
+    width: 1.1em;
+    height: 1.1em;
+    fill: currentColor;
+    stroke: none;
+  }
+  #send:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 5px;
+    border-radius: 0.7em;
+  }
+  #after > * {
+    color: #d3f7fd;
+    font-weight: 600;
+    text-shadow: 0 0 0.9em rgb(34 211 238 / 0.8);
+  }
   #plate {
     z-index: 2;
     color: var(--cyan);
+    font-weight: 600;
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
@@ -667,44 +709,29 @@ const jsonLd = [
     height: 1.05em;
     opacity: 0.7;
   }
-  #after > * {
-    z-index: 3;
-    color: #d3f7fd;
-    font-weight: 600;
-    text-shadow: 0 0 0.9em rgb(34 211 238 / 0.8);
-    cursor: pointer;
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 0.35s 0.5s;
-  }
-  [data-scene="6"] #after > * {
-    visibility: visible;
-    opacity: 1;
-  }
+  .short #steps,
   [data-scene="6"] #steps {
-    visibility: hidden;
+    display: none;
   }
   #steps button {
     z-index: 2;
-    color: #8b979d;
+    color: #8fa3aa;
     cursor: pointer;
     transition:
       color 0.3s,
       text-shadow 0.3s;
   }
-  #steps button > * {
-    transform: scaleY(1.2);
-  }
   #steps i {
     font-style: normal;
     font-variant-numeric: tabular-nums;
-    opacity: 0.6;
+    color: #7f939a;
   }
   #steps button:hover {
     color: #dbe7ea;
   }
-  #steps [aria-current] {
-    color: #eafdff;
+  #steps [aria-current],
+  #steps [aria-current] i {
+    color: #f2feff;
     text-shadow: 0 0 0.9em #22d3ee;
   }
   #grow {
@@ -712,7 +739,7 @@ const jsonLd = [
   }
   #grow li {
     z-index: 2;
-    color: #eafdff;
+    color: #f2feff;
     font-weight: 600;
     text-shadow:
       0 0 0.7em #22d3ee,
@@ -723,6 +750,17 @@ const jsonLd = [
   #grow .lit {
     opacity: 1;
     transition: opacity 0.35s 0.08s;
+  }
+
+  /* ---------- Un seul bouton blanc à la fois : celui qui envoie passe devant ---------- */
+  [data-scene="5"] .direct {
+    background: rgb(255 255 255 / 0.09);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  [data-scene="6"] :is(.direct, #play) {
+    visibility: hidden;
+    opacity: 0;
   }
 
   .round {
@@ -804,16 +842,23 @@ const jsonLd = [
       display: block;
       padding: 7px 0;
     }
+    #play {
+      position: absolute;
+      left: 0;
+      bottom: 34px;
+      width: 40px;
+      height: 40px;
+    }
     .shown #plate {
       opacity: 1;
       visibility: visible;
       transition: opacity 0.4s 0.3s;
     }
-    #steps span {
+    #steps button:not([aria-current]) span {
       display: none;
     }
-    #steps i {
-      opacity: 1;
+    footer > .quiet:not(.address) {
+      display: none;
     }
   }
   /* Téléphone couché : on garde l'essentiel. */

@@ -17,7 +17,7 @@
     },
     "software": {
       "title": "We turn it into software.",
-      "text": "We look at how your team works, then we build around it."
+      "text": "A whole piece of software, built around the way you work."
     },
     "trial": {
       "title": "You try it before you sign.",
@@ -25,7 +25,7 @@
     },
     "growth": {
       "title": "One button leads to another.",
-      "text": "We host your software, look after it and add to it every month. You know the price upfront."
+      "text": "Your software grows with you, at a price you know upfront. If you leave, the code goes with you."
     },
     "yours": {
       "title": "Which one do we build first?",
@@ -56,12 +56,16 @@
       "Reply to new enquiries",
       "Find the right document"
     ],
-    "write": "Type it here"
+    "write": "Type it here",
+    "tries": [
+      "Plan the deliveries",
+      "Get the quotes out"
+    ]
   },
   "demos": {
     "escale": {
       "need": "See which rooms need cleaning",
-      "legend": "We built Escale for a hotel group",
+      "legend": "This one, for a hotel group",
       "grow": [
         "Housekeeping",
         "Messages",
@@ -72,9 +76,22 @@
         "Revenue"
       ]
     },
+    "unison": {
+      "need": "Spot late orders early",
+      "legend": "This one, for a factory",
+      "grow": [
+        "The plan",
+        "Orders",
+        "Late orders",
+        "Rules",
+        "Materials",
+        "Shop floor",
+        "What if…"
+      ]
+    },
     "nuvaxo": {
       "need": "See all our buildings at once",
-      "legend": "We built Nuvaxo for a property portfolio",
+      "legend": "This one, for a property portfolio",
       "grow": [
         "Buildings",
         "Floor plans",
@@ -83,45 +100,6 @@
         "Inspections",
         "Deadlines",
         "Building use"
-      ]
-    },
-    "cadence": {
-      "need": "Keep track of every enquiry",
-      "legend": "We built Cadence for wedding DJs",
-      "grow": [
-        "Enquiries",
-        "Quotes",
-        "Invoices",
-        "Catalogue",
-        "Pricing",
-        "Equipment",
-        "Transport"
-      ]
-    },
-    "equerre": {
-      "need": "Get all the floor plans done",
-      "legend": "We built Équerre for an engineering firm",
-      "grow": [
-        "Projects",
-        "Floor plans",
-        "Standards",
-        "Layers",
-        "Checks",
-        "Team",
-        "Activity log"
-      ]
-    },
-    "organza": {
-      "need": "See what’s left to do this week",
-      "legend": "We built Organza for engaged couples",
-      "grow": [
-        "To do",
-        "Guests",
-        "Seating",
-        "Budget",
-        "Suppliers",
-        "Messages",
-        "Timeline"
       ]
     }
   },
@@ -140,7 +118,7 @@
     "another": "See another"
   },
   "footer": {
-    "trust": "Your data stays yours. If you leave, the code goes with you.",
+    "trust": "We host it and look after it. Your data stays yours.",
     "legal": "Legal notice"
   },
   "notFound": {
