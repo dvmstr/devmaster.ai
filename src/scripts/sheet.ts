@@ -21,7 +21,7 @@ const FACE = "Calibri, Carlito, Arial, sans-serif";
 const LINE = "#d6d6d6";
 const EDGE = "#c8c8c8";
 
-/** Le bandeau vert a la hauteur de l'en-tête de la page : « Espace client » s'y pose, à sa place. */
+/** Le bandeau vert a la hauteur de l'en-tête de la page : le nom se pose exactement sur celui du fichier. */
 const BAR = 56;
 /** Où commencent les cases (sous le bandeau, la formule et les lettres), et la hauteur habituelle d'une ligne. */
 export const frame = (W: number) => (W < 700 ? { left: 26, top: BAR + 54, high: 26.5 } : { left: 40, top: BAR + 54, high: 28 });
@@ -81,8 +81,8 @@ export function paint(canvas: HTMLCanvasElement, W: number, H: number, sheet: Sh
   const title = "600 13px Arial, sans-serif";
   let file = sheet.file;
   g.font = title;
-  while (g.measureText(file).width > W - 140) file = `${file.slice(0, -2)}…`;
-  write(file, W < 700 ? 16 : W / 2, BAR / 2 + 1, "#fff", title, W < 700 ? "left" : "center");
+  while (g.measureText(file).width > W - 110) file = `${file.slice(0, -2)}…`;
+  write(file, W / 2, BAR / 2 + 1, "#fff", title, "center");
   fill("#fff", 0, BAR, W, 28);
   write("fx", 11, BAR + 14, "#888", "italic 12px Georgia, serif");
   write(sheet.formula, 40, BAR + 14);

@@ -64,7 +64,9 @@ const jsonLd = [
   <div id="stage">
     <header>
       <p id="brand">Devmaster</p>
-      <a href={SITE.portalUrl}>{t.header.client}</a>
+      <a href={SITE.portalUrl} aria-label={t.header.client} title={t.header.client}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" /><circle cx="12" cy="9.9" r="3.2" /><path d="M5.8 18.9c1.1-2.5 3.4-3.9 6.2-3.9s5.1 1.4 6.2 3.9" /></svg>
+      </a>
     </header>
 
     <main>
@@ -128,7 +130,7 @@ const jsonLd = [
     min-height: 480px;
   }
 
-  /* ---------- L'en-tête : deux corps, une seule ligne de base ---------- */
+  /* ---------- L'en-tête : le nom, et la connexion au portail ---------- */
   header {
     position: absolute;
     inset: 0 0 auto;
@@ -138,11 +140,23 @@ const jsonLd = [
   header a {
     position: absolute;
     z-index: 6;
-    right: max(22px, env(safe-area-inset-right));
-    padding-block: calc(16px + 0.364 * (var(--name) - var(--small))) 14px;
+    /* 48 px à toucher ; le dessin, lui, finit sur la marge. */
+    right: max(11px, env(safe-area-inset-right) - 11px);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 56px;
     color: var(--soft);
-    font-size: var(--small);
-    line-height: 24px;
+  }
+  header a:hover {
+    color: var(--ink);
+  }
+  header svg {
+    width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
   }
   /* Le nom est aussi la poignée : il porte le bord de l'Excel, et se tire du doigt. */
   #brand {
@@ -200,6 +214,9 @@ const jsonLd = [
   :global(.passing) #brand::after {
     transform: scaleX(0);
     transition: transform 0.15s;
+  }
+  :global(html:not(.ready)) #brand::after {
+    transform: scaleX(0);
   }
 
   /* ---------- La phrase, le logiciel, le bouton ---------- */
@@ -411,7 +428,7 @@ const jsonLd = [
     overflow: auto;
     border: 0;
     /* Toucher à côté ferme : la croix le dit, à la place de l'espace client. */
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="%237f8b90" stroke-width="1.8" stroke-linecap="round"><path d="m2 2 12 12M14 2 2 14"/></svg>') right 22px top 20px / 16px no-repeat;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="%237f8b90" stroke-width="1.8" stroke-linecap="round"><path d="m2 2 12 12M14 2 2 14"/></svg>') right 27px top 20px / 16px no-repeat;
     color: var(--ink);
     text-align: center;
   }
@@ -516,7 +533,7 @@ const jsonLd = [
       padding-inline: 18px;
     }
     header a {
-      right: 18px;
+      right: 7px;
     }
   }
 
