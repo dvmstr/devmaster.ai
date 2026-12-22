@@ -13,8 +13,8 @@ export interface Screen {
 export interface Demo {
   slug: string;
   trade: string;
-  /** Ce que le film enchaîne tout seul. */
-  path: string[];
+  /** Ce que le film enchaîne tout seul ; le premier est celui que l'Excel devient. */
+  path: Record<"phone" | "wide", string[]>;
   screens: Screen[];
 }
 
@@ -43,6 +43,8 @@ export class Frame {
   private sheet = box("sheet");
   private light = box("light");
   private canvas = document.createElement("canvas");
+  /** On attend ailleurs : le passage en cours se presse. */
+  private hurried = false;
 
   /** `touched` : le visiteur a pris la main. */
   constructor(
@@ -56,7 +58,7 @@ export class Frame {
     this.view = place.querySelector<HTMLElement>(".view") ?? undefined;
     // L'échelle de la photo : tout ce qui est posé dessus la suit.
     new ResizeObserver(() => this.fit()).observe(place);
-    roomy.addEventListener("change", () => this.demo && void this.open(this.demo, this.screen.id));
+    roomy.addEventListener("change", () => this.demo && void this.open(this.demo, this.screen));
     // On touche là où rien ne s'ouvre : les portes se signalent.
     place.addEventListener("click", (e) => {
       if ((e.target as Element).closest("button")) return;
@@ -66,6 +68,12 @@ export class Frame {
     });
   }
 
+  path(demo = this.demo) {
+    return demo.path[roomy.matches ? "wide" : "phone"];
+  }
+  hero(demo = this.demo) {
+    return demo.screens.find((s) => s.id === this.path(demo)[0]) ?? demo.screens[0]!;
+  }
   shot(screen = this.screen): Shot {
     return (roomy.matches ? (screen.wide ?? screen.phone) : (screen.phone ?? screen.wide))!;
   }
@@ -106,9 +114,9 @@ export class Frame {
     return view;
   }
   /** Pose un écran, sans rien animer. */
-  async open(demo: Demo, id = demo.path[0]!) {
+  async open(demo: Demo, screen = this.hero(demo)) {
     this.demo = demo;
-    this.screen = demo.screens.find((s) => s.id === id) ?? demo.screens[0]!;
+    this.screen = screen;
     const turn = ++this.turn;
     const view = this.build(this.screen);
     this.fit();
@@ -119,7 +127,7 @@ export class Frame {
     this.view = view;
     this.place.ariaLabel = `${demo.trade} : ${this.screen.title}`;
     // Les écrans suivants arrivent pendant qu'on regarde celui-ci.
-    for (const s of demo.screens.filter((s) => s !== this.screen && demo.path.includes(s.id))) photo(this.shot(s).src);
+    for (const s of demo.screens.filter((s) => s !== this.screen && this.path().includes(s.id))) photo(this.shot(s).src);
   }
   /** Passe une porte : on change d'onglet, ou on entre dans ce qu'on a touché. */
   async go(id: string, door?: Door) {
@@ -164,12 +172,20 @@ export class Frame {
     return { door, x: at.x + at.w / 2, y: at.y + at.h / 2 };
   }
 
+  /** Remonte en haut de l'écran qu'on a fait défiler. */
+  top() {
+    this.view?.firstElementChild?.scrollTo(0, 0);
+  }
+  hurry() {
+    this.hurried = true;
+    for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.updatePlaybackRate(6));
+  }
   /** La démo suivante : son Excel descend dans la fenêtre, puis la lumière remonte et le change en appli. */
   async change(demo: Demo, labels: Labels) {
+    this.hurried = false;
     if (calm.matches) return this.open(demo);
     const { clientWidth: W, clientHeight: H } = this.place;
-    const hero = demo.screens.find((s) => s.id === demo.path[0]) ?? demo.screens[0]!;
-    const shot = this.shot(hero);
+    const shot = this.shot(this.hero(demo));
     draw(this.canvas, shot, { W, H, x: 0, y: 0, scale: W / shot.w, end: H, band: 32, formula: 0, letters: 21, left: W < 700 ? 25 : 32, tabs: 26 }, labels);
     this.sheet.hidden = this.light.hidden = false;
     const slide = async (from: number, to: number, duration: number, easing: string) => {
@@ -179,10 +195,15 @@ export class Frame {
         this.canvas.animate([{ transform: `translateY(${H - from}px)` }, { transform: `translateY(${H - to}px)` }], options),
         this.light.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], options),
       ];
+      if (this.hurried) this.hurry();
       await Promise.all(all.map((a) => a.finished)).catch(() => {});
     };
+    /** Le temps de lire l'Excel, sauf si l'on est pressé. */
+    const look = async () => {
+      for (let left = 850; left > 0 && !this.hurried; left -= 50) await wait(50);
+    };
     await slide(0, H, 620, "cubic-bezier(0.5, 0, 0.3, 1)");
-    await Promise.all([this.open(demo), wait(850)]);
+    await Promise.all([this.open(demo), look()]);
     await slide(H, 0, 1500, "cubic-bezier(0.5, 0, 0.25, 1)");
     this.sheet.hidden = this.light.hidden = true;
     for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.cancel());

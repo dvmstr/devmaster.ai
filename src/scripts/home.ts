@@ -43,6 +43,8 @@ let turn = 0;
 /** Le film continue tant que personne n'a touché. */
 let film = 0;
 let busy = false;
+/** Ce qu'on a demandé pendant qu'une démo arrivait. */
+let wanted: number | undefined;
 const stop = () => {
   film++;
   finger.hidden = true;
@@ -70,7 +72,7 @@ async function show(i: number) {
   mark();
   try {
     const demo = await load(i);
-    await frame.change(demo, labels(i, demo, demo.screens.find((s) => s.id === demo.path[0]) ?? demo.screens[0]!));
+    await frame.change(demo, labels(i, demo, frame.hero(demo)));
     talk.about(demo.trade);
     void load((i + 1) % names.length).catch(() => {});
   } catch (e) {
@@ -78,16 +80,26 @@ async function show(i: number) {
     turn = last;
     mark();
   } finally {
-    busy = false;
+    free();
   }
 }
 const step = (n: number) => (turn + n + names.length) % names.length;
 /** On choisit : la démo arrive, puis se montre un peu ; elle ne passera pas à la suivante sans qu'on le demande. */
 async function pick(i: number) {
-  if (busy) return;
   stop();
+  if (busy) {
+    wanted = i;
+    return frame.hurry();
+  }
   await show(i);
-  void play(false);
+  if (turn === i) void play(false);
+}
+/** C'est fini : et ce qu'on a demandé entre-temps ? */
+function free() {
+  busy = false;
+  const next = wanted;
+  wanted = undefined;
+  if (next !== undefined && next !== turn) void pick(next);
 }
 names.forEach((b, i) => b.addEventListener("click", () => void pick(i)));
 
@@ -106,7 +118,7 @@ async function play(on = true) {
   const over = () => now !== film;
   let at: { x: number; y: number } | undefined;
   for (;;) {
-    for (const id of frame.demo.path.slice(1)) {
+    for (const id of frame.path().slice(1)) {
       await pause(2300);
       if (over()) return;
       const to = await frame.door(id);
@@ -153,6 +165,7 @@ place.addEventListener("wheel", stop, { passive: true });
 place.addEventListener("click", (e) => swiped && (e.stopPropagation(), (swiped = false)), true);
 addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  e.preventDefault();
   void pick(step(e.key === "ArrowRight" ? 1 : -1));
 });
 // Faire glisser la rangée des métiers : celui qui s'arrête au milieu.
@@ -181,6 +194,7 @@ const rect = (el: HTMLElement) => {
 function cover(open = false) {
   pass?.land();
   scrollTo(0, 0);
+  frame.top();
   const W = root.clientWidth;
   const phone = W < 700;
   const full = stage.clientHeight - (phone ? 44 : 60);
@@ -204,7 +218,7 @@ async function another() {
     await pass!.rise();
     talk.about(demo.trade);
   } finally {
-    busy = false;
+    free();
   }
 }
 /** L'Excel revient sous le doigt ; on lâche, le nom remonte. */
@@ -238,7 +252,7 @@ async function arrive() {
     await Promise.all([here, wait(900)]);
     if (pass!.at) await pass!.rise();
     skip.abort();
-    busy = false;
+    free();
   }
   talk.about(demo.trade);
   void load(step(1)).catch(() => {});

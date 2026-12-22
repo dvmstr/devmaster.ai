@@ -6,16 +6,24 @@
     "en": [{ "goto": "/admin/login" }, { "click": "Owner" }]
   },
   "css": {
-    "phone": "header.app-topbar, .plan-toolbar, .page-toolbar { display: none !important }",
-    "wide": ".app-topbar { display: none !important }"
+    "all": "header.app-topbar, main > details.surface, #conversation > .border-b, .page-actions form { display: none !important }",
+    "phone": ".plan-toolbar, .page-toolbar { display: none !important }"
   },
   "screens": [
     { "id": "sejours", "goto": "/admin/planning", "css": { "phone": ".plan-summary { display: none !important }" } },
+    { "id": "sejour", "from": "sejours", "click": "Maxime Girard" },
+    {
+      "id": "revenus",
+      "goto": "/admin/performance",
+      "css": {
+        "wide": ".stat:nth-child(n + 5) { display: none !important }",
+        "phone": ".stat:nth-child(n + 3) { display: none !important }"
+      }
+    },
     { "id": "messages", "goto": "/admin/conversations" },
+    { "id": "conversation", "title": { "fr": "WhatsApp", "en": "WhatsApp" }, "from": "messages", "click": "Margaux R." },
     { "id": "aujourdhui", "goto": "/admin", "title": { "fr": "Aujourd’hui", "en": "Today" } },
-    { "id": "taches", "goto": "/admin/tasks" },
-    { "id": "menage", "goto": "/admin/housekeeping" },
-    { "id": "revenus", "goto": "/admin/performance" }
+    { "id": "taches", "goto": "/admin/tasks" }
   ],
-  "path": ["sejours", "messages", "aujourdhui"]
+  "path": { "phone": ["sejours", "messages", "conversation"], "wide": ["sejours", "revenus", "messages", "conversation"] }
 }

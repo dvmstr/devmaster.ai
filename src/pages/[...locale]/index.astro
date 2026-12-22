@@ -32,7 +32,7 @@ const { demos } = read<{ demos: Card[] }>("index.json");
 const spoken = (d: Card) => (d.languages.includes(locale) ? locale : d.languages.includes("en") && locale !== "fr" ? "en" : d.languages[0]!);
 const shown = demos.map((d) => ({ trade: d.trade[locale], url: `/vitrine/${d.slug}/${spoken(d)}.json` }));
 const first = read<Demo>(`${demos[0]!.slug}/${spoken(demos[0]!)}.json`);
-const hero = first.screens.find((x) => x.id === first.path[0]) ?? first.screens[0]!;
+const hero = first.screens.find((x) => x.id === first.path.phone[0]) ?? first.screens[0]!;
 
 // Le contact : un message déjà commencé (src/scripts/contact.ts). En Chine, WhatsApp n'est pas accessible : l'e-mail d'abord.
 const hello = encodeURIComponent(t.talk.message.replace("{demo}", shown[0]!.trade));
@@ -177,7 +177,7 @@ const jsonLd = [
     z-index: 6;
     left: 50%;
     padding: 0 26px;
-    font-size: var(--name);
+    font-size: 18px;
     font-weight: 600;
     line-height: 56px;
     transform: translate(-50%, 0);
@@ -493,7 +493,7 @@ const jsonLd = [
     #stage {
       --top: clamp(62px, 8.4svh, 92px);
       --gap: clamp(14px, 2.7svh, 34px);
-      --foot: clamp(92px, 13.4svh, 132px);
+      --foot: clamp(108px, 13.6svh, 150px);
       /* La place qui reste en hauteur donne la largeur. */
       --wide: min(100vw - 96px, (max(100svh, 480px) - var(--top) - var(--title) * 1.1 - var(--gap) - var(--foot)) * 1.76);
     }
