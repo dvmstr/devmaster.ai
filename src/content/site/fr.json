@@ -1,111 +1,151 @@
 {
   "meta": {
     "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
-    "description": "Dans chaque entreprise, une personne sait tout. Devmaster crée avec elle un logiciel sur mesure, à essayer avant de signer.",
-    "ogTitle": "Nathalie n’est pas là. Son logiciel, si.",
-    "ogDescription": "Dans chaque entreprise, une personne sait tout. On crée avec elle un logiciel sur mesure, à essayer avant de signer."
+    "description": "Devmaster crée le logiciel sur mesure qui manque à votre PME. Vous l’essayez avant de signer. Puis il évolue chaque mois.",
+    "ogTitle": "Il vous manque un bouton.",
+    "ogDescription": "Devmaster crée le logiciel sur mesure qui manque à votre entreprise. Vous l’essayez avant de signer."
   },
   "header": {
-    "tag": "Logiciels sur mesure",
+    "tag": "Logiciels sur mesure pour les PME",
     "client": "Espace client",
     "languages": "Langue"
   },
-  "hero": {
-    "name": "Nathalie",
-    "away": "n’est pas là",
-    "here": "Son logiciel, si",
-    "hereNamed": "Son logiciel, si",
-    "lead": ["Un logiciel sur mesure, créé avec Nathalie.", "Elle essaie la première version. Si c’est oui, vous signez."],
-    "leadNamed": ["Un logiciel sur mesure, créé avec {name}.", "{name} essaie la première version. Si c’est oui, vous signez."],
-    "you": {
-      "words": ["moi", "c’est moi", "moi-même"],
-      "name": "Vous",
-      "away": "n’êtes pas là",
-      "here": "Votre logiciel, si",
-      "status": "En congé bien mérité",
-      "lead": ["Un logiciel sur mesure, créé avec vous.", "Vous essayez la première version. Si c’est oui, vous signez."]
+  "beats": {
+    "need": {
+      "title": "Il vous manque un bouton.",
+      "text": "Devmaster crée le logiciel sur mesure qui manque à votre entreprise."
+    },
+    "software": {
+      "title": "On en fait un logiciel.",
+      "text": "On regarde comment vous travaillez, puis on construit le vôtre."
+    },
+    "trial": {
+      "title": "Vous l’essayez avant de signer.",
+      "text": "Une première version, entre vos mains. Si elle ne vous va pas, vous ne signez pas."
+    },
+    "growth": {
+      "title": "Un bouton en amène un autre.",
+      "text": "Votre logiciel évolue chaque mois. On l’héberge, on l’entretient, à prix connu d’avance."
+    },
+    "yours": {
+      "title": "On commence par lequel ?",
+      "text": "Écrivez‑le comme ça vous vient. Quelques mots suffisent."
+    },
+    "sent": {
+      "title": "Il ne manque plus que vous.",
+      "text": "Votre message est prêt. Envoyez‑le, on en parle."
     }
   },
-  "contact": {
-    "ask": "Chez vous, qui sait tout ?",
-    "button": "Parlons‑en",
-    "buttonNamed": "Présentez‑nous {name}",
-    "buttonYou": "Présentez‑vous",
-    "on": "sur WhatsApp",
-    "mail": "Par e‑mail",
-    "message": "Bonjour Devmaster. Notre Nathalie, c’est {name}. Quand {name} n’est pas là…",
-    "messageYou": "Bonjour Devmaster. Notre Nathalie, c’est moi. Quand je ne suis pas là…",
-    "messageEmpty": "Bonjour Devmaster. Notre Nathalie, c’est…",
-    "subject": "Notre Nathalie"
-  },
-  "status": {
-    "slider": "Faire passer la journée",
-    "days": ["sunday", "week", "week", "week", "week", "week", "saturday"],
-    "office": ["", "En formation", "En congé bien mérité", "C’est mercredi.", "Chez le dentiste", "En RTT", ""],
-    "week": [
-      [0, "Dort. Vous, non."],
-      [5.5, "Dort encore"],
-      [7, "Prend son café"],
-      [8.5, "*"],
-      [12, "À table"],
-      [13.75, "*"],
-      [18, "Au sport"],
-      [19.5, "À table"],
-      [21, "Devant un film"],
-      [22.75, "Dort. Vous, non."]
-    ],
-    "saturday": [
-      [0, "Dort. Vous, non."],
-      [6, "Dort encore"],
-      [9, "Au marché"],
-      [12, "À table"],
-      [14, "En week‑end"],
-      [19.5, "Au restaurant"],
-      [23, "Dort. Vous, non."]
-    ],
-    "sunday": [
-      [0, "Dort. Vous, non."],
-      [6, "Dort encore"],
-      [10, "En balade"],
-      [12.25, "À table"],
-      [15, "En balade"],
-      [18.5, "Devant un film"],
-      [22.5, "Dort. Vous, non."]
-    ],
-    "special": [
-      { "from": "08-01", "to": "08-22", "hours": [8.5, 18.5], "text": "À la plage" },
-      { "from": "12-24", "to": "12-26", "hours": [10, 22.75], "text": "En famille" },
-      { "from": "12-31", "to": "12-31", "hours": [18.5, 24], "text": "Fait la fête" },
-      { "from": "01-01", "to": "01-01", "hours": [0, 4], "text": "Fait la fête" },
-      { "from": "01-01", "to": "01-01", "hours": [4, 12], "text": "Dort encore" }
-    ]
-  },
-  "answers": [
-    [0, "cadence", "« Combien de devis signés ? »", "6"],
-    [6, "unison", "« Des commandes en retard ? »", "2"],
-    [8.5, "cadence", "« Combien de devis signés ? »", "6"],
-    [12, "escale", "« Des chambres libres ce soir ? »", "8"],
-    [13.75, "equerre", "« Combien de plans validés ? »", "3 sur 9"],
-    [16, "nuvaxo", "« Quelle surface, le bâtiment 2 ? »", "2 899 m²"],
-    [17.25, "organza", "« On sera combien ? »", "120"],
-    [18.5, "cadence", "« Combien de devis signés ? »", "6"]
+  "steps": [
+    "Vous demandez",
+    "On construit",
+    "Vous essayez",
+    "On améliore"
   ],
-  "proof": {
-    "open": "Voir ce logiciel",
-    "note": "Un vrai projet client. Noms et chiffres changés.",
-    "next": "Un autre",
-    "close": "Fermer",
-    "list": "Exemples de logiciels créés par Devmaster"
+  "key": {
+    "label": "Quel bouton vous manque ?",
+    "empty": "Lequel ?",
+    "press": "Appuyer",
+    "ideas": [
+      "Relancer les impayés",
+      "Faire les plannings",
+      "Préparer les devis",
+      "Savoir où en est une commande",
+      "Trier les factures",
+      "Suivre les chantiers",
+      "Répondre aux demandes",
+      "Retrouver un document"
+    ],
+    "write": "Écrivez‑le ici"
+  },
+  "demos": {
+    "escale": {
+      "need": "Suivre le ménage des hôtels",
+      "legend": "Ici, Escale, fait pour un groupe d’hôtels",
+      "grow": [
+        "Ménage",
+        "Messages",
+        "Séjours",
+        "Accès",
+        "Tâches",
+        "Entretien",
+        "Revenus"
+      ]
+    },
+    "nuvaxo": {
+      "need": "Voir tous nos bâtiments",
+      "legend": "Ici, Nuvaxo, fait pour un parc immobilier",
+      "grow": [
+        "Bâtiments",
+        "Plans",
+        "Surfaces",
+        "Documents",
+        "Diagnostics",
+        "Échéances",
+        "Usages"
+      ]
+    },
+    "cadence": {
+      "need": "Suivre toutes nos demandes",
+      "legend": "Ici, Cadence, fait pour des DJ de mariage",
+      "grow": [
+        "Demandes",
+        "Devis",
+        "Factures",
+        "Catalogue",
+        "Tarifs",
+        "Matériel",
+        "Transport"
+      ]
+    },
+    "equerre": {
+      "need": "Produire tous les plans",
+      "legend": "Ici, Équerre, fait pour un bureau d’études",
+      "grow": [
+        "Projets",
+        "Plans",
+        "Charte",
+        "Calques",
+        "Contrôle",
+        "Équipe",
+        "Journal"
+      ]
+    },
+    "organza": {
+      "need": "Voir ce qu’il reste à faire",
+      "legend": "Ici, Organza, fait pour les futurs mariés",
+      "grow": [
+        "À faire",
+        "Invités",
+        "Tables",
+        "Budget",
+        "Prestataires",
+        "Messages",
+        "Déroulé"
+      ]
+    }
+  },
+  "send": {
+    "button": "Envoyer sur WhatsApp",
+    "mail": "Par e‑mail",
+    "edit": "Modifier",
+    "direct": "Parlons‑en",
+    "subject": "Il nous manque un bouton",
+    "message": "Bonjour Devmaster, il nous manque un bouton : « {button} ». On en parle ?"
+  },
+  "film": {
+    "steps": "Comment ça se passe",
+    "pause": "Arrêter le film",
+    "play": "Voir le film",
+    "another": "Un autre"
   },
   "footer": {
-    "city": "Nantes",
+    "trust": "Vos données restent à vous. Si vous partez, vous emportez le code.",
     "legal": "Mentions légales"
   },
   "notFound": {
-    "title": "Page introuvable",
-    "name": "Cette page",
-    "away": "n’est pas là",
-    "here": "L’accueil, si",
-    "back": "Y aller"
+    "title": "Il manque une page.",
+    "text": "L’accueil, lui, est bien là.",
+    "back": "Revenir à l’accueil"
   }
 }

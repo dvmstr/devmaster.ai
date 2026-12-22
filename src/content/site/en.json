@@ -1,111 +1,151 @@
 {
   "meta": {
-    "title": "Devmaster · Custom software for growing companies",
-    "description": "In every company, one person knows everything. Devmaster builds custom software with them. Try it before you sign.",
-    "ogTitle": "Linda isn’t here. Her software is.",
-    "ogDescription": "In every company, one person knows everything. We build custom software with them. Try it before you sign."
+    "title": "Devmaster · Custom software for small and mid-sized firms",
+    "description": "Devmaster builds the custom software your business is missing. You try it before you sign. Then we add to it, every month.",
+    "ogTitle": "You’re missing a button.",
+    "ogDescription": "Devmaster builds the custom software your business is missing. You try it before you sign."
   },
   "header": {
-    "tag": "Custom software",
+    "tag": "Custom software for your business",
     "client": "Client login",
     "languages": "Language"
   },
-  "hero": {
-    "name": "Linda",
-    "away": "isn’t here",
-    "here": "Her software is",
-    "hereNamed": "{name}’s software is",
-    "lead": ["Custom software, made with Linda.", "She tries the first version. If it’s a yes, you sign."],
-    "leadNamed": ["Custom software, made with {name}.", "{name} tries the first version. If it’s a yes, you sign."],
-    "you": {
-      "words": ["me", "it’s me", "myself", "i"],
-      "name": "You",
-      "away": "aren’t here",
-      "here": "Your software is",
-      "status": "On leave, well earned",
-      "lead": ["Custom software, made with you.", "You try the first version. If it’s a yes, you sign."]
+  "beats": {
+    "need": {
+      "title": "You’re missing a button.",
+      "text": "Devmaster builds the custom software your business is missing."
+    },
+    "software": {
+      "title": "We turn it into software.",
+      "text": "We look at how your team works, then we build around it."
+    },
+    "trial": {
+      "title": "You try it before you sign.",
+      "text": "Get your hands on a first version. If it isn’t right for you, don’t sign."
+    },
+    "growth": {
+      "title": "One button leads to another.",
+      "text": "We host your software, look after it and add to it every month. You know the price upfront."
+    },
+    "yours": {
+      "title": "Which one do we build first?",
+      "text": "Put it in your own words. A few will do."
+    },
+    "sent": {
+      "title": "All that’s missing is you.",
+      "text": "Your message is ready. Send it and we’ll talk."
     }
   },
-  "contact": {
-    "ask": "Who knows everything at your company?",
-    "button": "Let’s talk",
-    "buttonNamed": "Introduce us to {name}",
-    "buttonYou": "Introduce yourself",
-    "on": "on WhatsApp",
-    "mail": "By email",
-    "message": "Hello Devmaster. Our Linda is {name}. When {name} isn’t here…",
-    "messageYou": "Hello Devmaster. I’m our Linda. When I’m not here…",
-    "messageEmpty": "Hello Devmaster. Our Linda is…",
-    "subject": "Our Linda"
-  },
-  "status": {
-    "slider": "Let the day go by",
-    "days": ["sunday", "week", "week", "week", "week", "week", "saturday"],
-    "office": ["", "On a course", "On leave, well earned", "At the dentist", "Moving house", "Long weekend", ""],
-    "week": [
-      [0, "Asleep. You’re not."],
-      [5.5, "Still asleep"],
-      [7, "Having coffee"],
-      [8.5, "*"],
-      [12, "At lunch"],
-      [13.5, "*"],
-      [18, "At the gym"],
-      [19.5, "At dinner"],
-      [21, "Watching a film"],
-      [22.75, "Asleep. You’re not."]
-    ],
-    "saturday": [
-      [0, "Asleep. You’re not."],
-      [6, "Still asleep"],
-      [9, "At the market"],
-      [12, "At lunch"],
-      [13.75, "Off till Monday"],
-      [19.5, "Out for dinner"],
-      [23, "Asleep. You’re not."]
-    ],
-    "sunday": [
-      [0, "Asleep. You’re not."],
-      [6, "Still asleep"],
-      [10, "Out for a walk"],
-      [12.25, "At lunch"],
-      [14.5, "Out for a walk"],
-      [18.5, "Watching a film"],
-      [22.5, "Asleep. You’re not."]
-    ],
-    "special": [
-      { "from": "08-01", "to": "08-22", "hours": [8.5, 18.5], "text": "At the beach" },
-      { "from": "12-24", "to": "12-26", "hours": [10, 22.75], "text": "With family" },
-      { "from": "12-31", "to": "12-31", "hours": [18.5, 24], "text": "Celebrating" },
-      { "from": "01-01", "to": "01-01", "hours": [0, 4], "text": "Celebrating" },
-      { "from": "01-01", "to": "01-01", "hours": [4, 12], "text": "Still asleep" }
-    ]
-  },
-  "answers": [
-    [0, "cadence", "“How many quotes signed?”", "6"],
-    [6, "unison", "“Any late orders?”", "2"],
-    [8.5, "cadence", "“How many quotes signed?”", "6"],
-    [12, "escale", "“Any rooms free tonight?”", "8"],
-    [13.75, "equerre", "“How many plans approved?”", "3 of 9"],
-    [16, "nuvaxo", "“How big is building 2?”", "2,899 m²"],
-    [17.25, "organza", "“How many guests?”", "120"],
-    [18.5, "cadence", "“How many quotes signed?”", "6"]
+  "steps": [
+    "You ask",
+    "We build it",
+    "You try it",
+    "We improve it"
   ],
-  "proof": {
-    "open": "See this software",
-    "note": "A real client project. Names and figures changed.",
-    "next": "Another one",
-    "close": "Close",
-    "list": "Examples of software built by Devmaster"
+  "key": {
+    "label": "Which button are you missing?",
+    "empty": "Which one?",
+    "press": "Press",
+    "ideas": [
+      "Chase overdue invoices",
+      "Plan next week’s shifts",
+      "Get the quotes out",
+      "Check where an order is",
+      "Sort the supplier invoices",
+      "Keep every job on track",
+      "Reply to new enquiries",
+      "Find the right document"
+    ],
+    "write": "Type it here"
+  },
+  "demos": {
+    "escale": {
+      "need": "See which rooms need cleaning",
+      "legend": "We built Escale for a hotel group",
+      "grow": [
+        "Housekeeping",
+        "Messages",
+        "Bookings",
+        "Access",
+        "Tasks",
+        "Maintenance",
+        "Revenue"
+      ]
+    },
+    "nuvaxo": {
+      "need": "See all our buildings at once",
+      "legend": "We built Nuvaxo for a property portfolio",
+      "grow": [
+        "Buildings",
+        "Floor plans",
+        "Floor areas",
+        "Documents",
+        "Inspections",
+        "Deadlines",
+        "Building use"
+      ]
+    },
+    "cadence": {
+      "need": "Keep track of every enquiry",
+      "legend": "We built Cadence for wedding DJs",
+      "grow": [
+        "Enquiries",
+        "Quotes",
+        "Invoices",
+        "Catalogue",
+        "Pricing",
+        "Equipment",
+        "Transport"
+      ]
+    },
+    "equerre": {
+      "need": "Get all the floor plans done",
+      "legend": "We built Équerre for an engineering firm",
+      "grow": [
+        "Projects",
+        "Floor plans",
+        "Standards",
+        "Layers",
+        "Checks",
+        "Team",
+        "Activity log"
+      ]
+    },
+    "organza": {
+      "need": "See what’s left to do this week",
+      "legend": "We built Organza for engaged couples",
+      "grow": [
+        "To do",
+        "Guests",
+        "Seating",
+        "Budget",
+        "Suppliers",
+        "Messages",
+        "Timeline"
+      ]
+    }
+  },
+  "send": {
+    "button": "Send on WhatsApp",
+    "mail": "By email",
+    "edit": "Edit",
+    "direct": "Let’s talk",
+    "subject": "We’re missing a button",
+    "message": "Hello Devmaster, we’re missing a button: “{button}”. Can we talk?"
+  },
+  "film": {
+    "steps": "How it works",
+    "pause": "Stop the film",
+    "play": "Watch the film",
+    "another": "See another"
   },
   "footer": {
-    "city": "Nantes, France",
+    "trust": "Your data stays yours. If you leave, the code goes with you.",
     "legal": "Legal notice"
   },
   "notFound": {
-    "title": "Page not found",
-    "name": "This page",
-    "away": "isn’t here",
-    "here": "The home page is",
-    "back": "Go there"
+    "title": "There’s a page missing.",
+    "text": "The home page is right where it should be.",
+    "back": "Back to the home page"
   }
 }

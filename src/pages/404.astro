@@ -1,33 +1,28 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Lockup from "../components/Lockup.astro";
-import { HOUR } from "../lib/hour";
-import { LOCALES, localePath } from "../lib/i18n";
+import { LOCALES, homePath } from "../lib/i18n";
 
-// « Cette page n'est pas là. L'accueil, si. » Une seule page pour toutes les langues, servie pour toute adresse
-// inconnue : l'anglais d'abord, remplacé par la langue de l'adresse (/fr/…, /zh/…), sinon celle du navigateur.
+// Une seule page pour toutes les langues, servie pour toute adresse inconnue : l'anglais d'abord, remplacé par la langue
+// de l'adresse (/fr/…, /zh/…), sinon celle du navigateur.
 const texts = Object.fromEntries(
-  await Promise.all(LOCALES.map(async (l) => [l, { ...(await getEntry("site", l))!.data.notFound, home: localePath(l) }] as const)),
+  await Promise.all(LOCALES.map(async (l) => [l, { ...(await getEntry("site", l))!.data.notFound, home: homePath(l) }] as const)),
 );
 const en = texts.en!;
-Astro.csp?.insertScriptHash(HOUR.hash);
 ---
 
-<Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={`${en.name} ${en.away}. ${en.here}.`} noindex alternates={false}>
-  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ texts, answers: [] })} />
+<Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={en.text} noindex alternates={false}>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify(texts)} />
   <main>
-    <h1 class="sr-only" id="title">{en.title}</h1>
-    <Lockup name={en.name} away={en.away} here={en.here} status="404">
-      <a slot="answer" class="answer" id="home" href={en.home}>
-        <b><span id="back">{en.back}</span> <svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 2 6 6-6 6" /></svg></b>
-      </a>
-    </Lockup>
+    <div class="row" aria-hidden="true"><i></i><i></i><i class="hole"></i><i></i><i></i></div>
+    <h1 id="title">{en.title}</h1>
+    <p id="text">{en.text}</p>
+    <a class="pill" id="home" href={en.home}>{en.back}</a>
   </main>
 </Base>
 
 <script>
-  const { texts } = JSON.parse(document.getElementById("data")!.textContent!);
+  const texts = JSON.parse(document.getElementById("data")!.textContent!);
   const prefix = location.pathname.split("/")[1]!;
   const lang = prefix in texts ? prefix : navigator.language.slice(0, 2);
   const t = texts[lang];
@@ -35,32 +30,51 @@ Astro.csp?.insertScriptHash(HOUR.hash);
     document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
     document.title = `${t.title} · Devmaster`;
     document.getElementById("title")!.textContent = t.title;
-    document.getElementById("back")!.textContent = t.back;
-    (document.getElementById("home") as HTMLAnchorElement).href = t.home;
-    for (const key of ["name", "away", "here"]) {
-      const at = { name: "who", away: "away", here: "here" }[key];
-      document.querySelector(`[data-${at}]`)!.textContent = t[key];
-    }
+    document.getElementById("text")!.textContent = t.text;
+    const home = document.getElementById("home") as HTMLAnchorElement;
+    home.textContent = t.back;
+    home.href = t.home;
   }
 </script>
 
-<style is:global>
-  /* Largeurs des phrases de cette page (voir Lockup.astro). */
-  :root {
-    --side1: 4 !important;
-    --side2: 7 !important;
+<style>
+  main {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 100svh;
+    padding: 24px var(--g);
+    text-align: center;
   }
-  :root:lang(en) {
-    --wn: 4.35 !important;
-    --w1: 8.57 !important;
-    --w2: 7.83 !important;
+  /* Quatre touches, et une qui manque. */
+  .row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 7svh;
   }
-  :root:lang(zh) {
-    --w2: 4 !important;
+  .row i {
+    width: clamp(46px, 11vw, 74px);
+    aspect-ratio: 1;
+    border-radius: 24%;
+    background: #101415;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 0 22px rgb(34 211 238 / 0.35);
   }
-  :root:lang(fr) {
-    --wn: 4.82 !important;
-    --w1: 9.875 !important;
-    --w2: 4.955 !important;
+  .row .hole {
+    background: radial-gradient(circle at 50% 30%, #d9fbff, #22d3ee 45%, #0b8ba3);
+    box-shadow: 0 0 70px 8px rgb(34 211 238 / 0.55);
+  }
+  h1 {
+    font-size: var(--title);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.044em;
+    text-wrap: balance;
+  }
+  p {
+    margin: 0.85em 0 1.8em;
+    color: #b4bdc2;
+    font-size: var(--text);
   }
 </style>
