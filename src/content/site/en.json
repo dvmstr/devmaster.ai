@@ -17,7 +17,7 @@
     },
     "software": {
       "title": "We turn it into software.",
-      "text": "A whole piece of software, built around the way you work."
+      "text": "Yours will be made for your trade, and connected to your tools."
     },
     "trial": {
       "title": "You try it before you sign.",
@@ -56,16 +56,13 @@
       "Reply to new enquiries",
       "Find the right document"
     ],
-    "write": "Type it here",
-    "tries": [
-      "Plan the deliveries",
-      "Get the quotes out"
-    ]
+    "write": "Type it here"
   },
   "demos": {
     "escale": {
       "need": "See which rooms need cleaning",
-      "legend": "This one, for a hotel group",
+      "legend": "For a hotel group",
+      "line": "Which rooms need cleaning, for a hotel group",
       "grow": [
         "Housekeeping",
         "Messages",
@@ -78,7 +75,8 @@
     },
     "unison": {
       "need": "Spot late orders early",
-      "legend": "This one, for a factory",
+      "legend": "For a factory",
+      "line": "Spotting late orders, for a factory",
       "grow": [
         "The plan",
         "Orders",
@@ -90,8 +88,9 @@
       ]
     },
     "nuvaxo": {
-      "need": "See all our buildings at once",
-      "legend": "This one, for a property portfolio",
+      "need": "Find any building",
+      "legend": "For a property portfolio",
+      "line": "Finding any building, for a property portfolio",
       "grow": [
         "Buildings",
         "Floor plans",
@@ -109,7 +108,8 @@
     "edit": "Edit",
     "direct": "Let’s talk",
     "subject": "We’re missing a button",
-    "message": "Hello Devmaster, we’re missing a button: “{button}”. Can we talk?"
+    "message": "Hello Devmaster, we’re missing a button: “{button}”. Can we talk?",
+    "call": "Call us"
   },
   "film": {
     "steps": "How it works",

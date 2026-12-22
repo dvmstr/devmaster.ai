@@ -20,8 +20,8 @@ Devmaster en un petit film joué dans ce mur, puis laisse la main au visiteur.
 
 | Scène | On lit | On voit |
 |---|---|---|
-| 1 | Il vous manque un bouton. | le mur est complet, une touche tombe ; trois besoins de trois métiers s'écrivent dans le trou |
-| 2 | On en fait un logiciel. | la touche s'enfonce, la vague part, un vrai logiciel sort du mur ; puis deux autres, pour d'autres métiers |
+| 1 | Il vous manque un bouton. | le mur est complet, une touche tombe ; trois besoins de trois clients s'écrivent dans le trou |
+| 2 | On en fait un logiciel. | la touche s'enfonce, la vague part, le logiciel de ce client sort du mur ; puis ceux des deux autres |
 | 3 | Vous l'essayez avant de signer. | un doigt touche l'écran, et le logiciel répond |
 | 4 | Un bouton en amène un autre. | d'autres touches s'allument : le logiciel grandit |
 | 5 | On commence par lequel ? | le trou se rouvre et attend ; il propose des idées à voix basse |
@@ -44,8 +44,7 @@ hébergeur) : `src/lib/site.ts`.
 - **Les titres se lisent d'affilée**, comme une seule histoire : en changer un, c'est relire les six.
 - **La scène 3 dit l'offre exacte** : une première version, essayée avant de signer le devis. L'audit est payant : ne
   jamais écrire « gratuit ».
-- **`key.tries`** : les deux besoins essayés au début, dans d'autres métiers que le logiciel montré. **`key.ideas`** : ce que
-  le trou propose quand personne n'écrit.
+- **`key.ideas`** : ce que le trou propose quand personne n'écrit.
 - En chinois, un titre ne se coupe qu'à la ponctuation, ou à l'espace invisible (`\u200b`) placée dans le texte.
 
 ## Les logiciels du film
@@ -60,9 +59,9 @@ Un logiciel entre dans le film d'une langue s'il a :
    À la construction, `src/lib/demos.ts` lit `GET https://portal.devmaster.ai/api/showcase` (public). Si le portail ne
    répond pas, la publication **en production échoue** et Netlify garde le site en ligne ; en local ou en aperçu, tous les
    logiciels ci-dessous sont montrés ;
-2. **ses mots**, dans `demos` de cette langue : ce que le client aurait écrit sur sa touche (`need`), pour quel métier
-   (`legend`, jamais le nom du produit : on croirait que Devmaster le vend), et sept touches ajoutées ensuite (`grow`).
-   L'ordre du fichier est celui du film ;
+2. **ses mots**, dans `demos` de cette langue : ce que le client aurait écrit sur sa touche (`need`, écrit dans le trou au
+   début du film), pour quel métier (`legend`, jamais le nom du produit : on croirait que Devmaster le vend), les deux en
+   une ligne (`line`), et sept touches ajoutées ensuite (`grow`). L'ordre du fichier est celui du film ;
 3. **ses captures**, dans `src/assets/film/` : `<démo>-<langue>-<a|b>-<d|m>.webp`. `a`, l'accueil de l'app ; `b`, ce qu'on
    voit après **un vrai clic** ; `d`, ordinateur (fenêtre 1120×700, densité 2) ; `m`, téléphone (390×600, densité 3). La
    position du clic, en parts de la capture `a`, est dans `clics.json`. Si l'app ne parle pas cette langue, le site prend

@@ -47,12 +47,12 @@ const demos = await Promise.all(
         ),
       );
       const tap = (clicks as unknown as Record<string, Record<string, { d: [number, number]; m: [number, number] }>>)[slug]![lang]!;
-      return { slug, ...words, tap, images, summary: catalogue.find((d) => d.slug === slug)?.summary[locale] ?? words.legend };
+      return { slug, ...words, tap, images, summary: catalogue.find((d) => d.slug === slug)?.summary[locale] ?? words.line };
     }),
 );
 if (!demos.length && process.env.CONTEXT === "production") throw new Error("Aucun logiciel pour le film : voir src/assets/film et src/content/site.");
 const PHONE = "(max-width: 1100px) and (max-aspect-ratio: 9/10)";
-const SIZES = `${PHONE} 96vw, min(72vw, 118svh)`;
+const SIZES = `${PHONE} 96vw, min(84vw, 138svh)`;
 const pick = (d: (typeof demos)[number], state: string, size: string) => d.images.find((i) => i.state === state && i.size === size)!;
 
 // En Chine, WhatsApp n'est pas accessible : la page chinoise écrit par e-mail.
@@ -100,8 +100,7 @@ const jsonLd = [
 
 <Base locale={locale} path="/" {...t.meta} jsonLd={jsonLd}>
   <script type="application/json" id="data" is:inline set:html={JSON.stringify({
-    demos: demos.map(({ slug, need, legend, grow, tap }) => ({ slug, need, legend, grow, tap })),
-    tries: t.key.tries,
+    demos: demos.map(({ slug, need, legend, line, grow, tap }) => ({ slug, need, legend, line, grow, tap })),
     ideas: t.key.ideas,
     empty: t.key.empty,
     write: t.key.write,
@@ -135,10 +134,10 @@ const jsonLd = [
             <section data-beat={id} class:list={{ on: id === 1 }}>
               <Title>{title}</Title>
               <p>{text}</p>
-              {id === 2 && demos[0] && (
+              {(id === 2 || id === 3) && demos[0] && (
                 <p class="example">
-                  <span class="legend-line">{demos[0].legend}</span>
-                  {demos.length > 1 && <button type="button" class="another">{t.film.another}</button>}
+                  <span class="line">{demos[0].line}</span>
+                  {id === 2 && demos.length > 1 && <button type="button" class="another">{t.film.another}</button>}
                 </p>
               )}
             </section>
@@ -168,11 +167,11 @@ const jsonLd = [
       ))}
 
       <button type="button" id="plate" class="another" aria-label={t.film.another}>
-        <span class="legend-line">{demos[0]?.legend}</span>
+        <span class="legend">{demos[0]?.legend}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </button>
 
-      <ul id="grow" aria-hidden="true">{Array.from({ length: 7 }, () => <li />)}</ul>
+      <ul id="grow" aria-hidden="true">{Array.from({ length: 7 }, () => <li><span /></li>)}</ul>
 
       <form id="form" novalidate>
         <div id="key" data-mode="ghost">
@@ -211,6 +210,9 @@ const jsonLd = [
         <span class="sr-only" data-pause={t.film.pause} data-play={t.film.play}>{t.film.play}</span>
       </button>
       <a class="pill direct" href={hello} {...target}>{t.send.direct}</a>
+      <a class="round call" href={`tel:${SITE.phone}`} aria-label={`${t.send.call} : ${phone}`} title={phone}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 4h2.6l1.6 4-2 1.5a11 11 0 0 0 5.7 5.7l1.5-2 4 1.6v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 6.2 2 2 0 0 1 6.6 4z" /></svg>
+      </a>
       <a class="quiet" href={`tel:${SITE.phone}`}>{phone}</a>
       <a class="quiet address" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       <span class="small">
@@ -442,6 +444,14 @@ const jsonLd = [
     border-radius: calc(var(--kh) * 0.16);
     pointer-events: none;
   }
+  /* Rien n'est posé tant que le script ne sait pas où est le mur. */
+  :global(:root:not(.ready)) :is(#key, #steps) {
+    visibility: hidden;
+  }
+  /* Pendant qu'on montre un logiciel, la touche est dessous : elle ne prend pas les clics. */
+  :is([data-scene="2"], [data-scene="3"], [data-scene="4"]) #key {
+    pointer-events: none;
+  }
   #legend {
     grid-area: 1 / 1;
     font-weight: 600;
@@ -590,6 +600,13 @@ const jsonLd = [
     width: 100%;
     height: auto;
   }
+  .pan .a {
+    display: block;
+  }
+  .reach .live .a {
+    translate: 0 var(--up);
+    transition: translate 0.7s cubic-bezier(0.3, 0.1, 0.15, 1);
+  }
   /* Chargée seulement pour le logiciel qu'on essaie. */
   .pan .b {
     display: none;
@@ -607,7 +624,7 @@ const jsonLd = [
   /* Un doigt : il arrive, il touche, le logiciel répond. */
   .tap {
     position: absolute;
-    width: clamp(34px, 7%, 64px);
+    width: clamp(27px, 4.4%, 46px);
     aspect-ratio: 1;
     border-radius: 50%;
     background: rgb(12 74 88 / 0.42);
@@ -653,7 +670,7 @@ const jsonLd = [
     white-space: nowrap;
     list-style: none;
   }
-  :is(#send, #steps button, #after > *, #plate) > * {
+  :is(#send, #steps button, #after > *, #plate, #grow li) > * {
     transform: skewX(var(--skew, 0deg)) scaleY(1.18);
   }
   #send,
@@ -686,9 +703,12 @@ const jsonLd = [
     stroke: none;
   }
   #send:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 5px;
+    outline: 2px solid var(--cyan);
+    outline-offset: 4px;
     border-radius: 0.7em;
+  }
+  #send.quiet {
+    outline: none;
   }
   #after > * {
     color: #d3f7fd;
@@ -741,9 +761,7 @@ const jsonLd = [
     z-index: 2;
     color: #f2feff;
     font-weight: 600;
-    text-shadow:
-      0 0 0.7em #22d3ee,
-      0 0 0.2em rgb(34 211 238 / 0.5);
+    text-shadow: 0 0 0.6em rgb(34 211 238 / 0.55);
     opacity: 0;
     transition: opacity 0.2s;
   }
@@ -758,7 +776,10 @@ const jsonLd = [
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
     color: #fff;
   }
-  [data-scene="6"] :is(.direct, #play) {
+  [data-scene="6"] header .direct {
+    display: none;
+  }
+  [data-scene="6"] :is(.direct, #play, .call) {
     visibility: hidden;
     opacity: 0;
   }
@@ -774,6 +795,9 @@ const jsonLd = [
     background: rgb(255 255 255 / 0.1);
     color: #dbe7ea;
     cursor: pointer;
+  }
+  .call {
+    display: none;
   }
   .round svg {
     width: 18px;
@@ -791,20 +815,25 @@ const jsonLd = [
     display: inline;
   }
 
-  /* Sans WebGL : la touche est dessinée par la page. */
-  :global(.flat) #key[data-mode="off"] {
-    opacity: 0;
-  }
-  :global(.flat) #key[data-mode="send"] {
-    background: #e6eef0;
-  }
-  :global(.flat) #key {
-    transition: opacity 0.2s;
+  /* Sans WebGL : les touches sont dessinées par la page. */
+  :global(.flat) :is(#key, #send, #after > *) {
     border-radius: 16px;
     background: #0b1417;
     box-shadow:
       0 0 0 1px rgb(34 211 238 / 0.5),
       0 0 70px 6px rgb(34 211 238 / 0.4);
+  }
+  :global(.flat) #after > * {
+    box-shadow: 0 0 0 1px rgb(34 211 238 / 0.4);
+  }
+  :global(.flat) #send {
+    background: #f0f5f6;
+  }
+  :global(.flat) #key {
+    transition: opacity 0.2s;
+  }
+  :global(.flat) #key[data-mode="off"] {
+    opacity: 0;
   }
 
   /* ---------- Téléphone ---------- */
@@ -842,12 +871,20 @@ const jsonLd = [
       display: block;
       padding: 7px 0;
     }
-    #play {
+    /* De part et d'autre du bouton : arrêter le film, appeler. */
+    #play,
+    .call {
       position: absolute;
-      left: 0;
       bottom: 34px;
       width: 40px;
       height: 40px;
+    }
+    #play {
+      left: 0;
+    }
+    .call {
+      display: grid;
+      right: 0;
     }
     .shown #plate {
       opacity: 1;

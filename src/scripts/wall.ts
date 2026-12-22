@@ -720,7 +720,8 @@ export class Wall {
     gl.uniform1i(F.u.A!, 0);
     gl.uniform1i(F.u.B!, 1);
     gl.uniform2f(F.u.R!, this.canvas.width, this.canvas.height);
-    gl.uniform4f(F.u.V!, this.view.dist, this.view.blur, 0.05, HALO);
+    // La profondeur est rangée dans la transparence : sur 8 bits, elle ne tient pas, et tout serait flou.
+    gl.uniform4f(F.u.V!, this.view.dist, this.half ? this.view.blur : 0, 0.05, HALO);
     gl.uniform1f(F.u.N!, (this.time * 7.31) % 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

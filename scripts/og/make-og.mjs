@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright-core");
 const base = process.argv[2] ?? "http://localhost:4321";
 const out = path.resolve(import.meta.dirname, "../../public/og");
 /** L'instant photographié, en secondes : la touche est tombée, « Lequel ? » est écrit. */
-const AT = 1.75;
+const AT = 1.4;
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM,

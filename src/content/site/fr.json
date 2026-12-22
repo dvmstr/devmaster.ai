@@ -17,7 +17,7 @@
     },
     "software": {
       "title": "On en fait un logiciel.",
-      "text": "Un logiciel entier, construit autour de votre façon de travailler."
+      "text": "Le vôtre sera fait pour votre métier, et relié à vos outils."
     },
     "trial": {
       "title": "Vous l’essayez avant de signer.",
@@ -56,16 +56,13 @@
       "Répondre aux demandes",
       "Retrouver un document"
     ],
-    "write": "Écrivez‑le ici",
-    "tries": [
-      "Planifier les tournées",
-      "Faire les devis"
-    ]
+    "write": "Écrivez‑le ici"
   },
   "demos": {
     "escale": {
       "need": "Suivre le ménage des hôtels",
-      "legend": "Ici, pour un groupe d’hôtels",
+      "legend": "Pour un groupe d’hôtels",
+      "line": "Suivre le ménage, pour un groupe d’hôtels",
       "grow": [
         "Ménage",
         "Messages",
@@ -78,7 +75,8 @@
     },
     "cadence": {
       "need": "Répondre aux demandes",
-      "legend": "Ici, pour des DJ de mariage",
+      "legend": "Pour des DJ de mariage",
+      "line": "Répondre aux demandes, pour des DJ de mariage",
       "grow": [
         "Demandes",
         "Devis",
@@ -91,7 +89,8 @@
     },
     "unison": {
       "need": "Voir venir les retards",
-      "legend": "Ici, pour une usine",
+      "legend": "Pour une usine",
+      "line": "Voir venir les retards, pour une usine",
       "grow": [
         "Le plan",
         "Commandes",
@@ -104,7 +103,8 @@
     },
     "equerre": {
       "need": "Vérifier chaque plan",
-      "legend": "Ici, pour un bureau d’études",
+      "legend": "Pour un bureau d’études",
+      "line": "Vérifier chaque plan, pour un bureau d’études",
       "grow": [
         "Projets",
         "Plans",
@@ -117,7 +117,8 @@
     },
     "organza": {
       "need": "Savoir ce qui reste à payer",
-      "legend": "Ici, pour les futurs mariés",
+      "legend": "Pour les futurs mariés",
+      "line": "Savoir ce qui reste à payer, pour les futurs mariés",
       "grow": [
         "Budget",
         "À faire",
@@ -129,8 +130,9 @@
       ]
     },
     "nuvaxo": {
-      "need": "Retrouver un plan",
-      "legend": "Ici, pour un parc immobilier",
+      "need": "Retrouver un bâtiment",
+      "legend": "Pour un parc immobilier",
+      "line": "Retrouver un bâtiment, pour un parc immobilier",
       "grow": [
         "Bâtiments",
         "Plans",
@@ -148,13 +150,14 @@
     "edit": "Modifier",
     "direct": "Parlons‑en",
     "subject": "Il nous manque un bouton",
-    "message": "Bonjour Devmaster, il nous manque un bouton : « {button} ». On en parle ?"
+    "message": "Bonjour Devmaster, il nous manque un bouton : « {button} ». On en parle ?",
+    "call": "Appeler"
   },
   "film": {
     "steps": "Comment ça se passe",
     "pause": "Arrêter le film",
     "play": "Voir le film",
-    "another": "Un autre"
+    "another": "Voir un autre"
   },
   "footer": {
     "trust": "On l’héberge, on l’entretient. Vos données restent à vous.",

@@ -10,8 +10,11 @@ const text = z.string().min(1);
 
 /** Une scène du film : un titre, une phrase. */
 const beat = z.object({ title: text, text });
-/** Un logiciel du portail, tel que le film le raconte : ce que le client aurait écrit sur sa touche, pour qui, et les touches ajoutées ensuite. */
-const demo = z.object({ need: text.max(34), legend: text, grow: z.array(text.max(14)).length(7) });
+/**
+ * Un logiciel, tel que le film le raconte : ce que le client aurait écrit sur sa touche ; pour quel métier (jamais le nom
+ * du produit : on croirait que Devmaster le vend) ; les deux en une ligne ; et les touches ajoutées ensuite.
+ */
+const demo = z.object({ need: text.max(34), legend: text.max(30), line: text.max(60), grow: z.array(text.max(14)).length(7) });
 
 const site = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/site" }),
@@ -25,15 +28,13 @@ const site = defineCollection({
     key: z.object({
       /** Nom du champ, pour les lecteurs d'écran ; ce que dit le trou au début du film, puis quand c'est au visiteur ; le bouton au bout de la touche. */
       label: text, empty: text, write: text, press: text,
-      /** Deux besoins d'autres métiers, essayés au début du film avant celui du logiciel montré. */
-      tries: z.array(text.max(26)).length(2),
       /** Ce que le trou propose à voix basse quand personne n'écrit. */
       ideas: z.array(text.max(34)).min(4),
     }),
     /** Par identifiant de démo dans le portail. Une démo sans texte ici n'entre pas dans le film. */
     demos: z.record(z.string(), demo),
     send: z.object({
-      button: text, mail: text, edit: text, direct: text, subject: text,
+      button: text, mail: text, edit: text, direct: text, call: text, subject: text,
       message: text.refine((s) => s.includes("{button}"), "doit contenir {button}"),
     }),
     film: z.object({ steps: text, pause: text, play: text, another: text }),

@@ -1,8 +1,8 @@
 /**
  * L'accueil : un petit film joué dans le mur (wall.ts), puis le trou attend ce que le visiteur va y écrire.
  *
- *   1 le besoin     le mur est complet, une touche tombe ; trois besoins de trois métiers s'écrivent dans le trou
- *   2 le logiciel   la touche s'enfonce, la vague part, un vrai logiciel sort du mur ; puis deux autres, pour d'autres métiers
+ *   1 le besoin     le mur est complet, une touche tombe ; deux besoins de deux clients s'écrivent dans le trou
+ *   2 le logiciel   la touche s'enfonce, la vague part, le logiciel de ce client sort du mur ; puis ceux de deux autres
  *   3 l'essai       un doigt touche l'écran, et le logiciel répond
  *   4 la suite      d'autres touches s'allument autour : le logiciel grandit
  *   5 à vous        le trou se rouvre
@@ -17,13 +17,13 @@ interface Demo {
   slug: string;
   need: string;
   legend: string;
+  line: string;
   grow: string[];
   /** Où le doigt touche la première capture (parts de sa largeur et de sa hauteur) : ordinateur, téléphone. */
   tap: { d: [number, number]; m: [number, number] };
 }
 interface Data {
   demos: Demo[];
-  tries: string[];
   ideas: string[];
   empty: string;
   write: string;
@@ -153,18 +153,20 @@ function layout() {
   const at = typing ? Math.max(0.3, (seen - 1.7 * unit) / H) : phone ? 0.6 : steps ? 0.685 : 0.7;
   const rest: Partial<View> = { el: phone ? 46 : 42, focal, dist, tx: 0, ty: 0, sx: 0, sy: 0.5 - at, blur: 0.018, fog: phone ? 0.115 : 0.125 };
   const show = phone ? { ...rest, sy: 0.48 - at } : rest;
-  // L'écran commence deux cases devant la touche et monte aussi haut que les phrases le permettent.
+  // L'écran commence devant la touche et monte aussi haut que les phrases le permettent.
   Object.assign(wall.view, show);
   const top = stage.getBoundingClientRect().top;
   const under = Math.max(...[2, 3].map((n) => stage.querySelector(`[data-beat="${n}"]`)!.getBoundingClientRect().bottom - top)) + (phone ? 12 : 18);
   let screen: Partial<Key> = {};
-  for (let back = phone ? 6 : 5; back > 0; back--) {
-    screen = { x: 0, w: phone ? 3 : 6, d: (back + 2) / 2, y: (back - 2) / 2, slope: 0.39, z: H0 + 0.2 + 0.39 * ((back + 2) / 2), radius: 0.42 };
-    if (wall.corners({ ...blank(), ...screen })[0][1] >= under) break;
+  const front = phone || !steps ? 2 : 3;
+  for (let back = 6; back > 0; back--) {
+    const d = (back + front) / 2;
+    screen = { x: 0, w: phone ? 3 : 7, d, y: (back - front) / 2, slope: 0.39, z: H0 + 0.2 + 0.39 * d, radius: 0.42 };
+    if (wall.corners({ ...blank(), ...screen })[0][1] >= under && (phone || d <= 4)) break;
   }
   Object.assign(wall.view, rest);
   // Les repères : une rangée en bas du mur, toujours sous la plaque du logiciel.
-  const row = Math.min(phone ? -3.5 : -2.5, Math.round(wall.locate(W / 2, H * (phone ? 0.825 : 0.885))[1] - 0.5) + 0.5);
+  const row = Math.min(-3.5, Math.round(wall.locate(W / 2, H * (phone ? 0.825 : 0.885))[1] - 0.5) + 0.5);
   Object.assign(wall.view, view);
   const across = Math.round(screen.w! * 2 * unit * (phone ? 1.12 : 1.3));
   plan = {
@@ -213,6 +215,8 @@ const spots = (): [x: number, y: number, w: number, d: number][] =>
 
 let scene: Scene = 1;
 let playing = false;
+/** Le visiteur a choisi ce qu'il regarde : rien ne s'enchaînera de soi-même. */
+let paused = false;
 let clock = 0;
 /** Ce qui doit encore se passer dans cette scène. */
 let cues: Cue[] = [];
@@ -261,8 +265,8 @@ function type() {
   const shown = back ? text.length - n : n;
   if (shown !== typed.length) {
     label(text.slice(0, shown), "lit");
-    const shut = (rise - 0.3) * (shown / text.length);
-    hero.go({ z: 0.3 + shut, light: 1.5 - 1.69 * shut, beam: 1 - 1.4 * shut }, 300, 0.8);
+    const up = (rise - 0.3) * (shown / text.length);
+    hero.go({ z: 0.3 + up, ...glow(up / 0.68) }, 300, 0.8);
   }
   if (n === text.length) writing = null;
 }
@@ -275,19 +279,28 @@ let reel: number[] = [];
 const of = (n: number) => data.demos[n % Math.max(1, data.demos.length)];
 const figure = (d = demo) => figures.find((f) => f.dataset.slug === d?.slug);
 
-/** Le logiciel dont parle le film. Ses images ne se chargent qu'à ce moment. */
+/** Charge les captures d'un logiciel : la première, et la seconde si on va l'essayer. */
+function fetchShots(n: number, both = false) {
+  const f = figure(of(n))!;
+  f.hidden = false;
+  if (both) f.classList.add("try");
+  for (const img of f.querySelectorAll("img")) if (both || img.closest(".a")) img.loading = "eager";
+}
+
+/** Le logiciel dont parle le film. */
 function choose(n: number) {
   turn = n;
   demo = of(n);
   if (!demo) return;
+  fetchShots(n);
   const now = figure()!;
-  now.hidden = false;
   for (const f of figures) {
     f.classList.toggle("past", f !== now && f.classList.contains("live"));
     f.classList.toggle("live", f === now);
   }
-  for (const el of all(".legend-line")) el.textContent = demo.legend;
-  grown.forEach((g, i) => (g.textContent = demo!.grow[i] ?? ""));
+  for (const el of all(".legend")) el.textContent = demo.legend;
+  for (const el of all(".line")) el.textContent = demo.line;
+  grown.forEach((g, i) => (g.firstElementChild!.textContent = demo!.grow[i] ?? ""));
   dress(now);
 }
 
@@ -301,7 +314,10 @@ function flip(n: number) {
 }
 
 /** La capture est-elle arrivée ? `a` : l'accueil du logiciel ; `b` : ce qu'on voit après avoir touché. */
-const loaded = (n: number, state = "a") => !!figure(of(n))?.querySelector<HTMLImageElement>(`.${state} img`)?.naturalWidth;
+const loaded = (n: number, state = "a") => {
+  const img = figure(of(n))?.querySelector<HTMLImageElement>(`.${state} img`);
+  return !!img?.complete && img.naturalWidth > 0;
+};
 
 /** Donne à la page posée sur l'écran la taille de l'écran, et place le doigt. */
 function dress(f: HTMLElement) {
@@ -311,10 +327,10 @@ function dress(f: HTMLElement) {
   const { tap } = data.demos.find((d) => d.slug === f.dataset.slug)!;
   const [x, y] = plan.phone ? tap.m : tap.d;
   const finger = f.querySelector<HTMLElement>(".tap")!;
-  // Ce qu'on touche reste visible : si l'écran est trop court, la première capture remonte, comme sous un pouce.
+  // Si ce qu'on va toucher est trop bas, l'écran défile d'abord, comme sous un pouce (`--up`).
   const all = w * (plan.phone ? 600 / 390 : 0.625);
-  const up = Math.max(0, Math.min(all - h, y * all - h * 0.66));
-  f.querySelector<HTMLElement>(".a")!.style.translate = `0 ${-Math.round(up)}px`;
+  const up = Math.max(0, Math.min(all - h, y * all - h * (plan.phone ? 0.6 : 0.66)));
+  f.style.setProperty("--up", `${-Math.round(up)}px`);
   finger.style.left = `${x * 100}%`;
   finger.style.top = `${Math.round(y * all - up)}px`;
 }
@@ -332,8 +348,9 @@ function press() {
   cue(clock + 0.08, () => (wall.wave(0, 0, 1, hero.on.w - 1, hero.on.d), navigator.vibrate?.(12)));
 }
 
-/** Le trou, ouvert ou refermé par ce qu'on y a écrit. */
-const hole = (full: boolean): Partial<Key> => ({ ...plan.hole, z: full ? 0.98 : 0.3, light: full ? 0.35 : 1.5, beam: full ? 0.05 : 1, grow: 0 });
+/** Le trou, ouvert ou refermé par ce qu'on y a écrit. Sur un téléphone, il est si près qu'il éclaire moins fort. */
+const hole = (full: boolean): Partial<Key> => ({ ...plan.hole, z: full ? 0.98 : 0.3, ...glow(full ? 1 : 0), grow: 0 });
+const glow = (shut: number) => (plan.phone ? { light: 1.05 - 0.7 * shut, beam: 0.62 - 0.57 * shut } : { light: 1.5 - 1.15 * shut, beam: 1 - 0.95 * shut });
 
 function show(to: Scene) {
   const before = scene;
@@ -350,6 +367,7 @@ function show(to: Scene) {
   const screen = to === 2 || to === 3;
   if (!(before === 2 && to === 3)) stage.classList.remove("shown");
   if (screen) stage.classList.remove("reach", "tapped");
+  for (const f of figures) f.classList.remove("past");
   if (to !== 4) {
     buds.forEach((b) => b.go({ z: GONE, light: 0 }, 260));
     grown.forEach((g) => g.classList.remove("lit"));
@@ -386,21 +404,24 @@ const scenes: Record<Scene, (before: Scene) => void> = {
     // Le mur est complet ; une touche tombe, et la lumière sort.
     const late = power.on.on < 0.05 ? 0.55 : 0;
     eye.go(plan.rest, 30);
+    if (calm.matches) return void (hero.set(hole(false)), label(data.empty, "ghost"));
     label(data.empty, "off");
     hero.go({ ...plan.hole, grow: 0 }, 90);
-    cue(late, () => (hero.go({ z: 0.3, light: 1.5, beam: 1 }, 150, 0.62), wall.wave(0, 0, 0.36, plan.hole.w! - 1, 1)));
+    cue(late, () => (hero.go({ z: 0.3, ...glow(0) }, 150, 0.62), wall.wave(0, 0, plan.phone ? 0.24 : 0.34, plan.hole.w! - 1, 1)));
     cue(late + 0.4, () => (key.dataset.mode = "ghost"));
-    // Trois besoins, trois métiers : deux s'essaient, le troisième reste.
-    let t = late + 1.5;
-    for (const text of data.tries) {
-      cue(t, () => write(text, 26, 0.72));
-      t += text.length / 26 + 0.42;
-      cue(t, () => erase(70));
-      t += text.length / 70 + 0.12;
+    // Deux besoins, deux métiers : ceux des premiers logiciels qui vont sortir du mur. Le dernier écrit sort le premier.
+    let t = late + 0.95;
+    const other = of(reel[reel.indexOf(turn) + 1] ?? turn);
+    if (other && other !== demo) {
+      const text = other.need;
+      cue(t, () => write(text, 36, 0.72));
+      t += text.length / 36 + 0.32;
+      cue(t, () => erase(110));
+      t += text.length / 110 + 0.06;
     }
     const need = demo?.need ?? data.ideas[0]!;
-    cue(t, () => write(need, 25, 0.98));
-    cue(t + need.length / 25 + 0.5, () => next(demo ? 2 : 5));
+    cue(t, () => write(need, 34, 0.98));
+    cue(t + need.length / 34 + 0.32, () => next(demo ? 2 : 5));
   },
 
   2(before) {
@@ -424,12 +445,11 @@ const scenes: Record<Scene, (before: Scene) => void> = {
     }
     cue(t, appear);
     // Le premier répond au besoin écrit ; les autres passent, pour d'autres métiers.
-    t += 2.5;
+    t += 2.4;
     for (const n of playing ? reel.slice(reel.indexOf(turn) + 1) : []) {
-      figure(of(n))!.hidden = false;
-      if (n === reel.at(-1)) figure(of(n))!.classList.add("try");
+      fetchShots(n, n === reel.at(-1));
       cue(t, () => playing && loaded(n) && flip(n));
-      t += 1.7;
+      t += 1.6;
     }
     cue(t + 0.1, () => next(3));
   },
@@ -442,15 +462,15 @@ const scenes: Record<Scene, (before: Scene) => void> = {
     const late = before === 2 ? 0 : 0.3;
     cue(late, () => (stage.classList.add("shown"), hero.go({ screen: 1 }, 40)));
     // Un doigt touche l'écran, le logiciel répond.
-    figure()!.classList.add("try");
-    cue(late + 0.7, () => stage.classList.add("reach"));
+    fetchShots(turn, true);
+    cue(late + 0.6, () => stage.classList.add("reach"));
     const touch = () => {
       if (!loaded(turn, "b") && clock < 6) return cue(clock + 0.2, touch);
       stage.classList.add("tapped");
       wall.wave(0, plan.screen.y!, 0.16, plan.screen.w! - 1, plan.screen.d!);
       cue(clock + 3.2, () => next(4));
     };
-    cue(late + 1.7, touch);
+    cue(late + 1.5, touch);
   },
 
   4() {
@@ -458,13 +478,13 @@ const scenes: Record<Scene, (before: Scene) => void> = {
     label("", "off");
     placeBuds();
     buds.forEach((b, i) =>
-      cue(0.55 + (i ? 0.25 + i * 0.3 : 0), () => {
+      cue(0.5 + (i ? 0.2 + i * 0.26 : 0), () => {
         b.go({ z: H0 + 0.12, light: 0.2 }, 170, 0.5);
         if (i) wall.wave(b.on.x, b.on.y, 0.09);
         grown[i]!.classList.add("lit");
       }),
     );
-    cue(5.8, () => next(5));
+    cue(5.2, () => next(5));
   },
 
   5() {
@@ -478,6 +498,18 @@ const scenes: Record<Scene, (before: Scene) => void> = {
   6() {
     eye.go(plan.sent, 30);
     label(input.value.trim(), "lit");
+    const offer = () => {
+      go.go({ z: H0 + 0.22, light: 0.5 }, 150, 0.6).go({ screen: 1.7 }, 90);
+      hero.go({ light: 0.6, beam: 0.12 }, 20);
+      stage.classList.add("offer");
+    };
+    const others = () => pair.forEach((m) => m.go({ z: H0 + 0.08 }, 150, 0.6));
+    // Le cadre du clavier attend qu'on s'en serve : la touche est déjà la seule allumée.
+    const ready = () => (send.classList.add("quiet"), send.focus({ preventScroll: true }));
+    if (calm.matches) {
+      hero.set({ ...plan.hole, z: H0 + 0.02, grow: 0 });
+      return void (say(6), offer(), others(), cue(0.1, ready));
+    }
     hero.go({ ...plan.hole, z: H0 - 0.16, light: 0, beam: 0, grow: 0 }, 900);
     cue(0.09, () => navigator.vibrate?.(18));
     cue(0.14, () => (hero.go({ z: H0 + 0.02 }, 700), power.go({ on: 0 }, 500), (key.dataset.mode = "off")));
@@ -488,13 +520,9 @@ const scenes: Record<Scene, (before: Scene) => void> = {
       hero.go({ light: 1.1, beam: 0.35 }, 160);
       wall.wave(0, 0, 1.1, plan.hole.w! - 1, 1);
     });
-    cue(1.35, () => {
-      go.go({ z: H0 + 0.22, light: 0.5 }, 150, 0.6).go({ screen: 0.95 }, 90);
-      hero.go({ light: 0.6, beam: 0.12 }, 20);
-      stage.classList.add("offer");
-    });
-    cue(1.6, () => pair.forEach((m) => m.go({ z: H0 + 0.08 }, 150, 0.6)));
-    cue(1.75, () => send.focus({ preventScroll: true }));
+    cue(1.35, offer);
+    cue(1.6, others);
+    cue(1.75, ready);
   },
 };
 
@@ -504,15 +532,18 @@ function next(to: Scene) {
   // Le logiciel n'est pas encore arrivé (réseau lent) : le film l'attend, quelques secondes au plus.
   if (to === 2 && !loaded(turn) && clock < 12) return cue(clock + 0.2, () => next(to));
   if (to >= 5) playing = false;
+  paused = false;
   controls();
   show(to);
 }
 
 function play(on: boolean) {
   playing = on;
+  if (!on) paused = true;
   controls();
-  if (on && scene >= 5) choose(reel[0] ?? 0);
-  if (on && !cues.length) next(scene < 5 ? ((scene + 1) as Scene) : 1);
+  if (on && scene >= 5) (choose(reel[0] ?? 0), figures.forEach((f) => f.classList.remove("past")));
+  // La scène est finie : on passe à la suivante. Sinon, elle s'en charge.
+  if (on && (!cues.length || scene >= 5 || paused)) next(scene < 5 ? ((scene + 1) as Scene) : 1);
   wake();
 }
 
@@ -581,6 +612,7 @@ $("form").addEventListener("submit", (e) => {
   show(6);
   input.blur();
 });
+addEventListener("keydown", () => send.classList.remove("quiet"));
 $("edit").addEventListener("click", () => (show(5), input.focus()));
 
 // Un repère mène à sa scène, et le film s'arrête là.
@@ -591,8 +623,14 @@ for (const b of all(".another"))
     play(false);
     if (scene !== 2) show(2);
     cues = [];
+    label("", "off");
+    hero.go({ ...plan.screen, light: 0.5, beam: 0, grow: 0 }, 60);
     stage.classList.add("shown");
-    flip(turn + 1);
+    const n = (turn + 1) % data.demos.length;
+    fetchShots(n);
+    const swap = () => (loaded(n) || clock > 8 ? flip(n) : cue(clock + 0.1, swap));
+    clock = 0;
+    swap();
     wake();
   });
 
@@ -648,9 +686,10 @@ function tick(dt: number) {
   // Le trou respire, comme la lumière d'un ordinateur en veille ; et l'œil suit la main.
   const { light, beam } = hero.on;
   const { tx, ty } = wall.view;
-  const breath = beam > 0.5 && !calm.matches ? 1 + 0.14 * Math.sin(wall.time * 1.25) : 1;
+  const breath = beam > 0.4 && !calm.matches ? 1 + 0.14 * Math.sin(wall.time * 1.25) : 1;
   Object.assign(hero.on, { light: light * breath, beam: beam * breath });
-  Object.assign(wall.view, { tx: tx + lean.on.x * 0.9, ty: ty - lean.on.y * 0.5 });
+  const far = plan.phone ? 0.25 : 0.9;
+  Object.assign(wall.view, { tx: tx + lean.on.x * far, ty: ty - lean.on.y * far * 0.55 });
   wall.draw();
   place();
   Object.assign(wall.view, { tx, ty });
@@ -658,23 +697,32 @@ function tick(dt: number) {
   return moving || wall.busy || !!writing || cues.length > 0;
 }
 
+/** La dernière taille donnée à chaque élément : la relire obligerait le navigateur à recalculer la page à chaque image. */
+const sizes = new WeakMap<HTMLElement, string>();
+/** Donne une taille à un élément ; faux si elle n'a pas changé. */
+function resize(el: HTMLElement, w: number, h: number) {
+  if (sizes.get(el) === `${w}×${h}`) return false;
+  sizes.set(el, `${w}×${h}`);
+  el.style.width = `${w}px`;
+  el.style.height = `${h}px`;
+  return true;
+}
+
 /** Pose la page sur le mur. */
 function place() {
   const { unit, phone, hole } = plan;
   const [w, h] = [Math.round(hole.w! * 2 * unit), Math.round(2 * unit)];
-  if (key.offsetWidth !== w || key.offsetHeight !== h) {
-    key.style.width = `${w}px`;
-    key.style.height = `${h}px`;
+  if (resize(key, w, h)) {
     key.style.setProperty("--kh", `${h}px`);
     fitLabel();
   }
   if (key.dataset.mode !== "off" || scene === 5 || scene === 1) wall.lay(key, hero.on, w, h);
-  for (const f of figures) if (f.matches(".live,.past")) wall.lay(f, hero.on, ...plan.size);
+  if (stage.classList.contains("shown")) for (const f of figures) if (f.matches(".live,.past")) wall.lay(f, hero.on, ...plan.size);
   const px = unit * 1.15;
   const up = (m: Mover<Key>) => m.on.z > GONE + 0.05;
   marks.forEach((m, i) => up(m) && sized(steps[i]!, m.on, px, phone ? 0.3 : 0.235));
   if (up(plate)) sized($("plate"), plate.on, unit * 1.06, 0.3);
-  if (scene === 4) buds.forEach((b, i) => sized(grown[i]!, b.on, unit, phone ? 0.32 : 0.19));
+  if (scene === 4) buds.forEach((b, i) => sized(grown[i]!, b.on, unit, phone ? 0.32 : 0.17));
   if (scene === 6) {
     sized(send, go.on, px, 0.205, 32);
     after.forEach((el, i) => sized(el, pair[i]!.on, px, phone ? 0.3 : 0.235));
@@ -684,9 +732,7 @@ function place() {
 /** Donne à un élément la taille de sa touche, un texte qui y tient, et sa place. `type` : corps, en part de sa hauteur. */
 function sized(el: HTMLElement, k: Key, px: number, type: number, most = 26) {
   const [a, b] = [Math.round(k.w * 2 * px), Math.round(k.d * 2 * px)];
-  if (el.offsetWidth !== a || el.offsetHeight !== b) {
-    el.style.width = `${a}px`;
-    el.style.height = `${b}px`;
+  if (resize(el, a, b)) {
     const size = Math.min(most, Math.max(13, b * type));
     el.style.fontSize = `${size.toFixed(1)}px`;
     // Largeurs mesurées à plat, sans la perspective.
@@ -701,12 +747,13 @@ function frame(now: number) {
   raf = 0;
   const gap = now - then;
   then = now;
+  if (!rested && gap < 400 && !settled) measure(gap);
   const alive = tick(Math.min(0.05, Math.max(0.001, gap / 1000)));
   rested = alive ? 0 : rested + gap / 1000;
-  if (alive && gap < 400 && !settled) measure(gap);
   // Au repos, le trou respire et propose encore une minute, à petite vitesse, puis l'image se fige.
   if (alive) wake();
   else if (rested < 60 && !calm.matches) setTimeout(wake, 45);
+  else if (scene === 5 && key.dataset.mode === "ghost") label(data.write, "ghost");
 }
 
 /**
@@ -795,14 +842,12 @@ function fromLink() {
   return true;
 }
 addEventListener("hashchange", fromLink);
+calm.addEventListener("change", () => calm.matches && scene < 5 && (play(false), show(scene)));
 
 if (!fromLink()) {
-  if (calm.matches) show(5);
-  else {
-    playing = true;
-    controls();
-    show(1);
-  }
+  playing = !calm.matches;
+  controls();
+  show(1);
 }
 relayout();
 document.fonts?.ready.then(relayout);
