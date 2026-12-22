@@ -1,0 +1,206 @@
+{
+ "examples": [
+  {
+   "key": "planning",
+   "name": "Schedule",
+   "file": "Schedule_wk{w}_v7_FINAL (2).xlsx",
+   "formula": "=IF(B7=\"\",\"?\",VLOOKUP(B7,Sheet3!A:F,4,FALSE))",
+   "tabs": ["wk{w}", "wk{w-1}", "DO NOT TOUCH"],
+   "heading": "TEAM SCHEDULE WEEK {w}",
+   "columns": [
+    ["", "text"],
+    ["Monday {0}", "text"],
+    ["Tuesday {1}", "text"],
+    ["Wednesday {2}", "text"],
+    ["Thursday {3}", "text"],
+    ["Friday {4}", "text"]
+   ],
+   "rows": [
+    ["KARIM", "PORT", "Port", "PORT", "market", "MARKET"],
+    ["Lea", "Mill Ln", "MILL LN", "Mill Ln", "SCHOOL", "school"],
+    ["PAUL", "HOL", "HOL", "MARKET", "market", "MARKET"],
+    ["Sofia", "school", "SCHOOL", "Port", "PORT", "Port"],
+    ["hugo", "MARKET", "market", "SCHOOL", "Mill Ln", "MILL LN"],
+    ["Nadia", "Port", "MILL LN", "Mill Ln", "PORT", "HOL"]
+   ],
+   "colors": {
+    "PORT": "#00b0f0",
+    "Port": "#00b0f0",
+    "MILL LN": "#ffc000",
+    "Mill Ln": "#ffc000",
+    "MARKET": "#b1a0c7",
+    "market": "#b1a0c7",
+    "SCHOOL": "#92d050",
+    "school": "#92d050",
+    "HOL": "#bfbfbf"
+   },
+   "notes": ["⚠ NEVER Karim and Paul together !!!", "ask Sofia", "DO NOT SORT (Paul)", "pw: worksite44"]
+  },
+  {
+   "key": "orders",
+   "name": "Orders",
+   "file": "Orders tracker V3 FINAL (2).xlsx",
+   "formula": "=SUM(E2:E21)+E34",
+   "tabs": ["Orders", "2026", "DO NOT TOUCH"],
+   "columns": [
+    ["No.", "text"],
+    ["Customer", "text"],
+    ["Ordered", "date"],
+    ["Delivery", "date"],
+    ["Amount", "money"],
+    ["Status", "text"]
+   ],
+   "rows": [
+    ["C-231", "Harbour Garage", -9, -2, 2480, "LATE"],
+    ["C-232", "Morin Bakery", -8, 0, 960, "to deliver"],
+    ["C-233", "Market Hotel", -8, 1, 5150, "in progress"],
+    ["C-234", "Town Hall", -7, 2, 1320, "In progress"],
+    ["C-235", "Reed Joinery", -6, 3, 3875, "TO DELIVER"],
+    ["C-236", "Quayside Café", -6, -1, 640, "LATE"],
+    ["C-237", "Park Pharmacy", -5, 6, 4290, "in progress"],
+    ["C-238", "Bridge Bookshop", -4, 7, 1180, "to prepare"],
+    ["C-239", "Leroy & Co", -3, 8, 7600, "to prepare"],
+    ["C-240", "Rosa Florist", -2, 9, 540, "to prepare"],
+    ["C-241", "White Workshop", -1, 13, 2950, "to prepare"],
+    ["C-242", "Central School", 0, 14, 6420, "to prepare"],
+    ["C-230", "Pines Campsite", -12, -5, 740, "delivered"],
+    ["C-229", "Dubois Ltd", -13, -6, 2210, "Delivered"],
+    ["C-228", "Central School", -14, -7, 1090, "delivered"],
+    ["C-227", "Market Hotel", -16, -8, 3340, "delivered"],
+    ["C-226", "Harbour Garage", -18, -9, 1870, "Delivered"],
+    ["C-225", "Quayside Café", -20, -12, 690, "delivered"],
+    ["C-224", "Town Hall", -22, -14, 4480, "delivered"],
+    ["C-223", "Reed Joinery", -25, -16, 2060, "delivered"]
+   ],
+   "colors": {
+    "LATE": "#ff0000",
+    "to deliver": "#ffff00",
+    "TO DELIVER": "#ffff00",
+    "in progress": "#00b0f0",
+    "In progress": "#00b0f0",
+    "to prepare": "#ffc000",
+    "delivered": "#92d050",
+    "Delivered": "#92d050"
+   },
+   "notes": ["chase Quayside Café !!!", "ask Sofia", "DO NOT SORT", "wrong total ???"]
+  },
+  {
+   "key": "stock",
+   "name": "Stock",
+   "file": "STOCK workshop {d}.xlsx",
+   "formula": "=IF(C2<D2,\"!!!\",\"\")",
+   "tabs": ["Stock", "Count", "old"],
+   "columns": [
+    ["Item", "text"],
+    ["Section", "text"],
+    ["Qty", "number"],
+    ["Minimum", "number"],
+    ["Price", "money"]
+   ],
+   "rows": [
+    ["Breaker 16 A", "Electrical", 0, 6, 11.3],
+    ["White silicone", "Glues", 3, 10, 6.9],
+    ["Undercoat 10 L", "Paint", 2, 5, 42],
+    ["Steel screws 4x40", "Fixings", 12, 20, 8.5],
+    ["Masonry bit 8", "Tools", 9, 10, 3.9],
+    ["Cable 2.5 mm 100 m", "Electrical", 5, 4, 89],
+    ["Matt paint 10 L", "Paint", 7, 6, 54],
+    ["Expanding foam", "Glues", 18, 8, 7.4],
+    ["Conduit 20 mm", "Electrical", 22, 10, 24.5],
+    ["Plasterboard", "Boards", 46, 30, 9.8],
+    ["Metal stud 48", "Boards", 64, 40, 3.6],
+    ["Paint roller", "Paint", 15, 10, 5.1],
+    ["Cutting disc 125", "Tools", 31, 20, 2.3],
+    ["Wall plugs 8 mm", "Fixings", 140, 50, 4.2],
+    ["Gloves size 10", "Safety", 24, 15, 2.8],
+    ["White helmet", "Safety", 6, 5, 14]
+   ],
+   "colors": {
+    "Electrical": "#ffc000",
+    "Glues": "#fff2cc",
+    "Paint": "#b1a0c7",
+    "Fixings": "#d9e1f2",
+    "Tools": "#bfbfbf",
+    "Boards": "#e2efda",
+    "Safety": "#92d050"
+   },
+   "notes": ["order BEFORE Friday !!!", "store key: Nadia", "DO NOT SORT", "check prices"]
+  },
+  {
+   "key": "quotes",
+   "name": "Quotes",
+   "file": "Quotes 2026 - Copy.xlsx",
+   "formula": "=COUNTIF(F:F,\"signed\")/COUNTA(F:F)",
+   "tabs": ["Quotes", "To chase ???", "Sheet2"],
+   "columns": [
+    ["Customer", "text"],
+    ["Job", "text"],
+    ["Sent on", "date"],
+    ["Amount", "money"],
+    ["Sales rep", "text"],
+    ["Status", "text"]
+   ],
+   "rows": [
+    ["Market Hotel", "Lobby refurbishment", -21, 18400, "Sofia", "TO CHASE"],
+    ["Town Hall", "Hall roof", -16, 32750, "Hugo", "to chase"],
+    ["Leroy & Co", "Partitions", -12, 6900, "Sofia", "to chase"],
+    ["Quayside Café", "Terrace", -6, 9800, "Hugo", "sent"],
+    ["Park Pharmacy", "Shop window", -5, 12300, "Sofia", "Sent"],
+    ["Bridge Bookshop", "Lighting", -3, 4150, "Nadia", "sent"],
+    ["White Workshop", "Slab", -1, 21600, "Hugo", "sent"],
+    ["Harbour Garage", "Cladding", -24, 15200, "Nadia", "signed"],
+    ["Morin Bakery", "Oven and hood", -28, 27900, "Sofia", "SIGNED"],
+    ["Central School", "Playground shelter", -33, 41000, "Hugo", "signed"],
+    ["Reed Joinery", "Gate", -37, 5600, "Nadia", "signed"],
+    ["Pines Campsite", "Washrooms", -40, 36500, "Sofia", "lost"],
+    ["Dubois Ltd", "Offices", -44, 11700, "Hugo", "lost"]
+   ],
+   "colors": {
+    "TO CHASE": "#ff0000",
+    "to chase": "#ff0000",
+    "sent": "#ffff00",
+    "Sent": "#ffff00",
+    "signed": "#92d050",
+    "SIGNED": "#92d050",
+    "lost": "#bfbfbf"
+   },
+   "notes": ["chase the town hall (3rd time) !!!", "margin ???", "DO NOT SORT", "old rates: see v2"]
+  },
+  {
+   "key": "calls",
+   "name": "Call-outs",
+   "file": "SERVICE CALLS - copy.xlsx",
+   "formula": "=IF(E2=\"\",\"ask Nadia\",E2)",
+   "tabs": ["Calls", "Sheet2 (2)", "old"],
+   "columns": [
+    ["Date", "date"],
+    ["Customer", "text"],
+    ["Problem", "text"],
+    ["Technician", "text"],
+    ["Status", "text"]
+   ],
+   "rows": [
+    [0, "Market Hotel", "Boiler down", "Nadia", "URGENT"],
+    [0, "Morin Bakery", "Cold room", "Hugo", "in progress"],
+    [1, "Harbour Garage", "Stuck door", "Nadia", "to plan"],
+    [1, "Town Hall", "Air conditioning", "Karim", "to plan"],
+    [2, "Park Pharmacy", "Roller shutter", "Hugo", "to plan"],
+    [3, "Central School", "Leak in the canteen", "Karim", "to plan"],
+    [-1, "Quayside Café", "Ice machine", "Nadia", "done"],
+    [-1, "Pines Campsite", "Lift pump", "Hugo", "Done"],
+    [-4, "Leroy & Co", "Alarm", "Karim", "done"],
+    [-5, "Bridge Bookshop", "Lighting", "Nadia", "done"],
+    [-6, "Reed Joinery", "Extraction", "Hugo", "done"],
+    [-7, "White Workshop", "Compressor", "Karim", "done"]
+   ],
+   "colors": {
+    "URGENT": "#ff0000",
+    "to plan": "#ffff00",
+    "in progress": "#00b0f0",
+    "done": "#92d050",
+    "Done": "#92d050"
+   },
+   "notes": ["Nadia off on the 24th !!!", "van at the garage", "DO NOT SORT", "see blue notebook"]
+  }
+ ]
+}

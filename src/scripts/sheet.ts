@@ -1,4 +1,6 @@
 /** Le tableau d'avant : un Excel plein écran, dessiné d'un coup sur un canevas. */
+import type { Classeur } from "./lire";
+
 export interface Cell {
   t: string;
   bg?: string;
@@ -13,8 +15,6 @@ export interface Sheet {
   tabs: string[];
   widths: number[];
   rows: (Cell | undefined)[][];
-  /** La hauteur d'une ligne, si elle doit tomber juste. */
-  high?: number;
 }
 
 const FACE = "Calibri, Carlito, Arial, sans-serif";
@@ -23,13 +23,27 @@ const EDGE = "#c8c8c8";
 
 /** Le bandeau vert a la hauteur de l'en-tête de la page : le nom se pose exactement sur celui du fichier. */
 const BAR = 56;
-/** Où commencent les cases (sous le bandeau, la formule et les lettres), et la hauteur habituelle d'une ligne. */
-export const frame = (W: number) => (W < 700 ? { left: 26, top: BAR + 54, high: 26.5 } : { left: 40, top: BAR + 54, high: 28 });
+/** Où commencent les cases (sous le bandeau, la formule et les lettres), et la hauteur d'une ligne. */
+const frame = (W: number) => (W < 700 ? { left: 26, top: BAR + 54, high: 26.5 } : { left: 40, top: BAR + 54, high: 28 });
+
+/** Une feuille d'un classeur, à partir du coin d'un tableau. */
+export function picture(book: Classeur, page: number, corner: { ligne: number; colonne: number }, W: number): Sheet {
+  const { lignes, largeurs } = book.feuilles[page]!;
+  const rows = lignes.slice(corner.ligne, corner.ligne + 60).map((row) =>
+    row.slice(corner.colonne, corner.colonne + 40).map((c): Cell | undefined => (c.t || c.fond ? { t: c.t, bg: c.fond, ink: c.encre, bold: c.gras } : undefined)),
+  );
+  const phone = W < 700;
+  let widths = largeurs.slice(corner.colonne, corner.colonne + 40).map((n) => Math.min(phone ? 130 : 260, Math.max(phone ? 44 : 70, n * 7 + 8)));
+  // Au téléphone, un tableau à peine trop large se serre un peu : sa dernière colonne est souvent la plus parlante.
+  const used = rows[0]?.findLastIndex((c) => !!c?.t) ?? -1;
+  const [need, room] = [widths.slice(0, used + 1).reduce((a, b) => a + b, 0), W - frame(W).left];
+  if (phone && need > room && need < room * 1.5) widths = widths.map((w) => (w * room) / need);
+  return { file: book.nom, formula: rows[0]?.[0]?.t ?? "", tabs: book.feuilles.filter((f) => !f.cachee).map((f) => f.nom).slice(0, 6), widths: [...widths, phone ? 60 : 90], rows };
+}
 
 /** Dessine le tableau, sur toute la largeur W et la hauteur H. */
 export function paint(canvas: HTMLCanvasElement, W: number, H: number, sheet: Sheet) {
-  const { left, top, high: usual } = frame(W);
-  const high = sheet.high ?? usual;
+  const { left, top, high } = frame(W);
   const edges = [left];
   for (let c = 0; edges.at(-1)! < W; c++) edges.push(edges.at(-1)! + (sheet.widths[c] ?? sheet.widths.at(-1)!));
 

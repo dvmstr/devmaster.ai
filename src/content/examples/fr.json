@@ -1,0 +1,206 @@
+{
+ "examples": [
+  {
+   "key": "planning",
+   "name": "Planning",
+   "file": "Planning_S{w}_v7_FINAL (2).xlsx",
+   "formula": "=SI(B7=\"\";\"?\";RECHERCHEV(B7;Feuil3!A:F;4;FAUX))",
+   "tabs": ["S{w}", "S{w-1}", "NE PAS TOUCHER"],
+   "heading": "PLANNING EQUIPE SEMAINE {w}",
+   "columns": [
+    ["", "text"],
+    ["lundi {0}", "text"],
+    ["mardi {1}", "text"],
+    ["mercredi {2}", "text"],
+    ["jeudi {3}", "text"],
+    ["vendredi {4}", "text"]
+   ],
+   "rows": [
+    ["KARIM", "PORT", "Port", "PORT", "halles", "HALLES"],
+    ["Léa", "Le Goff", "LE GOFF", "Le Goff", "ECOLE", "ecole"],
+    ["PAUL", "CP", "CP", "HALLES", "halles", "HALLES"],
+    ["Sofia", "ecole", "ECOLE", "Port", "PORT", "Port"],
+    ["hugo", "HALLES", "halles", "ECOLE", "Le Goff", "LE GOFF"],
+    ["Nadia", "Port", "LE GOFF", "Le Goff", "PORT", "CP"]
+   ],
+   "colors": {
+    "PORT": "#00b0f0",
+    "Port": "#00b0f0",
+    "LE GOFF": "#ffc000",
+    "Le Goff": "#ffc000",
+    "HALLES": "#b1a0c7",
+    "halles": "#b1a0c7",
+    "ECOLE": "#92d050",
+    "ecole": "#92d050",
+    "CP": "#bfbfbf"
+   },
+   "notes": ["⚠ JAMAIS Karim et Paul ensemble !!!", "voir avec Sofia", "NE PAS TRIER (Paul)", "mdp : chantier44"]
+  },
+  {
+   "key": "orders",
+   "name": "Commandes",
+   "file": "Suivi commandes V3 FINAL (2).xlsx",
+   "formula": "=SOMME(E2:E21)+E34",
+   "tabs": ["Commandes", "2026", "NE PAS TOUCHER"],
+   "columns": [
+    ["N°", "text"],
+    ["Client", "text"],
+    ["Commandé le", "date"],
+    ["Livraison", "date"],
+    ["Montant", "money"],
+    ["Statut", "text"]
+   ],
+   "rows": [
+    ["C-231", "Garage du Port", -9, -2, 2480, "RETARD"],
+    ["C-232", "Boulangerie Morin", -8, 0, 960, "à livrer"],
+    ["C-233", "Hôtel des Halles", -8, 1, 5150, "en cours"],
+    ["C-234", "Mairie", -7, 2, 1320, "En cours"],
+    ["C-235", "Menuiserie Roux", -6, 3, 3875, "A LIVRER"],
+    ["C-236", "Café du Quai", -6, -1, 640, "RETARD"],
+    ["C-237", "Pharmacie du Parc", -5, 6, 4290, "en cours"],
+    ["C-238", "Librairie du Pont", -4, 7, 1180, "à préparer"],
+    ["C-239", "Cabinet Leroy", -3, 8, 7600, "à préparer"],
+    ["C-240", "Fleuriste Rosa", -2, 9, 540, "à préparer"],
+    ["C-241", "Atelier Blanc", -1, 13, 2950, "à préparer"],
+    ["C-242", "École du Centre", 0, 14, 6420, "à préparer"],
+    ["C-230", "Camping des Pins", -12, -5, 740, "livré"],
+    ["C-229", "SARL Dubois", -13, -6, 2210, "Livré"],
+    ["C-228", "École du Centre", -14, -7, 1090, "livré"],
+    ["C-227", "Hôtel des Halles", -16, -8, 3340, "livré"],
+    ["C-226", "Garage du Port", -18, -9, 1870, "Livré"],
+    ["C-225", "Café du Quai", -20, -12, 690, "livré"],
+    ["C-224", "Mairie", -22, -14, 4480, "livré"],
+    ["C-223", "Menuiserie Roux", -25, -16, 2060, "livré"]
+   ],
+   "colors": {
+    "RETARD": "#ff0000",
+    "à livrer": "#ffff00",
+    "A LIVRER": "#ffff00",
+    "en cours": "#00b0f0",
+    "En cours": "#00b0f0",
+    "à préparer": "#ffc000",
+    "livré": "#92d050",
+    "Livré": "#92d050"
+   },
+   "notes": ["relancer Café du Quai !!!", "voir avec Sofia", "NE PAS TRIER", "total faux ???"]
+  },
+  {
+   "key": "stock",
+   "name": "Stock",
+   "file": "STOCK atelier maj {d}.xlsx",
+   "formula": "=SI(C2<D2;\"!!!\";\"\")",
+   "tabs": ["Stock", "Inventaire", "vieux"],
+   "columns": [
+    ["Article", "text"],
+    ["Rayon", "text"],
+    ["Qté", "number"],
+    ["Seuil mini", "number"],
+    ["Prix", "money"]
+   ],
+   "rows": [
+    ["Disjoncteur 16 A", "Électricité", 0, 6, 11.3],
+    ["Joint silicone blanc", "Colles", 3, 10, 6.9],
+    ["Sous-couche 10 L", "Peinture", 2, 5, 42],
+    ["Vis inox 4x40", "Visserie", 12, 20, 8.5],
+    ["Foret béton 8", "Outils", 9, 10, 3.9],
+    ["Câble 3G2,5 100 m", "Électricité", 5, 4, 89],
+    ["Peinture mate 10 L", "Peinture", 7, 6, 54],
+    ["Mousse expansive", "Colles", 18, 8, 7.4],
+    ["Gaine 20 mm", "Électricité", 22, 10, 24.5],
+    ["Plaque BA13", "Plaques", 46, 30, 9.8],
+    ["Rail 48", "Plaques", 64, 40, 3.6],
+    ["Rouleau laqueur", "Peinture", 15, 10, 5.1],
+    ["Disque 125 mm", "Outils", 31, 20, 2.3],
+    ["Chevilles 8 mm", "Visserie", 140, 50, 4.2],
+    ["Gants taille 10", "Sécurité", 24, 15, 2.8],
+    ["Casque blanc", "Sécurité", 6, 5, 14]
+   ],
+   "colors": {
+    "Électricité": "#ffc000",
+    "Colles": "#fff2cc",
+    "Peinture": "#b1a0c7",
+    "Visserie": "#d9e1f2",
+    "Outils": "#bfbfbf",
+    "Plaques": "#e2efda",
+    "Sécurité": "#92d050"
+   },
+   "notes": ["commander AVANT vendredi !!!", "clé du local : Nadia", "NE PAS TRIER", "prix à revoir"]
+  },
+  {
+   "key": "quotes",
+   "name": "Devis",
+   "file": "Devis 2026 - Copie.xlsx",
+   "formula": "=NB.SI(F:F;\"signé\")/NBVAL(F:F)",
+   "tabs": ["Devis", "Relances ???", "Feuil2"],
+   "columns": [
+    ["Client", "text"],
+    ["Objet", "text"],
+    ["Envoyé le", "date"],
+    ["Montant", "money"],
+    ["Commercial", "text"],
+    ["Statut", "text"]
+   ],
+   "rows": [
+    ["Hôtel des Halles", "Rénovation du hall", -21, 18400, "Sofia", "A RELANCER"],
+    ["Mairie", "Toiture de la salle", -16, 32750, "Hugo", "à relancer"],
+    ["Cabinet Leroy", "Cloisons", -12, 6900, "Sofia", "à relancer"],
+    ["Café du Quai", "Terrasse", -6, 9800, "Hugo", "envoyé"],
+    ["Pharmacie du Parc", "Vitrine", -5, 12300, "Sofia", "Envoyé"],
+    ["Librairie du Pont", "Éclairage", -3, 4150, "Nadia", "envoyé"],
+    ["Atelier Blanc", "Dalle", -1, 21600, "Hugo", "envoyé"],
+    ["Garage du Port", "Bardage", -24, 15200, "Nadia", "signé"],
+    ["Boulangerie Morin", "Four et hotte", -28, 27900, "Sofia", "SIGNÉ"],
+    ["École du Centre", "Préau", -33, 41000, "Hugo", "signé"],
+    ["Menuiserie Roux", "Portail", -37, 5600, "Nadia", "signé"],
+    ["Camping des Pins", "Sanitaires", -40, 36500, "Sofia", "perdu"],
+    ["SARL Dubois", "Bureaux", -44, 11700, "Hugo", "perdu"]
+   ],
+   "colors": {
+    "A RELANCER": "#ff0000",
+    "à relancer": "#ff0000",
+    "envoyé": "#ffff00",
+    "Envoyé": "#ffff00",
+    "signé": "#92d050",
+    "SIGNÉ": "#92d050",
+    "perdu": "#bfbfbf"
+   },
+   "notes": ["relancer la mairie (3e fois) !!!", "marge ???", "NE PAS TRIER", "ancien tarif : voir v2"]
+  },
+  {
+   "key": "calls",
+   "name": "Interventions",
+   "file": "INTERVENTIONS sav - copie.xlsx",
+   "formula": "=SI(E2=\"\";\"voir Nadia\";E2)",
+   "tabs": ["SAV", "Feuil2 (2)", "vieux"],
+   "columns": [
+    ["Date", "date"],
+    ["Client", "text"],
+    ["Panne", "text"],
+    ["Technicien", "text"],
+    ["Statut", "text"]
+   ],
+   "rows": [
+    [0, "Hôtel des Halles", "Chaudière à l'arrêt", "Nadia", "URGENT"],
+    [0, "Boulangerie Morin", "Chambre froide", "Hugo", "en cours"],
+    [1, "Garage du Port", "Porte bloquée", "Nadia", "à planifier"],
+    [1, "Mairie", "Climatisation", "Karim", "à planifier"],
+    [2, "Pharmacie du Parc", "Rideau métallique", "Hugo", "à planifier"],
+    [3, "École du Centre", "Fuite au réfectoire", "Karim", "à planifier"],
+    [-1, "Café du Quai", "Machine à glaçons", "Nadia", "fait"],
+    [-1, "Camping des Pins", "Pompe de relevage", "Hugo", "Fait"],
+    [-4, "Cabinet Leroy", "Alarme", "Karim", "fait"],
+    [-5, "Librairie du Pont", "Éclairage", "Nadia", "fait"],
+    [-6, "Menuiserie Roux", "Aspiration", "Hugo", "fait"],
+    [-7, "Atelier Blanc", "Compresseur", "Karim", "fait"]
+   ],
+   "colors": {
+    "URGENT": "#ff0000",
+    "à planifier": "#ffff00",
+    "en cours": "#00b0f0",
+    "fait": "#92d050",
+    "Fait": "#92d050"
+   },
+   "notes": ["Nadia en congé le 24 !!!", "camion au garage", "NE PAS TRIER", "voir cahier bleu"]
+  }
+ ]
+}

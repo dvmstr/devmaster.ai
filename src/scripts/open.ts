@@ -1,32 +1,20 @@
 /**
- * Le fichier du visiteur, lu et compris sur son appareil : rien n'est envoyé. Chargé seulement quand on en a besoin.
+ * Un Excel, compris, et l'application qu'on en fait. Le fichier d'un visiteur est lu ici, sur son appareil : rien n'est
+ * envoyé. Chargé après la page, avec le lecteur et la mini-appli.
  */
-import { comprendre } from "./comprendre";
+import { drawing, workbook, type Example } from "./examples";
+import { comprendre, type Liste, type Planning } from "./comprendre";
 import { Illisible, lire } from "./lire";
-import type { Cell, Sheet } from "./sheet";
-import { board, list, type Words } from "./views";
+import { picture, type Sheet } from "./sheet";
 
-export { Illisible };
+export { mount } from "./app";
 
-/** `colors` : pour nos exemples, écrits sans couleur, celle de certains mots. */
-export async function open(file: File, words: Words, lang: string, toast: (t: string) => void, colors?: Record<string, string>): Promise<{ el: HTMLElement; sheet: Sheet }> {
-  const book = await lire(await file.arrayBuffer(), file.name, lang);
-  if (colors) book.feuilles[0]!.lignes.forEach((row, r) => row.forEach((c) => Object.assign(c, { fond: r ? colors[c.t] : "#d9e1f2", gras: !r })));
-  const data = comprendre(book);
-  if (!data) throw new Illisible("vide");
-  const el = data.vue === "planning" ? board(data) : list(data, words, lang, toast);
-
-  // Son tableau, tel qu'il le connaît, à partir de ses en-têtes.
-  const page = book.feuilles[data.feuille]!;
-  const { ligne: top, colonne: left } = data.coin;
-  const cell = (c: { t: string; fond?: string; encre?: string; gras?: boolean }): Cell | undefined => (c.t || c.fond ? { t: c.t, bg: c.fond, ink: c.encre, bold: c.gras } : undefined);
-  const phone = innerWidth < 700;
-  const sheet: Sheet = {
-    file: file.name,
-    formula: page.lignes[top]?.[left]?.t ?? "",
-    tabs: book.feuilles.filter((f) => !f.cachee).map((f) => f.nom).slice(0, 6),
-    widths: Array.from({ length: 40 }, (_, c) => Math.min(phone ? 130 : 260, Math.max(phone ? 58 : 70, (page.largeurs[left + c] ?? 11) * 7 + 6))),
-    rows: page.lignes.slice(top, top + 60).map((row) => row.slice(left, left + 40).map(cell)),
-  };
-  return { el, sheet };
+export async function read(source: Example | File, lang: string, W: number): Promise<{ content: Liste | Planning; picture: Sheet }> {
+  const example = "key" in source ? source : undefined;
+  // Avant de le charger en mémoire : une vidéo déposée par erreur n'y entre pas.
+  if (source instanceof File && source.size > 20 * 2 ** 20) throw new Illisible("trop-gros");
+  const book = example ? workbook(example, lang) : await lire(await (source as File).arrayBuffer(), (source as File).name, lang);
+  const content = comprendre(book);
+  if (!content) throw new Illisible("vide");
+  return { content, picture: example ? drawing(example, lang, W) : picture(book, content.feuille, content.coin, W) };
 }

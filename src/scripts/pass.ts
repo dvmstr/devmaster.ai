@@ -81,7 +81,7 @@ export class Pass {
   }
   /** Le visiteur est pressé : on finit tout de suite, sans couper. */
   finish() {
-    if (this.at === 0 || this.held) return;
+    if (this.at === 0 || this.held || this.hurried) return;
     this.hurried = true;
     const from = this.at;
     void this.run(420, (u) => leg(from, 0, 0, 0, u));
@@ -112,6 +112,7 @@ export class Pass {
     this.held = true;
     this.way = undefined;
     const drag = (m: PointerEvent) => {
+      if (m.pointerId !== e.pointerId) return;
       const dt = Math.max(1, m.timeStamp - time) / 1000;
       // Plafonnée : deux mouvements dans la même milliseconde donneraient une vitesse absurde.
       speed = Math.max(-2400, Math.min(900, (speed + (m.clientY - y) / dt) / 2));
@@ -119,10 +120,14 @@ export class Pass {
       this.at = Math.min(this.full, Math.max(0, y - grip));
       this.wake();
     };
-    const drop = () => {
-      name.removeEventListener("pointermove", drag);
+    const drop = (u: PointerEvent) => {
+      if (u.pointerId !== e.pointerId) return;
+      off.abort();
       this.held = false;
+      if (this.at === 0 && !root.classList.contains("passing")) return;
       const from = this.at;
+      // Arrêté avant d'être lâché : il n'a plus d'élan.
+      if (u.timeStamp - time > 80) speed = 0;
       const pulled = y - e.clientY;
       if (from < 5 && Math.abs(pulled) < 5) return void (this.land(), far());
       if (pulled > 40 && from + speed * 0.12 > this.full * 0.62 && far()) return;
@@ -137,9 +142,10 @@ export class Pass {
       };
       this.wake();
     };
+    const off = new AbortController();
     name.setPointerCapture(e.pointerId);
-    name.addEventListener("pointermove", drag);
-    for (const end of ["pointerup", "pointercancel"] as const) name.addEventListener(end, drop, { once: true });
+    name.addEventListener("pointermove", drag, { signal: off.signal });
+    for (const end of ["pointerup", "pointercancel"] as const) name.addEventListener(end, drop, { signal: off.signal });
   }
 
   private wake() {
@@ -195,6 +201,7 @@ export class Pass {
   }
   /** Fini : on ne voit plus que la page. */
   land() {
+    this.held = false;
     cancelAnimationFrame(this.frame);
     [this.frame, this.at, this.way] = [0, 0, undefined];
     for (const f of this.folds) [f.t, f.v] = [1, 0];

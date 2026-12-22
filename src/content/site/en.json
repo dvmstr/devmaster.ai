@@ -9,14 +9,13 @@
     "client": "Client area"
   },
   "hero": {
-    "title": ["Your ", "spreadsheet", " becomes software."],
-    "text": ["Custom-made for your business.", "You try it before you sign."],
+    "title": ["Your ", "spreadsheet", " becomes custom software."],
+    "offer": "You try it before you sign.",
     "replay": "Another spreadsheet"
   },
-  "go": {
-    "label": "Try it with my spreadsheet",
-    "write": "Write to us",
-    "message": "Hello Devmaster, I would like to talk about software for my business."
+  "files": {
+    "label": "Pick a spreadsheet",
+    "yours": "Yours"
   },
   "choose": {
     "title": "And with yours?",
@@ -25,61 +24,15 @@
     "photo": "On paper? Send us a photo",
     "message": "Hello Devmaster, here is our spreadsheet:"
   },
-  "more": [
-    {
-      "file": "Orders tracker V3 FINAL (2).xlsx",
-      "formula": "=SUM(D2:D9)+D14",
-      "tabs": ["Orders", "2026", "DO NOT TOUCH"],
-      "rows": [
-        ["No.", "Customer", "Delivery", "Amount", "Status"],
-        ["C-208", "Harbour Garage", "{d4}", "£2,480.00", "LATE"],
-        ["C-209", "Morin Bakery", "{d7}", "£960.00", "to deliver"],
-        ["C-210", "Market Hotel", "{d8}", "£5,150.00", "in progress"],
-        ["C-211", "Town Hall", "{d9}", "£1,320.00", "In progress"],
-        ["C-212", "Reed Joinery", "{d9}", "£3,875.00", "to deliver"],
-        ["C-207", "Pines Campsite", "{d1}", "£740.00", "delivered"],
-        ["C-206", "Dubois Ltd", "{d1}", "£2,210.00", "Delivered"],
-        ["C-205", "Central School", "{d0}", "£1,090.00", "delivered"]
-      ],
-      "colors": {
-        "LATE": "#ff0000",
-        "to deliver": "#ffff00",
-        "in progress": "#00b0f0",
-        "In progress": "#00b0f0",
-        "delivered": "#92d050",
-        "Delivered": "#92d050"
-      }
-    },
-    {
-      "file": "SERVICE CALLS - copy.xlsx",
-      "formula": "=IF(E2=\"\",\"ask Nadia\",E2)",
-      "tabs": ["Calls", "Sheet2 (2)", "old"],
-      "rows": [
-        ["Date", "Customer", "Problem", "Technician", "Status"],
-        ["{d3}", "Market Hotel", "Boiler", "Nadia", "URGENT"],
-        ["{d3}", "Mrs Leroy", "Leak", "Hugo", "in progress"],
-        ["{d4}", "Harbour Garage", "Stuck door", "Nadia", "to plan"],
-        ["{d4}", "Town Hall", "Air conditioning", "Hugo", "to plan"],
-        ["{d2}", "Central School", "Alarm", "Nadia", "done"],
-        ["{d2}", "Mr Small", "Radiator", "Hugo", "Done"],
-        ["{d1}", "Pines Campsite", "Pump", "Nadia", "done"]
-      ],
-      "colors": {
-        "in progress": "#00b0f0",
-        "URGENT": "#ff0000",
-        "to plan": "#ffff00",
-        "done": "#92d050",
-        "Done": "#92d050"
-      }
-    }
-  ],
-  "yours": {
-    "title": "This was your spreadsheet.",
-    "text": ["Done right here, in a second.", "Imagine what we’d build together."],
-    "talk": "Build it for real",
-    "again": "Another file",
-    "message": "Hello Devmaster, I tried it with my file “{file}”. Shall we talk?",
-    "subject": "Our spreadsheet deserves better"
+  "yours": "This was your spreadsheet.",
+  "talk": {
+    "label": "Let’s talk about yours",
+    "title": "Let’s talk about yours.",
+    "text": "We start with an audit.\nThen a first version, to try before you sign.",
+    "whatsapp": "WhatsApp",
+    "mail": "Email",
+    "message": "Hello Devmaster, I would like to talk about software for my business.",
+    "subject": "Software for my business"
   },
   "app": {
     "search": "Search",
@@ -94,61 +47,8 @@
     "protege": "This file is password‑protected.",
     "vide": "This file is empty.",
     "casse": "This file won’t open. Send it to us, we’ll take a look.",
-    "trop-gros": "This file is too big for this page. Send it to us."
-  },
-  "sheet": {
-    "file": "Schedule_wk{w}_v7_FINAL (2).xlsx",
-    "formula": "=IF(B7=\"\",\"?\",VLOOKUP(B7,Sheet3!A:F,4,FALSE))",
-    "tabs": ["wk{w}", "wk{w-1}", "wk{w-2} (2)", "DO NOT TOUCH"],
-    "heading": "TEAM SCHEDULE WEEK {w}",
-    "days": ["monday {0}", "TUES", "wed {2}/{m}", "thursday", "FRI {4}"],
-    "short": ["Mon", "Tue", "Wed", "Thu", "Fri"],
-    "team": [
-      ["KARIM", "Karim", "Karim has been told."],
-      ["lea", "Lea", "Lea has been told."],
-      ["Paul (temp)", "Paul", "Paul has been told."]
-    ],
-    "places": {
-      "p": "Port",
-      "l": "Mill Ln",
-      "h": "Market",
-      "e": "School",
-      "o": "Holiday"
-    },
-    "plan": ["ppphh", "lllee", "oohhh"],
-    "cells": [
-      ["PORT", "Port", "\"", "MARKET", "market"],
-      ["MILL LN", "same", "ML", "school", "SCHOOL"],
-      ["HOL", "HOL", "Market ??", "market", "MARKET"]
-    ],
-    "closed": "BANK HOL",
-    "rule": {
-      "note": "⚠ NEVER Karim and Paul together !!!",
-      "label": "Never Karim and Paul together",
-      "told": "Karim and Lea have been told.",
-      "no": "Karim and Paul? Never."
-    },
-    "notes": [
-      [-5, 0, "TOTAL H", "b"],
-      [-5, 1, "38", "b"],
-      [-5, 2, "41", "b"],
-      [-5, 3, "#VALUE!", "br"],
-      [-5, 4, "35", "b"],
-      [-5, 5, "39.5", "b"],
-      [-4, 1, "check with Sofia", "y"],
-      [-1, -1, "VAN", "b"],
-      [0, -1, "Kangoo", ""],
-      [1, -1, "Transit (dead)", "r"],
-      [2, -1, "on foot ???", "i"],
-      [3, 0, "Sofia (sick)", "i"],
-      [3, 3, "temp ???", "r"],
-      [6, 0, "DO NOT SORT (Paul)", ""],
-      [7, 3, "free", "y"],
-      [8, 1, "van → garage", "y"],
-      [9, 0, "old schedule: see v5", "i"],
-      [10, 4, "=B7", ""],
-      [12, 0, "pw: worksite44", "i"]
-    ]
+    "trop-gros": "This file is too big for this page. Send it to us.",
+    "reseau": "No connection. Try again in a moment."
   },
   "footer": {
     "legal": "Legal notice",

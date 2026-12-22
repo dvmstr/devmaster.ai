@@ -6,30 +6,24 @@ import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Loc
 import { SITE } from "../../lib/site";
 
 /*
- * Un seul écran, une seule idée : « C'était un Excel. » La page s'ouvre sur un planning Excel plein écran ; le nom
- * « Devmaster » passe dessus, et laisse derrière lui le logiciel posé ci-dessous (src/scripts/home.ts). Puis le visiteur
- * ouvre le sien, et la page fait pareil avec son fichier, sur son appareil. Sans JavaScript, tout se lit et tous les liens
- * marchent.
+ * Un seul écran : un Excel entre, un logiciel en sort. La page s'ouvre sur un Excel plein écran ; le nom « Devmaster » passe
+ * dessus, et laisse derrière lui la mini-appli qu'on en fait (src/scripts/home.ts). On en choisit un autre, puis on ouvre le
+ * sien, lu sur l'appareil. Sans JavaScript, la phrase et les contacts restent.
  */
 export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: Locale };
-const entry = await getEntry("site", locale);
-if (!entry) throw new Error(`Contenu manquant : src/content/site/${locale}.json`);
+const [entry, shelf] = await Promise.all([getEntry("site", locale), getEntry("examples", locale)]);
+if (!entry || !shelf) throw new Error(`Contenu manquant : src/content/site/${locale}.json ou src/content/examples/${locale}.json`);
 const t = entry.data;
+const { examples } = shelf.data;
 const chinese = locale === "zh";
 
 // En Chine, WhatsApp n'est pas accessible : la page chinoise écrit par e-mail.
-const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(t.yours.subject)}`;
+const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(t.talk.subject)}`;
 const send = chinese ? `${mailto}&body=` : `${SITE.whatsappUrl}?text=`;
 const away = chinese ? {} : { target: "_blank", rel: "noopener" };
 const phone = locale === "fr" ? "07 67 49 62 67" : "+33 7 67 49 62 67";
 const languages = LOCALES.filter((l) => l !== locale);
-
-/** Les affectations du planning : une suite de cases identiques, sur la même ligne, n'en fait qu'une. */
-type Place = keyof typeof t.sheet.places;
-const jobs = t.sheet.plan.flatMap((line, r) =>
-  [...line.matchAll(/([plheo])\1*/g)].map((m) => ({ k: m[1] as Place, r, c: m.index, n: m[0].length })),
-);
 
 const url = new URL(localePath(locale, "/"), SITE.url).href;
 const orgId = `${SITE.url}/#organization`;
@@ -58,9 +52,7 @@ const jsonLd = [
 ---
 
 <Base locale={locale} path="/" {...t.meta} jsonLd={jsonLd}>
-  <script type="application/json" id="data" is:inline set:html={JSON.stringify({
-    sheet: t.sheet, more: t.more, yours: t.yours, app: t.app, errors: t.errors, send,
-  }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ examples, yours: t.yours, app: t.app, errors: t.errors }).replaceAll("<", "\\u003c")} />
 
   <div id="stage">
     <header>
@@ -71,25 +63,14 @@ const jsonLd = [
     </header>
 
     <main>
-      <h1>{t.hero.title[0]}<button type="button" id="replay" title={t.hero.replay}>{t.hero.title[1]}</button>{t.hero.title[2]}</h1>
-      <p class="lead">{t.hero.text.map((s) => <span>{s}</span>)}</p>
-
-      <section id="app" aria-label={t.app.label}>
-        <div class="week">
-          {t.sheet.short.map((d, c) => <span class="day" data-c={c}>{d}</span>)}
-          {t.sheet.team.map(([, name], r) => <span class="who" data-r={r}>{name}</span>)}
-          {jobs.map(({ k, r, c, n }) => (
-            <button type="button" class="job" data-k={k} data-r={r} data-c={c} data-n={n}><span>{t.sheet.places[k]}</span></button>
-          ))}
-        </div>
-        <label class="rule"><span>{t.sheet.rule.label}</span><input type="checkbox" role="switch" id="rule" /></label>
-        <p id="toast" role="status"></p>
-      </section>
-
-      <div class="act">
-        <button type="button" class="go" id="go">{t.go.label}</button>
-        <a class="again" href={send + encodeURIComponent(t.go.message)} {...away}>{t.go.write}</a>
+      <h1>{t.hero.title[0]}<button type="button" title={t.hero.replay}>{t.hero.title[1]}</button>{t.hero.title[2]}</h1>
+      <p class="lead">{t.hero.offer}</p>
+      <section id="app" tabindex="-1"></section>
+      <div id="files" role="group" aria-label={t.files.label}>
+        {examples.map((x, i) => <button type="button" aria-pressed={i ? "false" : "true"}>{x.name}</button>)}
+        <a id="yours" href="#choose" role="button">{t.files.yours}</a>
       </div>
+      <div class="act"><a class="go" id="go" href={send + encodeURIComponent(t.talk.message)} {...away}>{t.talk.label}</a></div>
     </main>
 
     <div id="before" aria-hidden="true"><canvas></canvas></div>
@@ -101,8 +82,14 @@ const jsonLd = [
     <label class="go"><input type="file" id="file" accept=".xlsx,.xlsm,.csv,.tsv,.xls,.ods,.numbers" /><span>{t.choose.open}</span></label>
     <p>{t.choose.safe}</p>
     <p id="wrong" role="alert"></p>
+    <div class="other"><a href={send + encodeURIComponent(t.choose.message)} {...away}>{t.choose.photo}</a></div>
+  </dialog>
+
+  <dialog id="talk" aria-labelledby="talk-title">
+    <h2 id="talk-title" tabindex="-1" autofocus>{t.talk.title}</h2>
+    <p>{t.talk.text}</p>
+    {!chinese && <a class="go" href={send + encodeURIComponent(t.talk.message)} {...away}>{t.talk.whatsapp}</a>}
     <div class="other">
-      <a href={send + encodeURIComponent(t.choose.message)} {...away}>{t.choose.photo}</a>
       <a href={`tel:${SITE.phone}`}>{phone}</a>
       <a href={mailto}>{SITE.email}</a>
     </div>
@@ -223,81 +210,95 @@ const jsonLd = [
     transform: scaleX(0);
   }
 
-  /* ---------- La phrase, le logiciel, le bouton ---------- */
+  /* ---------- La phrase, la mini-appli, les Excel au choix, le bouton ---------- */
   main {
     display: flex;
     flex-direction: column;
     align-items: center;
     height: 100%;
-    /* 34 : la ligne de base du nom. */
-    padding: 34px 22px 0;
+    padding: 72px 22px clamp(18px, 3.6svh, 30px);
     text-align: center;
   }
-  /* Ce qui reste de hauteur se partage entre le haut et le bas. */
-  main::before,
-  main::after {
-    content: "";
-    flex: 102 1 0;
-  }
-  main::after {
-    flex-grow: 63;
-  }
-  /* Les fractions de corps retirées sont le blanc que la police ajoute au-dessus des capitales et sous la ligne de base. */
   h1 {
-    margin-top: -0.157em;
     font-size: var(--title);
     font-weight: 600;
-    line-height: 1.04;
+    line-height: 1.06;
     letter-spacing: var(--tight);
     text-wrap: balance;
   }
-  /* « Excel » se touche : le tableau revient, et c'en est un autre. */
-  #replay {
+  /* « Excel » se touche : un autre arrive. */
+  h1 :global(button) {
     padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
   }
   .lead {
-    margin-top: calc(var(--near) - 0.156 * var(--title) - 0.327 * var(--text));
+    margin-top: 0.55em;
     color: var(--soft);
     font-size: var(--text);
     line-height: 1.38;
   }
-  /* Une phrase par ligne. */
-  .lead > span {
-    display: block;
-    text-wrap: balance;
-  }
-  :is(h1, .lead):lang(zh) {
-    /* La seconde moitié du « 。 » est vide : elle sort de la mesure. */
-    margin-right: -0.5em;
+  h1:lang(zh) {
     word-break: keep-all;
   }
   #app {
     position: relative;
     isolation: isolate;
+    flex: 1 1 0;
     width: 100%;
-    margin-top: calc(var(--far) - 0.327 * var(--text) - var(--head) / 2 + 5px);
+    min-height: 0;
+    margin-top: clamp(10px, 2.6svh, 24px);
+    outline: 0;
     text-align: left;
   }
-  .act {
+  #files {
     display: flex;
+    gap: 4px;
+    max-width: 100%;
+    margin-top: clamp(8px, 2svh, 18px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #files > * {
     flex: none;
-    flex-direction: column;
-    align-items: center;
-    margin-top: calc(var(--far) - (var(--row) - var(--switch)) / 2);
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 36px;
+    cursor: pointer;
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  #files :is([aria-pressed="true"], :hover) {
+    color: var(--ink);
+  }
+  #files [aria-pressed="true"] {
+    background: var(--off);
+    font-weight: 600;
+  }
+  #yours {
+    color: var(--cyan) !important;
+  }
+  .act {
+    flex: none;
+    margin-top: clamp(10px, 2.2svh, 20px);
   }
   :global(.go) {
     display: grid;
     place-items: center;
-    height: var(--go);
-    padding: 0 calc(var(--go) / 2);
+    height: 48px;
+    padding: 0 25px;
     border: 0;
     border-radius: 99px;
     background: var(--ink);
     color: #000;
-    font-size: calc(var(--go) * 0.375);
+    font-size: 18px;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -309,50 +310,6 @@ const jsonLd = [
   }
   :global(.go:active) {
     transform: scale(0.965);
-  }
-  /* L'autre porte, plus discrète. */
-  main :global(.again) {
-    margin: 2px 0 -12px;
-    padding: 0 12px;
-    border: 0;
-    background: none;
-    color: var(--soft);
-    font-size: 18px;
-    line-height: 44px;
-    cursor: pointer;
-  }
-  main :global(.again:hover) {
-    color: var(--ink);
-  }
-
-  /* ---------- Un autre Excel, ou celui du visiteur : l'application prend toute la place ---------- */
-  .full {
-    justify-content: center;
-    padding: 64px 22px clamp(16px, 3.4svh, 40px);
-  }
-  .full::before,
-  .full::after {
-    content: none;
-  }
-  .full h1 {
-    margin-top: 0;
-    font-size: calc(var(--title) * 0.82);
-  }
-  .full .lead {
-    margin-top: 0.6em;
-  }
-  .full #app {
-    flex: 1 1 0;
-    min-height: 0;
-    margin-top: clamp(10px, 3svh, 24px);
-  }
-  /* Un planning n'a que ses lignes : la page se centre sur lui, comme sur l'accueil. */
-  .full #app:has(:global(.week)) {
-    display: flex;
-    flex: 0 1 auto;
-  }
-  .full .act {
-    margin-top: clamp(14px, 3.6svh, 34px);
   }
 
   /* ---------- Le passage (src/scripts/pass.ts) : l'Excel, et la lumière qui suit son bord ---------- */
@@ -400,6 +357,10 @@ const jsonLd = [
       linear-gradient(90deg, #22d3ee, #d8fbff 50%, #22d3ee) 0 0 / 100% 2px no-repeat,
       radial-gradient(75% 100% at 50% 0, rgb(34 211 238 / 0.42), transparent) 0 2px no-repeat;
   }
+  /* On ne touche pas à ce qu'on ne voit pas encore. */
+  :global(.passing) main {
+    pointer-events: none;
+  }
   /* Le script prend la main avant le premier affichage ; s'il n'arrive pas, la page se montre seule. */
   @media (scripting: enabled) {
     :global(html:not(.ready)) #stage > * {
@@ -421,11 +382,11 @@ const jsonLd = [
       opacity 0.3s,
       color 0.6s;
   }
-  :global(body:has(#choose[open])) :is(main, footer, header a) {
+  :global(body:has(dialog[open])) :is(main, footer, header a) {
     opacity: 0;
     transition-duration: 0.12s;
   }
-  #choose {
+  dialog {
     inset: 0;
     width: 100%;
     max-width: none;
@@ -440,16 +401,17 @@ const jsonLd = [
     color: var(--ink);
     text-align: center;
   }
-  #choose[open] {
+  dialog[open] {
     display: grid;
+    place-content: center;
     place-content: safe center;
     justify-items: center;
   }
-  #choose::backdrop {
+  dialog::backdrop {
     background: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    #choose[open] {
+    dialog[open] {
       animation: ask 0.45s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
     @keyframes ask {
@@ -466,21 +428,21 @@ const jsonLd = [
     letter-spacing: var(--tight);
     outline: 0;
   }
-  #choose .go {
+  dialog .go {
     position: relative;
     margin-top: clamp(16px, 4svh, 32px);
   }
-  #choose .go:has(:focus-visible) {
+  dialog .go:has(:focus-visible) {
     outline: 2px solid var(--cyan);
     outline-offset: 3px;
   }
-  #choose input {
+  dialog input {
     position: absolute;
     inset: 0;
     opacity: 0;
     cursor: pointer;
   }
-  #choose p {
+  dialog p {
     max-width: 21em;
     margin-top: clamp(12px, 2.4svh, 18px);
     color: var(--soft);
@@ -536,48 +498,12 @@ const jsonLd = [
     gap: 22px;
   }
 
-  @media (max-width: 350px) {
-    main:not(.full) {
-      padding-inline: 18px;
+  @media (min-width: 700px) {
+    main {
+      padding-top: clamp(64px, 11svh, 110px);
     }
-    header a {
-      right: 7px;
-    }
-  }
-
-  /* ---------- Ordinateur, tablette : une colonne, aussi large que sa plus longue ligne ---------- */
-  @media (min-width: 700px) and (min-height: 520px), (min-width: 700px) and (max-aspect-ratio: 13/10) {
-    main:not(.full) {
-      display: grid;
-      grid-template: minmax(0, 102fr) repeat(4, auto) minmax(0, 63fr) / max-content;
-      justify-content: center;
-      justify-items: center;
-    }
-    :is(h1, .lead) {
-      white-space: nowrap;
-    }
-    /* Le point final tire le titre vers la gauche : on lui rend la moitié. */
-    h1:lang(fr) {
-      padding-left: 0.1em;
-    }
-    .lead > span {
-      display: inline;
-    }
-    .lead:not(:lang(zh)) > span + span::before {
-      content: " ";
-    }
-    main:not(.full) #app {
-      width: 0;
-      min-width: 100%;
-    }
-    .full {
-      padding-bottom: clamp(16px, 5svh, 72px);
-    }
-    .full #app {
-      max-width: calc(var(--text) * 34.7);
-    }
-    .other a {
-      line-height: 46px;
+    #app {
+      max-width: 720px;
     }
   }
   /* Assez de place : tout tient dans l'écran, les mentions dans un coin. */
@@ -593,51 +519,6 @@ const jsonLd = [
     }
     footer * {
       pointer-events: auto;
-    }
-  }
-
-  /* ---------- Téléphone couché : le texte à gauche, le logiciel à droite, sous le nom ---------- */
-  @media (max-height: 519px) and (min-aspect-ratio: 13/10) {
-    #stage {
-      min-height: 300px;
-    }
-    main {
-      display: grid !important;
-      grid-template: minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr) calc(50% + 46px);
-      gap: 0 34px;
-      padding: 54px max(22px, env(safe-area-inset-right)) 16px max(22px, env(safe-area-inset-left)) !important;
-      text-align: left;
-    }
-    main::before,
-    main::after {
-      content: none;
-    }
-    h1 {
-      align-self: end;
-      /* Le C, rond, dépasse un peu pour paraître aligné sur le L. */
-      margin: 0 0 0 -0.035em !important;
-      font-size: clamp(23px, 4.1vw, 38px) !important;
-    }
-    .lead {
-      margin-top: 10px !important;
-      font-size: 15.5px;
-    }
-    #app {
-      grid-area: 1 / 2 / 4 / 3;
-      align-self: stretch;
-      margin: 0 !important;
-      contain: size;
-    }
-    .act {
-      align-items: flex-start;
-      align-self: start;
-      margin-top: 16px !important;
-    }
-    main :global(.again) {
-      margin-left: -12px;
-    }
-    footer {
-      padding-top: 18px;
     }
   }
 </style>

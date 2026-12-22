@@ -9,14 +9,13 @@
     "client": "Espace client"
   },
   "hero": {
-    "title": ["Votre ", "Excel", " devient un logiciel."],
-    "text": ["Sur mesure, pour votre entreprise.", "Vous l’essayez avant de signer."],
+    "title": ["Votre ", "Excel", " devient un logiciel sur mesure."],
+    "offer": "Vous l’essayez avant de signer.",
     "replay": "Un autre Excel"
   },
-  "go": {
-    "label": "Essayer avec mon Excel",
-    "write": "Nous écrire",
-    "message": "Bonjour Devmaster, j’aimerais parler d’un logiciel pour mon entreprise."
+  "files": {
+    "label": "Choisissez un Excel",
+    "yours": "Le vôtre"
   },
   "choose": {
     "title": "Et avec le vôtre ?",
@@ -25,61 +24,15 @@
     "photo": "Un cahier ? Envoyez‑nous une photo",
     "message": "Bonjour Devmaster, voici notre tableau :"
   },
-  "more": [
-    {
-      "file": "Suivi commandes V3 FINAL (2).xlsx",
-      "formula": "=SOMME(D2:D9)+D14",
-      "tabs": ["Commandes", "2026", "NE PAS TOUCHER"],
-      "rows": [
-        ["N°", "Client", "Livraison", "Montant", "Statut"],
-        ["C-208", "Garage du Port", "{d4}", "2 480,00 €", "RETARD"],
-        ["C-209", "Boulangerie Morin", "{d7}", "960,00 €", "à livrer"],
-        ["C-210", "Hôtel des Halles", "{d8}", "5 150,00 €", "en cours"],
-        ["C-211", "Mairie", "{d9}", "1 320,00 €", "En cours"],
-        ["C-212", "Menuiserie Roux", "{d9}", "3 875,00 €", "à livrer"],
-        ["C-207", "Camping des Pins", "{d1}", "740,00 €", "livré"],
-        ["C-206", "SARL Dubois", "{d1}", "2 210,00 €", "Livré"],
-        ["C-205", "École du Centre", "{d0}", "1 090,00 €", "livré"]
-      ],
-      "colors": {
-        "RETARD": "#ff0000",
-        "à livrer": "#ffff00",
-        "en cours": "#00b0f0",
-        "En cours": "#00b0f0",
-        "livré": "#92d050",
-        "Livré": "#92d050"
-      }
-    },
-    {
-      "file": "INTERVENTIONS sav - copie.xlsx",
-      "formula": "=SI(E2=\"\";\"voir Nadia\";E2)",
-      "tabs": ["SAV", "Feuil2 (2)", "vieux"],
-      "rows": [
-        ["Date", "Client", "Panne", "Technicien", "Statut"],
-        ["{d3}", "Hôtel des Halles", "Chaudière", "Nadia", "URGENT"],
-        ["{d3}", "Mme Leroy", "Fuite", "Hugo", "en cours"],
-        ["{d4}", "Garage du Port", "Porte bloquée", "Nadia", "à planifier"],
-        ["{d4}", "Mairie", "Climatisation", "Hugo", "à planifier"],
-        ["{d2}", "École du Centre", "Alarme", "Nadia", "fait"],
-        ["{d2}", "M. Petit", "Radiateur", "Hugo", "Fait"],
-        ["{d1}", "Camping des Pins", "Pompe", "Nadia", "fait"]
-      ],
-      "colors": {
-        "en cours": "#00b0f0",
-        "URGENT": "#ff0000",
-        "à planifier": "#ffff00",
-        "fait": "#92d050",
-        "Fait": "#92d050"
-      }
-    }
-  ],
-  "yours": {
-    "title": "C’était votre Excel.",
-    "text": ["Fait ici, en une seconde.", "Imaginez ce qu’on en fait ensemble."],
-    "talk": "Le construire pour de vrai",
-    "again": "Un autre fichier",
-    "message": "Bonjour Devmaster, j’ai essayé avec mon fichier « {file} ». On en parle ?",
-    "subject": "Notre Excel mérite mieux"
+  "yours": "C’était votre Excel.",
+  "talk": {
+    "label": "Parlons du vôtre",
+    "title": "Parlons du vôtre.",
+    "text": "On commence par un audit.\nPuis une première version, à essayer avant de signer.",
+    "whatsapp": "WhatsApp",
+    "mail": "E-mail",
+    "message": "Bonjour Devmaster, j’aimerais parler d’un logiciel pour mon entreprise.",
+    "subject": "Un logiciel pour mon entreprise"
   },
   "app": {
     "search": "Rechercher",
@@ -94,61 +47,8 @@
     "protege": "Ce fichier est protégé par un mot de passe.",
     "vide": "Ce fichier est vide.",
     "casse": "Ce fichier ne s’ouvre pas. Envoyez‑le‑nous, on regarde.",
-    "trop-gros": "Ce fichier est trop gros pour cette page. Envoyez‑le‑nous."
-  },
-  "sheet": {
-    "file": "Planning_S{w}_v7_FINAL (2).xlsx",
-    "formula": "=SI(B7=\"\";\"?\";RECHERCHEV(B7;Feuil3!A:F;4;FAUX))",
-    "tabs": ["S{w}", "S{w-1}", "S{w-2} (2)", "NE PAS TOUCHER"],
-    "heading": "PLANNING EQUIPE SEMAINE {w}",
-    "days": ["lundi {0}", "MARDI", "mer {2}/{m}", "jeudi", "VEN {4}"],
-    "short": ["lun.", "mar.", "mer.", "jeu.", "ven."],
-    "team": [
-      ["KARIM", "Karim", "Karim est prévenu."],
-      ["lea", "Léa", "Léa est prévenue."],
-      ["Paul (int.)", "Paul", "Paul est prévenu."]
-    ],
-    "places": {
-      "p": "Port",
-      "l": "Le Goff",
-      "h": "Halles",
-      "e": "École",
-      "o": "Congés"
-    },
-    "plan": ["ppphh", "lllee", "oohhh"],
-    "cells": [
-      ["PORT", "Port", "\"", "HALLES", "halles"],
-      ["LE GOFF", "idem", "LG", "ecole", "ECOLE"],
-      ["CP", "CP", "Halles ??", "halles", "HALLES"]
-    ],
-    "closed": "FERIE",
-    "rule": {
-      "note": "⚠ JAMAIS Karim et Paul ensemble !!!",
-      "label": "Jamais Karim et Paul ensemble",
-      "told": "Karim et Léa sont prévenus.",
-      "no": "Karim et Paul ? Jamais."
-    },
-    "notes": [
-      [-5, 0, "TOTAL H", "b"],
-      [-5, 1, "38", "b"],
-      [-5, 2, "41", "b"],
-      [-5, 3, "#VALEUR!", "br"],
-      [-5, 4, "35", "b"],
-      [-5, 5, "39,5", "b"],
-      [-4, 1, "voir avec Sofia", "y"],
-      [-1, -1, "CAMION", "b"],
-      [0, -1, "Kangoo", ""],
-      [1, -1, "Trafic (HS)", "r"],
-      [2, -1, "à pied ???", "i"],
-      [3, 0, "Sofia (arrêt)", "i"],
-      [3, 3, "interim ???", "r"],
-      [6, 0, "NE PAS TRIER (Paul)", ""],
-      [7, 3, "dispo", "y"],
-      [8, 1, "camion → garage", "y"],
-      [9, 0, "ancien planning : voir v5", "i"],
-      [10, 4, "=B7", ""],
-      [12, 0, "mdp : chantier44", "i"]
-    ]
+    "trop-gros": "Ce fichier est trop gros pour cette page. Envoyez‑le‑nous.",
+    "reseau": "Pas de réseau. Réessayez dans un instant."
   },
   "footer": {
     "legal": "Mentions légales",
