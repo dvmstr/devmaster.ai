@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "Devmaster · Logiciel sur mesure et automatisation IA pour les PME",
-    "description": "Dites-nous ce qui vous fait perdre du temps. Devmaster crée le logiciel sur mesure qui s’en charge, et le dévoile devant vous, en direct.",
+    "description": "Dites-nous où vous perdez du temps. Devmaster crée le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avant de signer.",
     "ogTitle": "Essayez votre logiciel avant de signer.",
-    "ogDescription": "Dites-nous ce qui vous fait perdre du temps. Nous créons le logiciel sur mesure qui s’en charge, et nous le dévoilons devant vous, en direct."
+    "ogDescription": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous."
   },
   "header": {
-    "signIn": "Se connecter",
+    "signIn": "Espace client",
     "languages": "Langue"
   },
   "hero": {
@@ -15,10 +15,11 @@
       "votre logiciel",
       "avant de signer."
     ],
-    "lead": "Dites-nous ce qui vous fait perdre du temps. Nous créons le logiciel sur mesure qui s’en charge, et nous le dévoilons devant vous, en direct."
+    "lead": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous.",
+    "short": "Le logiciel sur mesure, créé pour vous."
   },
   "field": {
-    "label": "Qu’est-ce qui vous fait perdre du temps ?",
+    "label": "Où perdez-vous du temps ?",
     "send": "Envoyer",
     "sendOn": "Envoyer sur WhatsApp",
     "mail": "Envoyer par e-mail",
@@ -27,11 +28,11 @@
   },
   "stage": {
     "examples": "Exemples de logiciels construits par Devmaster",
-    "note": "Projet réel, données fictives",
+    "note": "Exemple réel, données fictives",
     "pause": "Mettre en pause",
     "play": "Reprendre",
     "next": "Dévoiler un autre logiciel",
-    "yoursPhrase": "Et vous, qu’est-ce qui vous fait perdre du temps ?",
+    "yoursPhrase": "Et vous, où perdez-vous du temps ?",
     "yours": [
       "Ici, le vôtre.",
       "Il ne manque que vos mots."
@@ -43,14 +44,14 @@
   },
   "phrases": {
     "escale": "Quatre hôtels, et tout passe par des messages.",
-    "nuvaxo": "Nos plans de bâtiments dorment dans des classeurs.",
+    "nuvaxo": "Nos plans dorment dans des classeurs.",
     "cadence": "Chaque devis me prend une soirée.",
     "organza": "Organiser un mariage, c’est trente onglets ouverts.",
     "equerre": "On redessine les mêmes plans, encore et encore.",
     "unison": "À l’usine, les problèmes remontent trop tard."
   },
   "footer": {
-    "trust": "Vos données restent à vous. Le code aussi, si vous partez.",
+    "trust": "Vos données restent à vous. Si vous partez, vous emportez le code.",
     "legal": "Mentions légales"
   },
   "notFound": {

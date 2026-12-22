@@ -14,7 +14,9 @@ const site = defineCollection({
     meta: z.object({ title: text, description: text, ogTitle: text, ogDescription: text }),
     header: z.object({ signIn: text, languages: text }),
     /** Le titre, ligne par ligne. */
-    hero: z.object({ title: z.array(text).min(1), lead: text }),
+    hero: z.object({ title: z.array(text).min(1), lead: text,
+      /** À la place de `lead`, sur les petits écrans. */
+      short: text }),
     field: z.object({ label: text, send: text, sendOn: text, mail: text, mailSubject: text, defaultMessage: text }),
     stage: z.object({
       examples: text, note: text, pause: text, play: text, next: text, yoursPhrase: text,

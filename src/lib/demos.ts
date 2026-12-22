@@ -31,7 +31,7 @@ async function read(): Promise<ShowcaseDemo[]> {
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const parsed = z.object({ demos: z.array(demo) }).safeParse(await res.json());
   if (!parsed.success) throw new Error(`${url}: unexpected answer (${parsed.error.issues[0]?.message ?? "invalid"})`);
-  if (parsed.data.demos.length === 0) throw new Error(`${url}: no demo marked « Afficher sur devmaster.ai »`);
+  if (!parsed.data.demos.some((d) => d.image)) throw new Error(`${url}: no demo with a visual marked « Afficher sur devmaster.ai »`);
   return parsed.data.demos;
 }
 

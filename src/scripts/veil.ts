@@ -26,6 +26,7 @@ interface Parts {
 }
 
 const HALF_WIDTH = 0.8;
+const HALF_HEIGHT = 0.5;
 const THICKNESS = 0.028;
 const EYE = 5.2;
 const PITCH = 0.045;
@@ -58,14 +59,17 @@ const RAIL_Z = [-THICKNESS - 0.004, 0.004, THICKNESS + 0.012];
 
 /* ------------------------------------------------------------------ Nuanceurs */
 
-const HEAD = "#version 300 es\nprecision highp float;";
+const HEAD = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+const float HALF_HEIGHT = ${HALF_HEIGHT.toFixed(3)};`;
 /** Points du tissu affiché : trois fois plus fin que le tissu simulé. */
 const FINE_X = (NX - 1) * 3 + 1;
 const FINE_Y = (NY - 1) * 3 + 1;
 
 /** Surface lissée (B-splines cubiques) à partir des points simulés, rangés dans une texture. */
 const CLOTH_VERTEX = `${HEAD}
-uniform sampler2D points; uniform mat4 camera; uniform float halfHeight; uniform bool mask;
+uniform sampler2D points; uniform mat4 camera; uniform bool mask;
 out vec3 p, n; out vec2 uv; out float curve;
 vec4 at(ivec2 i){ return texelFetch(points, clamp(i, ivec2(0), ivec2(${NX - 1}, ${NY - 1})), 0); }
 vec4 basis(float x){ float y = x*x, z = y*x; return vec4(1.-3.*x+3.*y-z, 4.-6.*y+3.*z, 1.+3.*x+3.*y-3.*z, z) / 6.; }
@@ -81,13 +85,13 @@ void main(){
     q += r * by[j]; u += e * by[j]; v += r * dy[j];
   }
   p = q.xyz; curve = q.w; n = cross(v.xyz, u.xyz); uv = s;
-  gl_Position = mask ? vec4(p.x, p.y / (halfHeight * 1.25), 0, 1) : camera * vec4(p, 1);
+  gl_Position = mask ? vec4(p.x, p.y / (HALF_HEIGHT * 1.25), 0, 1) : camera * vec4(p, 1);
 }`;
 
 /** Satin noir : reflet principal, liseré froid à droite, lueur à gauche, creux assombris. */
 const CLOTH_FRAGMENT = `${HEAD}
 in vec3 p, n; in vec2 uv; in float curve;
-uniform vec3 eye, lamp; uniform vec2 fade; uniform float halfHeight; uniform bool mask;
+uniform vec3 eye, lamp; uniform vec2 fade; uniform bool mask;
 out vec4 color;
 float hash(vec2 q){ return fract(sin(dot(q, vec2(12.99, 78.23))) * 43758.5); }
 float noise(vec2 q){
@@ -108,11 +112,11 @@ void main(){
   vec3 c = vec3(.96, .98, 1.) * (pow(a, 9.) * .12 + pow(a, 34.) * .34 + pow(a, 160.) * .22);
   c += vec3(.55, .86, 1.) * (pow(r, 12.) * .2 + pow(r, 60.) * .25) + vec3(.8, .9, 1.) * pow(s, 14.) * .13;
   c += vec3(.5, .6, .68) * pow(1. - facing, 3.) * .16 + vec3(.012, .013, .015);
-  c *= hollow * hollow * smoothstep(-halfHeight - .02, -halfHeight + .05, p.y) * smoothstep(-1.2, -.88, p.x);
+  c *= hollow * hollow * smoothstep(-HALF_HEIGHT - .02, -HALF_HEIGHT + .05, p.y) * smoothstep(-1.1, -.85, p.x);
   c *= 1. - smoothstep(fade.x, fade.y, gl_FragCoord.y);
   c *= .92 + .08 * hash(floor(uv * vec2(26, 26)));
   // L'écran transparaît à peine là où la soie est tendue face à nous.
-  float sheer = .085 * pow(facing, 3.) * step(abs(p.x), .8) * step(abs(p.y), halfHeight);
+  float sheer = .085 * pow(facing, 3.) * step(abs(p.x), .8) * step(abs(p.y), HALF_HEIGHT);
   c = c / (1. + c * .35) + (hash(gl_FragCoord.xy) - .5) / 255.;
   color = vec4(max(c, 0.), 1. - sheer);
 }`;
@@ -125,7 +129,7 @@ void main(){ p = a; n = b; gl_Position = camera * vec4(a, 1); }`;
 /** Le chant et le verre de l'écran. Au centre, le canvas reste transparent : l'image de la page est dessous. */
 const SLAB_FRAGMENT = `${HEAD}
 in vec3 p, n;
-uniform sampler2D shade; uniform vec3 eye, lamp; uniform float halfHeight, veiled;
+uniform sampler2D shade; uniform vec3 eye, lamp; uniform float veiled;
 out vec4 color;
 float box(vec2 q, vec2 b, float r){ q = abs(q) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 void main(){
@@ -137,20 +141,20 @@ void main(){
     color = vec4(c * .8, 1);
     return;
   }
-  float d = box(p.xy, vec2(.8, halfHeight), .026), w = fwidth(d), g = box(p.xy, vec2(.812, halfHeight + .012), .036);
+  float d = box(p.xy, vec2(.8, HALF_HEIGHT), .026), w = fwidth(d), g = box(p.xy, vec2(.812, HALF_HEIGHT + .012), .036);
   if (g > 0.) discard;
   // L'ombre douce du voile sur l'écran.
   float k = 0.;
   if (veiled > 0.) for (int i = 0; i < 32; i++) {
     float f = float(i) + .5, r = sqrt(f / 32.) * .12, a = f * 2.4;
     vec2 q = p.xy + vec2(-.035, .045) + r * vec2(cos(a), sin(a));
-    k += texture(shade, vec2(q.x, q.y / (halfHeight * 1.25)) * .5 + .5).r;
+    k += texture(shade, vec2(q.x, q.y / (HALF_HEIGHT * 1.25)) * .5 + .5).r;
   }
   k = min(k / 32. * .7, .7);
   float bezel = smoothstep(-w, w, d), rim = smoothstep(-.0035, -.001, g);
   vec2 q = p.xy - vec2(lamp.x * .25, 0);
   float glass = pow(max(H.z, 0.), 420.) * .05 + smoothstep(0., .5, q.x * .8 + q.y * .6 + .1) * .022;
-  vec3 c = mix(vec3(glass), vec3(.012) + rim * vec3(.3, .34, .37) * (.45 + .55 * smoothstep(-halfHeight, halfHeight, p.y)), bezel);
+  vec3 c = mix(vec3(glass), vec3(.012) + rim * vec3(.3, .34, .37) * (.45 + .55 * smoothstep(-HALF_HEIGHT, HALF_HEIGHT, p.y)), bezel);
   color = vec4(c, mix(k, 1., bezel));
 }`;
 
@@ -160,12 +164,18 @@ type Phase = "rest" | "lift" | "gone" | "fall";
 
 /** `null` si WebGL 2 manque : la page garde alors son image, sans voile. */
 export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Parts): Veil | null {
-  const context = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "high-performance" });
+  const context = canvas.getContext("webgl2", {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: true,
+    powerPreference: "high-performance",
+    // Sans vraie carte graphique, le voile saccaderait : mieux vaut la page immobile.
+    failIfMajorPerformanceCaveat: true,
+  });
   if (!context) return null;
   const gl = context;
 
   /* ---------- Caméra ---------- */
-  let halfHeight = 0.5;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -198,9 +208,9 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
     }
     // La même projection, écrite en matrix3d, pour l'image et son reflet au sol.
     const u = (2 * HALF_WIDTH) / slabWidth;
-    const v = (2 * halfHeight) / slabHeight;
+    const v = (2 * HALF_HEIGHT) / slabHeight;
     for (const [element, sign] of [[slab, 1], [floor, -1]] as const) {
-      const top = sign > 0 ? halfHeight : -3 * halfHeight - 0.03;
+      const top = sign > 0 ? HALF_HEIGHT : -3 * HALF_HEIGHT - 0.03;
       const row = (r: number[]) => [r[0]! * u, -sign * r[1]! * v, -HALF_WIDTH * r[0]! + top * r[1]! + THICKNESS * r[2]! + r[3]!];
       const [x, y, w] = [row(SX), row(SY), row(W)];
       element.style.transform = `matrix3d(${x[0]},${y[0]},0,${w[0]},${x[1]},${y[1]},0,${w[1]},0,0,1,0,${x[2]},${y[2]},0,${w[2]})`;
@@ -208,25 +218,21 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
   }
 
   function layout() {
+    if (broken) return;
     const page = canvas.parentElement!.getBoundingClientRect();
     width = page.width;
     height = page.height;
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    // Net jusqu'à l'écran Retina ; au-delà de 6 millions de pixels, on ménage la mémoire.
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / (width * height)));
     const area = stage.getBoundingClientRect();
     const upright = tall();
-    const wanted = upright ? 0.6 : 0.5;
-    if (wanted !== halfHeight) {
-      halfHeight = wanted;
-      drape();
-      frameMesh();
-    }
     yaw = upright ? -0.2 : -0.24;
-    const room = upright ? area.width * 0.99 : Math.min(area.width * 0.97, (area.height * 0.9 * HALF_WIDTH) / halfHeight);
-    scale = Math.min(room / 1.6, (area.height * 0.92) / (2 * halfHeight));
+    const room = upright ? area.width * 0.99 : Math.min(area.width * 0.97, (area.height * 0.9 * HALF_WIDTH) / HALF_HEIGHT);
+    scale = Math.min(room / 1.6, (area.height * 0.92) / (2 * HALF_HEIGHT));
     centerX = area.left - page.left + area.width / 2 + (upright ? 0 : area.width * 0.01);
     centerY = area.top - page.top + area.height / 2;
     slabWidth = Math.round(scale * 1.62);
-    slabHeight = Math.round((slabWidth * halfHeight) / HALF_WIDTH);
+    slabHeight = Math.round((slabWidth * HALF_HEIGHT) / HALF_WIDTH);
     for (const element of [slab, floor]) {
       element.style.width = `${slabWidth}px`;
       element.style.height = `${slabHeight}px`;
@@ -234,9 +240,15 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
     }
     const { bottom, soft } = above();
     fade = [height - bottom - soft, height - bottom + soft * 0.8];
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    aim();
+    // Changer la taille d'un canvas l'efface : seulement si besoin, et on redessine aussitôt.
+    const [w, h] = [Math.round(width * dpr), Math.round(height * dpr)];
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    idle = 0;
+    if (warmup > 0) aim();
+    else draw(1);
     wake();
   }
 
@@ -246,7 +258,7 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
   const before = new Float64Array(N * 3);
   const held = new Uint8Array(NX);
   const HAND = railX(GRIP);
-  let rowGap = 0.032;
+  const rowGap = (2 * HALF_HEIGHT + 0.075) / (NY - 3);
   let phase: Phase = "rest";
   let k = 0;
   let idle = 0;
@@ -258,7 +270,6 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
 
   /** Le voile tel qu'il pend, à `up` au-dessus de l'écran : une forme de départ, que la simulation finit. */
   function drape(up = 0, speed = 0, ahead = 0) {
-    rowGap = (2 * halfHeight + 0.075) / (NY - 3);
     for (let j = 0; j < NY; j++)
       for (let i = 0; i < NX; i++) {
         const n = j * NX + i;
@@ -266,7 +277,7 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
         const over = Math.max(0, Math.abs(x) - HALF_WIDTH);
         const down = j * rowGap;
         now[n * 4] = railX(i) - Math.sign(x) * over * 0.55;
-        now[n * 4 + 1] = Math.max(-halfHeight - 0.02, halfHeight + 0.024 - Math.max(0, down - rowGap * 2) - over * 0.8) + up;
+        now[n * 4 + 1] = Math.max(-HALF_HEIGHT - 0.02, HALF_HEIGHT + 0.024 - Math.max(0, down - rowGap * 2) - over * 0.8) + up;
         now[n * 4 + 2] =
           (j < 3 ? RAIL_Z[j]! : THICKNESS + 0.016) + over * 0.35 * Math.sin(down * 5 + x * 9) + 0.007 * (Math.sin(x * 17 + 1) + Math.sin(x * 29.3 + down * 2)) + ahead;
         before[n * 3] = now[n * 4]!;
@@ -348,7 +359,7 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
           if (!held[i]) continue;
           const a = (j * NX + i) * 4;
           let x = railX(i);
-          let y = halfHeight + SKIN + (j ? 0.012 : 0.006);
+          let y = HALF_HEIGHT + SKIN + (j ? 0.012 : 0.006);
           let z = RAIL_Z[j]!;
           if (phase === "lift") {
             const g = i - GRIP, q = Math.min(1, k / 40);
@@ -414,8 +425,8 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
             now[a + 2] = now[p + 2]! + z * f;
           }
         }
-        if (Math.abs(now[a]!) < HALF_WIDTH + skin && now[a + 1]! < halfHeight + skin && now[a + 2]! < THICKNESS + skin && now[a + 2]! > -0.12) {
-          const front = THICKNESS + skin - now[a + 2]!, top = halfHeight + skin - now[a + 1]!, side = HALF_WIDTH + skin - Math.abs(now[a]!);
+        if (Math.abs(now[a]!) < HALF_WIDTH + skin && now[a + 1]! < HALF_HEIGHT + skin && now[a + 2]! < THICKNESS + skin && now[a + 2]! > -0.12) {
+          const front = THICKNESS + skin - now[a + 2]!, top = HALF_HEIGHT + skin - now[a + 1]!, side = HALF_WIDTH + skin - Math.abs(now[a]!);
           if (top < front && top < side) now[a + 1]! += top;
           else if (side < front) now[a]! += Math.sign(now[a]!) * side;
           else now[a + 2]! += front;
@@ -423,8 +434,8 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
           before[b + 1]! += (now[a + 1]! - before[b + 1]!) * 0.25;
           before[b + 2] = now[a + 2]!;
         }
-        if (now[a + 1]! < -halfHeight - 0.022) {
-          now[a + 1] = -halfHeight - 0.022;
+        if (now[a + 1]! < -HALF_HEIGHT - 0.022) {
+          now[a + 1] = -HALF_HEIGHT - 0.022;
           before[b]! += (now[a]! - before[b]!) * 0.5;
           before[b + 2]! += (now[a + 2]! - before[b + 2]!) * 0.5;
         }
@@ -436,7 +447,7 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
     return out;
   }
   function covered() {
-    for (let i = 8; i < NX - 8; i++) if (now[(N - NX + i) * 4 + 1]! > 0.07 - halfHeight) return false;
+    for (let i = 8; i < NX - 8; i++) if (now[(N - NX + i) * 4 + 1]! > 0.07 - HALF_HEIGHT) return false;
     return true;
   }
 
@@ -508,7 +519,7 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
   function frameMesh() {
     const v: number[] = [];
     const w = HALF_WIDTH + SKIN;
-    const h = halfHeight + SKIN;
+    const h = HALF_HEIGHT + SKIN;
     const r = 0.036;
     const outline: number[][] = [];
     for (let c = 0; c < 4; c++)
@@ -549,7 +560,6 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
       gl.uniformMatrix4fv(u("camera"), false, camera);
       gl.uniform3f(u("eye"), ...eye);
       gl.uniform3f(u("lamp"), tilt.lampX, tilt.lampY, 2.5);
-      gl.uniform1f(u("halfHeight"), halfHeight);
       return u;
     };
     const cloth = () => gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_INT, 0);
@@ -597,7 +607,11 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
   let last = 0;
   let owed = 0;
   let broken = false;
+  /** Le geste en cours, et de quoi l'achever. */
+  let gesture = Promise.resolve();
   let settle: (() => void) | undefined;
+  /** Temps passé, sans répit, sous onze images par seconde : le mouvement n'en vaut plus la peine. */
+  let sluggish = 0;
   /** Pas d'amorce : le tissu trouve sa forme avant d'être montré, sans bloquer le chargement. */
   let warmup = 14;
   const aimAt = { x: 0, y: 0 };
@@ -608,13 +622,13 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
     raf = requestAnimationFrame(frame);
   }
   function move(to: Phase) {
-    return new Promise<void>((done) => {
-      if (broken) return done();
+    gesture = new Promise<void>((done) => {
       settle = done;
       phase = to;
       k = idle = 0;
       wake();
     });
+    return gesture;
   }
   function arrive() {
     const done = settle;
@@ -630,6 +644,8 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
       raf = requestAnimationFrame(frame);
       return;
     }
+    sluggish = last && time - last > 90 ? sluggish + Math.min(time - last, 400) : 0;
+    if (sluggish > 1500) return fail();
     const elapsed = Math.min(34, last ? time - last : STEP);
     last = time;
     let live = false;
@@ -693,12 +709,15 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
     },
     { passive: true },
   );
-  canvas.addEventListener("webglcontextlost", () => {
+  /** La carte graphique a lâché, ou ne suit pas : la page continue sans voile. */
+  function fail() {
+    if (broken) return;
     broken = true;
     canvas.hidden = true;
-    arrive();
     lost();
-  });
+    arrive();
+  }
+  canvas.addEventListener("webglcontextlost", fail);
 
   if (gl.isContextLost()) return null;
   drape();
@@ -707,9 +726,17 @@ export function createVeil({ canvas, slab, floor, stage, above, tall, lost }: Pa
   new ResizeObserver(layout).observe(stage);
   addEventListener("resize", layout);
 
+  // Un geste ne coupe jamais l'autre : il attend sa fin, ou le rejoint s'il est déjà en cours.
   return {
-    lift: () => move("lift"),
-    cover: () => {
+    async lift() {
+      if (phase === "fall") await gesture;
+      if (broken || phase === "gone") return;
+      return phase === "lift" ? gesture : move("lift");
+    },
+    async cover() {
+      if (phase === "lift") await gesture;
+      if (broken || phase === "rest") return;
+      if (phase === "fall") return gesture;
       drape(2.6, 5.2 / FALL, 0.2);
       return move("fall");
     },

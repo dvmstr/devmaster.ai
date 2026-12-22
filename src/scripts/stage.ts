@@ -6,7 +6,7 @@
 import { createVeil, type Veil } from "./veil";
 
 interface Slide {
-  name: string;
+  industry: string;
   phrase: string;
   avif: string;
   webp: string;
@@ -35,8 +35,8 @@ const dock = $<HTMLFormElement>("dock");
 const toggle = $<HTMLButtonElement>("toggle");
 const next = $<HTMLButtonElement>("next");
 
-/** Après tant de logiciels, le voile reste posé, pour le visiteur. */
-const YOURS_EVERY = 3;
+/** Après tant de logiciels, le voile reste posé, pour le visiteur : dès le premier, puis tous les trois. */
+let untilYours = 1;
 const READING = 5200;
 
 /* ------------------------------------------------------------------ Le temps */
@@ -46,7 +46,10 @@ let turn = 0;
 let index = 0;
 let seen = 0;
 let paused = false;
+/** « Suivant » a été demandé : ce qui est en cours s'abrège, puis on enchaîne. */
 let skip = false;
+/** Le prochain logiciel dévoilé l'est à la demande du visiteur : on l'annonce aux lecteurs d'écran. */
+let asked = false;
 let waiting = false;
 let wake: (() => void) | undefined;
 
@@ -55,11 +58,10 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const held = () => paused || document.hidden || document.activeElement === need || need.value !== "";
 /** Laisse le temps de lire, puis attend que rien ne retienne la scène. « Suivant » passe outre. */
 async function linger(ms: number) {
-  skip = false;
-  await Promise.race([wait(ms), new Promise<void>((done) => (wake = done))]);
+  if (!skip) await Promise.race([wait(ms), new Promise<void>((done) => (wake = done))]);
   waiting = true;
   while (held() && !skip) await new Promise<void>((done) => (wake = done));
-  waiting = false;
+  waiting = skip = false;
   wake = undefined;
 }
 const nudge = () => {
@@ -100,6 +102,9 @@ function place(img: HTMLImageElement) {
 /** Sous le voile, plus rien : ce qui vient n'existe pas encore. */
 const empty = () => [slab, floor].forEach((element) => element.replaceChildren());
 function say([strong, soft]: readonly [string, string]) {
+  if (!caption) return;
+  if (asked) $("status").textContent = `${strong}. ${soft}`;
+  asked = false;
   caption.firstElementChild!.textContent = strong;
   caption.lastElementChild!.textContent = soft;
   delete caption.dataset.off;
@@ -109,10 +114,12 @@ const hush = () => (caption.dataset.off = "");
 async function type(phrase: string, alive: () => boolean) {
   const pace = /[\u3400-\u9fff]/.test(phrase) ? 80 : 27;
   page.dataset.ghost = "";
-  for (let i = 1; i <= phrase.length && alive(); i++) {
+  for (let i = 1; i <= phrase.length && alive() && !skip; i++) {
     ghost.textContent = phrase.slice(0, i);
     await wait(pace * (0.6 + Math.random() * 0.8) + (/[,，:]/.test(phrase[i - 1]!) ? 140 : 0));
   }
+  if (alive()) ghost.textContent = phrase;
+  skip = false;
 }
 function untype() {
   ghost.textContent = "";
@@ -125,10 +132,12 @@ function untype() {
 async function play(veil: Veil) {
   const me = ++turn;
   const alive = () => me === turn;
+  skip = false;
 
   while (alive()) {
-    if (seen === YOURS_EVERY) {
+    if (seen === untilYours) {
       seen = 0;
+      untilYours = 3;
       await type(data.phrase, alive);
       if (!alive()) return;
       say(data.yours);
@@ -151,10 +160,11 @@ async function play(veil: Veil) {
     }
     place(img);
     await wait(60);
+    if (!alive()) return;
     setTimeout(() => alive() && (page.dataset.lit = ""), 700);
     await veil.lift();
     if (!alive()) return;
-    say([slide.name, data.note]);
+    say([slide.industry, data.note]);
     seen++;
     void picture(index).catch(() => null);
     await wait(900);
@@ -173,21 +183,24 @@ async function play(veil: Veil) {
 /** Sans voile (animations réduites, pas de WebGL) : un logiciel à la fois, au rythme du visiteur. */
 function still() {
   turn++;
+  untype();
   page.dataset.state = "static";
+  page.dataset.still = "";
   delete page.dataset.lit;
   for (const element of [slab, floor]) element.removeAttribute("style");
   toggle.hidden = true;
   next.hidden = slides.length < 2;
   const put = async (i: number) => {
     const img = await picture(i).catch(() => null);
-    if (!img) return;
+    if (!img || i !== index) return;
     place(img);
-    say([slides[i]!.name, data.note]);
-    page.dataset.ghost = "";
-    ghost.textContent = slides[i]!.phrase;
+    say([slides[i]!.industry, data.note]);
   };
   void put((index = 0));
-  next.onclick = () => void put((index = (index + 1) % slides.length));
+  next.onclick = () => {
+    asked = true;
+    void put((index = (index + 1) % slides.length));
+  };
 }
 
 /* ------------------------------------------------------------------ Le champ */
@@ -197,7 +210,8 @@ filled();
 need.addEventListener("input", filled);
 need.addEventListener("blur", () => setTimeout(nudge, 200));
 need.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+  // 229 : Entrée qui valide un mot chinois dans Safari, pas l'envoi.
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
     e.preventDefault();
     dock.requestSubmit();
   }
@@ -211,18 +225,17 @@ const mailto = () => `${mail.href.split("?")[0]}?subject=${encodeURIComponent(da
 let veil: Veil | null = null;
 /** Le message est parti : le voile retombe sur le logiciel à venir. */
 async function thank() {
-  turn++;
+  const me = ++turn;
   untype();
   $("status").textContent = data.done.join(" ");
-  if (veil && page.dataset.state === "live") {
-    if ("lit" in page.dataset) {
-      delete page.dataset.lit;
-      await veil.cover();
-    }
-    empty();
-    page.dataset.state = "done";
-  }
   say(data.done);
+  if (!veil || page.dataset.state !== "live") return;
+  delete page.dataset.lit;
+  await veil.cover();
+  // Entre-temps, le visiteur a pu repartir, ou la carte graphique lâcher.
+  if (me !== turn || page.dataset.state !== "live") return;
+  empty();
+  page.dataset.state = "done";
 }
 
 mail.addEventListener("click", () => {
@@ -282,8 +295,9 @@ if (first) {
         $("status").textContent = "";
         hush();
         void play(stageVeil);
+        return;
       }
-      skip = true;
+      asked = skip = true;
       wake?.();
     };
     void play(stageVeil);

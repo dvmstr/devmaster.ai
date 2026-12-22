@@ -1,24 +1,25 @@
 {
   "meta": {
     "title": "Devmaster · Custom software and AI automation for growing companies",
-    "description": "Tell us what wastes your time. Devmaster builds the custom software that takes care of it, and unveils it in front of you, live.",
+    "description": "Tell us what’s eating up your time. Devmaster builds custom software to take care of it, and you try it live before you sign.",
     "ogTitle": "Try your software before you sign.",
-    "ogDescription": "Tell us what wastes your time. We build the custom software that takes care of it, and unveil it in front of you, live."
+    "ogDescription": "Tell us what’s eating up your time. We build custom software to take care of it, then you try it live, with us."
   },
   "header": {
-    "signIn": "Sign in",
+    "signIn": "Client login",
     "languages": "Language"
   },
   "hero": {
     "title": [
-      "Try your",
-      "software",
+      "Try",
+      "your software",
       "before you sign."
     ],
-    "lead": "Tell us what wastes your time. We build the custom software that takes care of it, and unveil it in front of you, live."
+    "lead": "Tell us what’s eating up your time. We build custom software to take care of it, then you try it live, with us.",
+    "short": "Custom software, built for you."
   },
   "field": {
-    "label": "What wastes your time?",
+    "label": "What’s eating up your time?",
     "send": "Send",
     "sendOn": "Send on WhatsApp",
     "mail": "Send by email",
@@ -27,30 +28,30 @@
   },
   "stage": {
     "examples": "Examples of software built by Devmaster",
-    "note": "Real project, fictional data",
+    "note": "Real example, fictional data",
     "pause": "Pause",
     "play": "Resume",
     "next": "Unveil another one",
-    "yoursPhrase": "And you, what wastes your time?",
+    "yoursPhrase": "And you? What’s eating up your time?",
     "yours": [
       "Yours goes here.",
-      "All it needs is your words."
+      "Just tell us what you need."
     ],
     "done": [
       "Talk soon.",
-      "Send the message, we’ll take it from there."
+      "Send the message and we’ll take it from there."
     ]
   },
   "phrases": {
-    "escale": "Four hotels, and everything runs on messages.",
-    "nuvaxo": "Our building plans are asleep in binders.",
+    "escale": "Four hotels, all run by text message.",
+    "nuvaxo": "Our building plans are buried in binders.",
     "cadence": "Every quote costs me an evening.",
     "organza": "Planning a wedding means thirty open tabs.",
-    "equerre": "We redraw the same plans, over and over.",
-    "unison": "On the factory floor, problems surface too late."
+    "equerre": "We redraw the same plans over and over.",
+    "unison": "Shop-floor problems reach me too late."
   },
   "footer": {
-    "trust": "Your data stays yours. So does the code, if you leave.",
+    "trust": "Your data is always yours. If you leave, you take the code with you.",
     "legal": "Legal notice"
   },
   "notFound": {

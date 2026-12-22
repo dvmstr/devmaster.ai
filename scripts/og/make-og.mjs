@@ -25,6 +25,11 @@ for (const [locale, url] of [["en", "/"], ["fr", "/fr/"], ["zh", "/zh/"]]) {
     window.requestAnimationFrame = (f) => add(() => f(now + 1), now + 1000 / 60);
     window.clearTimeout = window.cancelAnimationFrame = (i) => (queue = queue.filter((e) => e.id !== i));
     Math.random = () => 0.5;
+    // La page renonce au voile sans carte graphique ; ici, on le veut quand même.
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      return context.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
+    };
     // Sans carte graphique, dessiner est lent : on ne dessine que la fin.
     let drawing = false;
     for (const name of ["drawElements", "drawArrays"]) {

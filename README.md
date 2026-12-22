@@ -17,9 +17,9 @@ Site de l'agence d'automatisation IA **Devmaster**, en anglais (`/`), français 
 
 Le moment fort de notre métier est le dévoilement : le client essaie son logiciel avant de signer. La page **est** ce
 moment. Le champ tape ce qui fait perdre du temps à une entreprise, le voile se lève sur le logiciel créé pour elle,
-puis retombe. Tous les trois logiciels, il reste posé : « Ici, le vôtre. » C'est au visiteur d'écrire, dans ce même
+puis retombe. Après le premier logiciel, puis tous les trois, il reste posé : « Ici, le vôtre. » C'est au visiteur d'écrire, dans ce même
 champ ; son message part sur WhatsApp ou par e-mail (la page chinoise n'offre que l'e-mail : WhatsApp y est bloqué).
-« Se connecter » mène au portail, qui ouvre directement l'espace d'un client déjà connecté.
+« Espace client » mène au portail, qui ouvre directement l'espace d'un client déjà connecté.
 
 ## Modifier un texte
 
@@ -35,11 +35,11 @@ avec 6 ou 60 logiciels, chaque visuel n'étant chargé qu'à son tour.
 
 Ils ne sont **pas** dans ce dépôt : le portail client (portal.devmaster.ai, dépôt `dvmstr/devmaster-portal`) est leur
 seule source. Dans son administration, **Catalogue → une démo → encadré « Site devmaster.ai »** : la montrer ou non, et
-son grand visuel (1600×1000 ou plus). L'ordre est celui du catalogue (**Réorganiser**) ; mettre en tête un écran clair,
-le contraste avec le voile est plus fort. Chaque enregistrement republie le site tout seul, en deux à trois minutes.
+son grand visuel (1600×1000 ou plus). L'ordre est celui du catalogue (**Réorganiser**), sauf le premier dévoilé, choisi dans
+`src/lib/site.ts` (`openingDemo`) : il fait la première impression. Chaque enregistrement republie le site tout seul, en deux à trois minutes.
 
 La phrase tapée avant un logiciel est dans `phrases`, par identifiant de démo, dans les trois fichiers de langue. Sans
-phrase, la page tape le nom de la démo (« Cockpit hôtelier ») : un nouveau projet s'affiche donc sans rien toucher ici.
+phrase, la page tape le nom de la démo (« Cockpit hôtelier », tiré du nom) : un nouveau projet s'affiche donc sans rien toucher ici.
 
 À la construction, `src/lib/demos.ts` lit `GET https://portal.devmaster.ai/api/showcase` (public, sans jeton) ; les
 visuels sont téléchargés, optimisés (AVIF, WebP) et servis par le site lui-même. Si le portail ne répond pas, la
@@ -88,7 +88,7 @@ scripts/                      génération des icônes (make-icons.mjs) et des i
 - **CSP** : ne pas ajouter d'attribut `style="…"` ni de script en ligne dans les gabarits : ils seraient bloqués.
   Les styles vont dans les blocs `<style>` (Astro les déclare). `form-action` autorise WhatsApp et `mailto:`, où
   part le champ.
-- **Animations** : avec « réduire les animations », pas de voile ; on passe d'un logiciel à l'autre avec « › ».
+- **Animations** : avec « réduire les animations », sans carte graphique ou si elle ne suit pas, pas de voile ; on passe d'un logiciel à l'autre avec « › ».
 
 ## Images
 
