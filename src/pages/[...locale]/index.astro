@@ -19,7 +19,7 @@ const entry = await getEntry("site", locale);
 if (!entry) throw new Error(`Contenu manquant : src/content/site/${locale}.json`);
 const t = entry.data;
 
-// Les démos, dans l'ordre du portail, chacune dans la langue de la page si elle existe, sinon dans la première qu'elle a.
+// Les démos, dans l'ordre du portail ; d'abord celles qui existent dans la langue de la page, puis en anglais, puis les autres.
 interface Card {
   slug: string;
   trade: Record<Locale, string>;
@@ -28,8 +28,10 @@ interface Card {
   languages: Locale[];
 }
 const read = <T,>(file: string) => JSON.parse(readFileSync(`public/vitrine/${file}`, "utf8")) as T;
-const { demos } = read<{ demos: Card[] }>("index.json");
-const spoken = (d: Card) => (d.languages.includes(locale) ? locale : d.languages.includes("en") && locale !== "fr" ? "en" : d.languages[0]!);
+const taste = [locale, ...(locale === "fr" ? [] : (["en"] as const))];
+const spoken = (d: Card) => taste.find((l) => d.languages.includes(l)) ?? d.languages[0]!;
+const rank = (d: Card) => taste.findIndex((l) => d.languages.includes(l)) >>> 0;
+const demos = read<{ demos: Card[] }>("index.json").demos.sort((a, b) => rank(a) - rank(b));
 const shown = demos.map((d) => ({ trade: d.trade[locale], url: `/vitrine/${d.slug}/${spoken(d)}.json` }));
 const first = read<Demo>(`${demos[0]!.slug}/${spoken(demos[0]!)}.json`);
 const hero = first.screens.find((x) => x.id === first.path.phone[0]) ?? first.screens[0]!;

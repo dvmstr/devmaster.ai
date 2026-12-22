@@ -59,9 +59,10 @@ export class Frame {
     // L'échelle de la photo : tout ce qui est posé dessus la suit.
     new ResizeObserver(() => this.fit()).observe(place);
     roomy.addEventListener("change", () => this.demo && void this.open(this.demo, this.screen));
-    // On touche là où rien ne s'ouvre : les portes se signalent.
+    // On touche là où rien ne s'ouvre : les portes se signalent ; s'il n'y en a aucune, on revient au premier écran.
     place.addEventListener("click", (e) => {
       if ((e.target as Element).closest("button")) return;
+      if (!this.view?.querySelector("button")) return void this.go(this.hero().id);
       place.classList.remove("hint");
       void place.offsetWidth;
       place.classList.add("hint");
