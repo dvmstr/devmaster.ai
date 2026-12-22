@@ -815,6 +815,8 @@ function relayout() {
 }
 
 for (const name of ["resize", "scroll"] as const) (addEventListener(name, relayout), window.visualViewport?.addEventListener(name, relayout));
+// Quand on tourne un iPhone, `resize` arrive avant que Safari sache que le téléphone est debout ou couché.
+tall.addEventListener("change", relayout);
 document.addEventListener("visibilitychange", wake);
 const flat = () => root.classList.toggle("flat", !wall.gl || wall.gl.isContextLost());
 $("wall").addEventListener("webglcontextlost", (e) => (e.preventDefault(), flat()));
