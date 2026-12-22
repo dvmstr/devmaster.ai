@@ -6,18 +6,12 @@ import sitemap from "@astrojs/sitemap";
 // complet au build. Aucun appel à un service externe au chargement.
 export default defineConfig({
   site: "https://devmaster.ai",
-  // Les visuels des démos viennent du portail (src/lib/demos.ts), à une adresse https quelconque : téléchargés et
-  // optimisés au build, puis servis par le site lui-même (la CSP garde img-src 'self'). PORTAL_URL : portail local.
-  image: {
-    remotePatterns: [{ protocol: "https" }],
-    domains: process.env.PORTAL_URL ? [new URL(process.env.PORTAL_URL).hostname] : [],
-  },
   // Pas de coloration de code (le site n'en affiche pas) : évite des styles « inline » incompatibles avec la CSP.
   markdown: { syntaxHighlight: false },
   // Styles intégrés à chaque page : pas d'aller-retour bloquant avant le premier affichage (pages d'atterrissage).
   build: { format: "directory", inlineStylesheets: "always" },
-  // Le script de l'accueil aussi (5 Ko) : la page tient dans un seul fichier. Styles compris par les iPhone de 2016 (iOS 15).
-  vite: { build: { assetsInlineLimit: 8192, cssTarget: ["safari15", "ios15"] } },
+  // Styles compris par les iPhone de 2016 (iOS 15).
+  vite: { build: { cssTarget: ["safari15", "ios15"] } },
   // Politique de sécurité (CSP) par empreintes : Astro calcule les hashs de ses scripts et styles et
   // les déclare dans une balise <meta>. Aucun script ni style « inline » non déclaré ne peut s'exécuter.
   security: {

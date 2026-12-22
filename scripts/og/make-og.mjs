@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright-core");
 const base = process.argv[2] ?? "http://localhost:4321";
 const out = path.resolve(import.meta.dirname, "../../public/og");
 /** L'instant photographié, en secondes : la touche est tombée, « Lequel ? » est écrit. */
-const AT = 2.1;
+const AT = 1.75;
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM,
@@ -43,7 +43,7 @@ for (const [locale, url] of [["en", "/"], ["fr", "/fr/"], ["zh", "/zh/"]]) {
   });
   await page.goto(base + url);
   await page.addStyleTag({
-    content: `:root { --g: 56px !important; --top: 104px !important; --title: 104px !important; --text: 30px !important }
+    content: `:root { --g: 56px !important; --top: 88px !important; --title: 94px !important; --text: 28px !important }
       header nav, header .pill, footer, #steps { display: none !important } .brand { font-size: 19px } .brand b { font-size: 27px !important }
       header { top: 30px !important } #legend::after { animation: none !important }`,
   });
