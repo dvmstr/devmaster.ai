@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import tailwindcss from "@tailwindcss/vite";
 
 // Site vitrine statique : chaque page (EN à la racine, FR sous /fr/, ZH sous /zh/) est générée en HTML
 // complet au build. Aucun appel à un service externe au chargement.
@@ -27,7 +26,8 @@ export default defineConfig({
         "font-src 'self'",
         "connect-src 'self'",
         "base-uri 'self'",
-        "form-action 'self'",
+        // Le champ de la page d'accueil ouvre WhatsApp (wa.me renvoie vers whatsapp.com) ou l'e-mail.
+        "form-action 'self' https://wa.me https://*.whatsapp.com mailto:",
         "object-src 'none'",
       ],
     },
@@ -69,5 +69,4 @@ export default defineConfig({
       filter: (page) => !page.includes("/legal"),
     }),
   ],
-  vite: { plugins: [tailwindcss()] },
 });

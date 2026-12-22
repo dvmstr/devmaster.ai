@@ -8,6 +8,11 @@ export const SITE = {
   whatsappUrl: "https://wa.me/33767496267",
   /** Espace client (portail des démos et des accès). */
   portalUrl: "https://portal.devmaster.ai/",
+  /**
+   * Le logiciel dévoilé en premier (identifiant de démo du portail) ; les autres suivent dans l'ordre du catalogue.
+   * Il fait la première impression : un écran clair, coloré, qui se comprend sans lire.
+   */
+  openingDemo: "nuvaxo",
   /** Hébergeur à citer dans les mentions légales (à changer avec l'hébergement). */
   host: {
     name: "Netlify, Inc.",

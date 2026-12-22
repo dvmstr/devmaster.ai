@@ -9,20 +9,54 @@ const en = entries[0]!.t;
 ---
 
 <Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={en.description} noindex alternates={false}>
-  <main class="flex min-h-svh items-center justify-center bg-black px-6 text-center">
-    <div class="space-y-10">
-      <p class="text-7xl font-medium text-white sm:text-8xl">404</p>
-      {
-        entries.map(({ locale, t }) => (
-          <div lang={LOCALE_META[locale].htmlLang} class="space-y-2">
-            <h1 class="text-xl font-medium text-white">{t.title}</h1>
-            <p class="text-sm text-gray-400">{t.description}</p>
-            <a href={localePath(locale, "/")} class="btn-glass-filled mt-3 inline-flex">
-              {t.back}
-            </a>
-          </div>
-        ))
-      }
-    </div>
+  <main>
+    <p class="code">404</p>
+    {
+      entries.map(({ locale, t }) => (
+        <div lang={LOCALE_META[locale].htmlLang}>
+          <h1>{t.title}</h1>
+          <p>{t.description}</p>
+          <a href={localePath(locale, "/")}>{t.back}</a>
+        </div>
+      ))
+    }
   </main>
 </Base>
+
+<style>
+  main {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 40px;
+    min-height: 100svh;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .code {
+    font-size: 104px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  div p {
+    color: var(--muted);
+  }
+  a {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 9px 20px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.12);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  a:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+</style>

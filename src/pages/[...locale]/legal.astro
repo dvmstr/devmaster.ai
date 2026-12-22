@@ -15,32 +15,29 @@ const fill = (text: string) =>
 ---
 
 <Base locale={locale} path="/legal/" title={t.meta.title} description={t.meta.description} noindex>
-  <main class="min-h-screen bg-black px-4 py-24 text-gray-300 sm:px-6">
-    <div class="mx-auto max-w-4xl">
-      <div class="mb-8">
-        <a href={localePath(locale, "/")} class="inline-flex items-center gap-2 text-sm text-cyan-400 transition-colors hover:text-cyan-300">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-          </svg>
-          {t.backLink}
+  <main>
+    <div>
+      <div>
+        <a href={localePath(locale, "/")}>
+          <span aria-hidden="true">←</span> {t.backLink}
         </a>
       </div>
 
-      <h1 class="mb-12 text-center text-4xl font-medium text-white sm:text-5xl">{t.pageTitle}</h1>
+      <h1>{t.pageTitle}</h1>
 
-      <div class="space-y-8 text-sm leading-relaxed">
+      <div>
         {
           t.sections.map((section) => (
             <section>
-              <h2 class="mb-4 text-2xl font-medium text-white">{section.title}</h2>
+              <h2>{section.title}</h2>
               {section.content.map((item, i) => (
-                <p class={i > 0 ? "mt-2" : ""}>
+                <p>
                   {item.label && <strong>{item.label} </strong>}
                   {fill(item.text)}
                 </p>
               ))}
               {section.details && (
-                <div class="mt-4 space-y-2">
+                <div>
                   {section.details.map((d) => (
                     <p>
                       {d.label && <strong>{d.label}</strong>}
@@ -49,12 +46,12 @@ const fill = (text: string) =>
                   ))}
                 </div>
               )}
-              {section.attribution && <p class="mt-4 text-xs text-gray-400">{section.attribution}</p>}
+              {section.attribution && <p class="small">{section.attribution}</p>}
               {section.subsections?.map((sub) => (
-                <div class="mt-6">
-                  <h3 class="mb-3 text-xl font-medium text-white">{sub.title}</h3>
+                <div>
+                  <h3>{sub.title}</h3>
                   {sub.content.map((item, i) => (
-                    <p class={i > 0 ? "mt-4" : ""}>{fill(item.text)}</p>
+                    <p>{fill(item.text)}</p>
                   ))}
                 </div>
               ))}
@@ -65,3 +62,60 @@ const fill = (text: string) =>
     </div>
   </main>
 </Base>
+
+<style>
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px 120px;
+    color: #c7c7cc;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  a {
+    display: inline-block;
+    padding: 12px 0;
+    color: var(--muted);
+    font-size: 15px;
+    transition: color 0.2s;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  h1 {
+    margin: 48px 0 64px;
+    color: var(--ink);
+    font-size: clamp(38px, 7vw, 60px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  h2,
+  h3 {
+    margin: 52px 0 14px;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    margin-top: 28px;
+    font-size: 18px;
+  }
+  p + p,
+  section div {
+    margin-top: 12px;
+  }
+  p {
+    overflow-wrap: anywhere;
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .small {
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
