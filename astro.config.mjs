@@ -16,6 +16,8 @@ export default defineConfig({
   markdown: { syntaxHighlight: false },
   // Styles intégrés à chaque page : pas d'aller-retour bloquant avant le premier affichage (pages d'atterrissage).
   build: { format: "directory", inlineStylesheets: "always" },
+  // Le script de l'accueil aussi (5 Ko) : la page tient dans un seul fichier. Styles compris par les iPhone de 2016 (iOS 15).
+  vite: { build: { assetsInlineLimit: 8192, cssTarget: ["safari15", "ios15"] } },
   // Politique de sécurité (CSP) par empreintes : Astro calcule les hashs de ses scripts et styles et
   // les déclare dans une balise <meta>. Aucun script ni style « inline » non déclaré ne peut s'exécuter.
   security: {
@@ -26,8 +28,7 @@ export default defineConfig({
         "font-src 'self'",
         "connect-src 'self'",
         "base-uri 'self'",
-        // Le champ de la page d'accueil ouvre WhatsApp (wa.me renvoie vers whatsapp.com) ou l'e-mail.
-        "form-action 'self' https://wa.me https://*.whatsapp.com mailto:",
+        "form-action 'none'",
         "object-src 'none'",
       ],
     },

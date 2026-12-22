@@ -1,6 +1,6 @@
 # Devmaster — site vitrine (devmaster.ai)
 
-Site de l'agence d'automatisation IA **Devmaster**, en anglais (`/`), français (`/fr/`) et chinois (`/zh/`).
+Site de **Devmaster** (logiciels sur mesure pour les PME), en anglais (`/`), français (`/fr/`) et chinois (`/zh/`).
 
 ## En bref
 
@@ -8,18 +8,31 @@ Site de l'agence d'automatisation IA **Devmaster**, en anglais (`/`), français 
 |---|---|
 | Outil | [Astro 7](https://astro.build) : chaque page est générée en HTML complet au moment de la publication |
 | Page | tout tient dans **un écran** (`100svh`), sur ordinateur comme sur téléphone ; à part, seulement les mentions légales et la 404 |
-| Scène | un voile de soie simulé en WebGL 2, sans bibliothèque ni framework : environ 9 Ko de script compressé |
+| Poids | un seul fichier d'environ 16 Ko compressé, plus la police Inter (48 Ko) hors Mac et iPhone ; ni image, ni bibliothèque |
 | Contenu | fichiers JSON par langue dans `src/content/` ; les **logiciels montrés** viennent du portail client (voir plus bas) |
 | Hébergement | Netlify (statique) : chaque push sur `main` publie le site ; chaque pull request a son aperçu |
 | Sécurité | politique de contenu (CSP) par empreintes générée par Astro + en-têtes dans `public/_headers` |
 
 ## L'idée
 
-Le moment fort de notre métier est le dévoilement : le client essaie son logiciel avant de signer. La page **est** ce
-moment. Le champ tape ce qui fait perdre du temps à une entreprise, le voile se lève sur le logiciel créé pour elle,
-puis retombe. Après le premier logiciel, puis tous les trois, il reste posé : « Ici, le vôtre. » C'est au visiteur d'écrire, dans ce même
-champ ; son message part sur WhatsApp ou par e-mail (la page chinoise n'offre que l'e-mail : WhatsApp y est bloqué).
-« Espace client » mène au portail, qui ouvre directement l'espace d'un client déjà connecté.
+« **Nathalie n'est pas là. Son logiciel, si.** » Chaque entreprise a quelqu'un qui sait tout, et une phrase qu'elle
+redoute. La page est cette phrase, et sa réponse.
+
+- **« Chez vous, qui sait tout ? »** La question est posée au visiteur, et le prénom surligné en jaune est la réponse à
+  compléter, comme dans un modèle de contrat. C'est un vrai champ : il écrit celui de sa Nathalie, et toute la page parle
+  d'elle, jusqu'au message WhatsApp déjà commencé (« Quand Sylvie n'est pas là… »). S'il écrit « moi », la page le vouvoie.
+- **Deux points, comme un statut de messagerie.** Jaune, elle est absente ; vert, son logiciel est disponible. À
+  l'arrivée, le vert passe d'elle à lui, on lui pose une question, il répond.
+- **L'heure est la vraie.** Son mur est éclairé comme chez le visiteur, à cette heure-là (soleil ou lune), avec l'ombre de
+  son cactus, qui se passe d'elle aussi ; à côté du point jaune, ce qu'elle fait à ce moment. En tirant la lumière, on
+  fait passer la journée.
+- **La réponse s'ouvre** sur l'écran d'un vrai logiciel, où elle se lit.
+
+À savoir : le prénom est aussi dans l'adresse. **`devmaster.ai/fr/#Sylvie`** ouvre la page au nom de Sylvie : utile pour
+un message de prospection.
+
+Le bouton écrit sur WhatsApp, l'enveloppe par e-mail ; la page chinoise n'offre que l'e-mail (WhatsApp est bloqué en
+Chine). « Espace client » mène au portail, qui ouvre directement l'espace d'un client déjà connecté.
 
 ## Modifier un texte
 
@@ -28,18 +41,26 @@ Tout le texte de l'accueil est dans **`src/content/site/en.json`, `fr.json`, `zh
 une langue bloque le build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées (e-mail, WhatsApp,
 hébergeur) : `src/lib/site.ts`.
 
+- **Le prénom peut être celui d'un homme, d'une femme, ou une fonction** (« le chef d'atelier ») : les textes `Named` ne
+  disent ni « elle » ni « il ».
+- **La phrase du bas dit l'offre exacte** : une première version, essayée avant de signer. Ne pas promettre plus.
+- **`status`**, ce qu'elle fait : `[heure de début, texte]`, dans l'ordre (17.5 = 17 h 30). `week` pour la semaine, puis
+  `saturday` et `sunday` ; `*` prend la raison du jour dans `office` (du dimanche au samedi) ; `special` pour les fêtes et
+  les vacances (`MM-JJ`, ou `lunar MM-JJ` pour le calendrier chinois). La vie, jamais un pointage.
+- **`answers`**, ce que répond le logiciel : `[heure de début, démo du portail, question, réponse]`. **La réponse doit se
+  lire sur la capture que la question ouvre** : à vérifier quand une capture change dans le portail, avec `FOCUS` dans
+  `index.astro` (où le téléphone s'ouvre en gros plan).
+
 ## Les logiciels montrés
 
-Ce sont des **exemples qui défilent**, pas un catalogue : ni liste, ni compteur, ni pastilles. La page reste la même
-avec 6 ou 60 logiciels, chaque visuel n'étant chargé qu'à son tour.
+Ce sont des **exemples**, pas un catalogue : un seul à la fois, derrière la réponse du moment, puis « Un autre ». Ni liste,
+ni compteur. La page reste la même avec 6 ou 60 logiciels, chaque image n'étant chargée que si on l'ouvre.
 
 Ils ne sont **pas** dans ce dépôt : le portail client (portal.devmaster.ai, dépôt `dvmstr/devmaster-portal`) est leur
 seule source. Dans son administration, **Catalogue → une démo → encadré « Site devmaster.ai »** : la montrer ou non, et
-son grand visuel (1600×1000 ou plus). L'ordre est celui du catalogue (**Réorganiser**), sauf le premier dévoilé, choisi dans
-`src/lib/site.ts` (`openingDemo`) : il fait la première impression. Chaque enregistrement republie le site tout seul, en deux à trois minutes.
-
-La phrase tapée avant un logiciel est dans `phrases`, par identifiant de démo, dans les trois fichiers de langue. Sans
-phrase, la page tape le nom de la démo (« Cockpit hôtelier », tiré du nom) : un nouveau projet s'affiche donc sans rien toucher ici.
+son grand visuel (1600×1000 ou plus). L'ordre est celui du catalogue (**Réorganiser**). Chaque enregistrement republie le
+site tout seul, en deux à trois minutes. Un nouveau projet apparaît donc sans rien toucher ici ; lui donner une question
+dans `answers` lui ouvre aussi la page d'accueil.
 
 À la construction, `src/lib/demos.ts` lit `GET https://portal.devmaster.ai/api/showcase` (public, sans jeton) ; les
 visuels sont téléchargés, optimisés (AVIF, WebP) et servis par le site lui-même. Si le portail ne répond pas, la
@@ -63,9 +84,10 @@ Node 22.12 ou plus récent (24 recommandé, voir `.nvmrc`).
 ```
 src/
   content/                    textes (JSON par langue) — schéma dans src/content.config.ts
-  pages/[...locale]/          accueil (index.astro : structure et styles) et mentions légales, en / fr / zh
-  scripts/stage.ts            le déroulé : phrase tapée, dévoilement, champ, pause
-  scripts/veil.ts             le voile : simulation du tissu, rendu WebGL 2, perspective de l'écran
+  components/Lockup.astro     la phrase et l'image : mur, ligne, points, arrivée (accueil et 404)
+  pages/[...locale]/          accueil (index.astro) et mentions légales, en / fr / zh
+  scripts/hour.js             l'heure du visiteur : lumière sur le mur, statut, réponse (en ligne, avant l'affichage)
+  scripts/presence.ts         le prénom et le message, la lumière qu'on tire, les logiciels à ouvrir
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
   lib/                        langues (i18n.ts), coordonnées (site.ts), logiciels du portail (demos.ts)
   styles/global.css           base commune : couleurs, police
@@ -75,24 +97,30 @@ scripts/                      génération des icônes (make-icons.mjs) et des i
 
 ## Choix techniques à connaître
 
-- **Police** : sur Mac et iPhone, la police système (San Francisco), comme sur l'ancien site ; ailleurs, Inter
-  (incluse dans le site, chargée seulement si nécessaire). La police « 1955 » de l'ancien dépôt était corrompue et ne
-  s'est jamais affichée.
-- **Aucun appel externe** au chargement : pas de Supabase, pas de Google Fonts, pas de traceur (le portail n'est
-  appelé qu'à la construction). Sans JavaScript, la page est complète : l'écran s'affiche dévoilé, le champ envoie.
-- **L'écran est une image de la page**, pas une texture : nette, dans le format et la taille choisis par le navigateur.
-  Le canvas, au-dessus, ne dessine que le voile, le cadre et leurs ombres, avec la même perspective.
-- **Rien ne tourne pour rien** : aucune image n'est calculée quand l'écran est dévoilé et que rien ne bouge.
-- **SEO** : vraies pages par langue (`lang`, titre, description, `hreflang`, plan du site `sitemap-index.xml`,
-  données structurées schema.org, image de partage par langue). Mentions légales en `noindex`.
+- **La lumière est calculée**, pas photographiée : un petit canvas (380 points de large, 5 ms) agrandi par la page, puis le
+  grain d'un enduit, fabriqué une fois et fondu en mode `exclusion`, qui le montre au soleil et l'efface à l'ombre.
+  Elle ne touche jamais les lettres. Le cactus est cinq capsules et un pot (`CACTUS`) : garder les bras écartés, une ombre
+  toute droite ressemble à autre chose. Rien n'est redessiné tant que l'heure ne change pas.
+- **La taille du titre se déduit de la largeur des mots** (`--wn`, `--wa`, `--w1`, `--w2` dans `Lockup.astro`, en
+  cadratins) : si le titre change dans une langue, y remettre ses largeurs, sinon il déborde ou rapetisse.
+- **Le champ est posé derrière les lettres** : son texte est transparent, on ne voit de lui que le curseur et le jaune.
+  Le titre reste donc un vrai texte, net partout.
+- **Navigateurs** : vérifié dans Chromium, Firefox et WebKit (le moteur de Safari), styles compris jusqu'à iOS 15.
+- **Langue** : à la racine, Netlify suit la langue du navigateur (`public/_redirects`) ; les liens du site vers l'anglais
+  ajoutent `?lang=en`. Vraies pages par langue (`lang`, titre, description, `hreflang`, `sitemap-index.xml`, données
+  structurées, image de partage). Mentions légales en `noindex`.
+- **Police** : sur Mac et iPhone, la police système (San Francisco) ; ailleurs, Inter, incluse dans le site et chargée
+  seulement si nécessaire.
+- **Aucun appel externe** au chargement, ni cookie, ni traceur (le portail n'est appelé qu'à la construction). Sans
+  JavaScript, la page est complète et le bouton écrit.
 - **CSP** : ne pas ajouter d'attribut `style="…"` ni de script en ligne dans les gabarits : ils seraient bloqués.
-  Les styles vont dans les blocs `<style>` (Astro les déclare). `form-action` autorise WhatsApp et `mailto:`, où
-  part le champ.
-- **Animations** : avec « réduire les animations », sans carte graphique ou si elle ne suit pas, pas de voile ; on passe d'un logiciel à l'autre avec « › ».
+  Les styles vont dans les blocs `<style>` (Astro les déclare). `hour.js` est l'exception : `src/lib/hour.ts` donne son
+  empreinte, que chaque page qui s'en sert déclare.
+- **Animations** : avec « réduire les animations », tout est en place d'emblée.
 
 ## Images
 
 - Icônes (favicon, apple-touch-icon, 192/512) : `node scripts/make-icons.mjs` à partir de
   `src/assets/brand/logo-source.png`.
-- Images de partage `public/og/<langue>.png` (1200×630) : `scripts/og/make-og.mjs` photographie la page, voile à demi
-  levé. À relancer si le titre ou le premier logiciel changent.
+- Images de partage `public/og/<langue>.jpg` (1200×630) : `scripts/og/make-og.mjs` photographie la page. À relancer si le
+  titre, la phrase ou la lumière changent.

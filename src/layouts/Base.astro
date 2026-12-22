@@ -22,7 +22,7 @@ interface Props {
 const { locale, path, title, description, ogTitle = title, ogDescription = description, noindex = false, jsonLd = [], alternates = true } = Astro.props;
 const meta = LOCALE_META[locale];
 const canonical = new URL(localePath(locale, path), SITE.url).href;
-const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
+const ogImage = new URL(`/og/${locale}.jpg`, SITE.url).href;
 ---
 
 <!doctype html>
@@ -61,8 +61,8 @@ const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImage} />
 
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />

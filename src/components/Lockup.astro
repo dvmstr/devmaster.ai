@@ -1,0 +1,393 @@
+---
+import { HOUR } from "../lib/hour";
+
+/*
+ * La phrase et l'image du site : « {name} n'est pas là. Son logiciel, si. »
+ * Deux champs, une ligne entre les deux. En haut, un bureau vide : un mur, éclairé par sa fenêtre à l'heure qu'il est
+ * chez le visiteur (hour.js). En bas, le logiciel. Chaque phrase finit par le même point, comme à côté d'un nom dans
+ * une messagerie : jaune, absente ; vert, disponible. À l'arrivée, le vert passe d'elle à son logiciel.
+ * La ligne est le sol : les lettres qui descendent (g, p, q, y) y posent le pied, le surligneur aussi.
+ */
+interface Props {
+  name: string;
+  away: string;
+  here: string;
+  /** Entre le nom et la suite : une espace, sauf en chinois. */
+  gap?: string;
+  status: string;
+}
+const { name, away, here, gap = " ", status } = Astro.props;
+---
+
+<div class="lockup" id="lockup">
+  <div class="above">
+    <canvas id="wall" aria-hidden="true"></canvas>
+    <i class="plaster"></i>
+    <slot name="top" />
+    <slot name="ask" />
+    <div class="line first">
+      <span class:list={["name", { blank: Astro.slots.has("field") }]} id="name"><slot name="field" /><span data-who aria-hidden="true">{name}</span></span><span aria-hidden="true">{gap}<br /><span data-away>{away}</span></span><span class="dot"
+        ><i class="her"></i><span class="label" id="status" aria-hidden="true">{status}</span></span
+      >
+    </div>
+  </div>
+  <div class="below">
+    <div class="line second"><span aria-hidden="true" data-here>{here}</span><span class="dot"><i class="its"></i><slot name="answer" /></span></div>
+    <slot />
+  </div>
+</div>
+<script is:inline set:html={HOUR.script} />
+
+<style>
+  /*
+   * La taille des lettres se déduit de la largeur des textes, sans script. Largeurs en cadratins (Inter 600,
+   * interlettrage compris) : --wn, le nom ; --wa, la suite ; --w1, les deux sur une ligne ; --w2, la seconde phrase ;
+   * 0.46, le point et son écart. presence.ts les remesure quand le visiteur écrit un prénom.
+   */
+  :global(:root) {
+    --g: max(clamp(24px, 4.45vw, 96px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --text: clamp(15px, 1.39vw, 24px);
+    --sky: 57svh;
+    --h: var(--sky);
+    --cap: 15.2svh;
+    /* Place gardée à droite des points, dans le corps de leur texte. */
+    --side1: 10.7;
+    --side2: 21.8;
+    --size: min(
+      (100vw - 2 * var(--g) - var(--side1) * var(--text)) / (var(--w1) + 0.46),
+      (100vw - 2 * var(--g) - var(--side2) * var(--text)) / (var(--w2) + 0.46),
+      var(--cap)
+    );
+    /* Du bas de la ligne de texte jusqu'au sol : ce qu'un p descend sous sa ligne de base, moins la marge de la police. */
+    --drop: -0.035em;
+    --wn: 3.61;
+    --wa: 4.85;
+    --w1: 8.665;
+    --w2: 6.21;
+  }
+  /* La ligne tombe sur un pixel entier, même à 125 ou 150 % : jamais de filet de mur sous les lettres. */
+  @supports (width: round(down, 1px, 1px)) {
+    :global(:root) {
+      --h: round(down, var(--sky), 4px);
+    }
+  }
+  :global(:root:lang(en)) {
+    --wn: 2.41;
+    --wa: 4.02;
+    --w1: 6.63;
+    --w2: 6.635;
+  }
+  :global(:root:lang(zh)) {
+    --cap: 16svh;
+    --wn: 2;
+    --wa: 2;
+    --w1: 4;
+    --w2: 3;
+  }
+
+  /* Autour de la page (sous la barre d'un iPhone, ou quand on tire trop) : le noir continue ; en haut, c'est le mur. */
+  :global(html) {
+    background: var(--ink);
+  }
+  :global(body) {
+    background: var(--wall);
+  }
+
+  .lockup {
+    position: relative;
+    height: 100svh;
+    min-height: 340px;
+    overflow: hidden;
+  }
+  .above,
+  .below {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    /* Rien ne peut la faire défiler, pas même un champ qu'on touche. */
+    overflow: clip;
+  }
+  .above {
+    top: 0;
+    height: var(--h);
+    background: var(--wall);
+  }
+  .below {
+    top: var(--h);
+    bottom: 0;
+    background: var(--ink);
+    color: #fff;
+  }
+  /* La lumière, puis le grain de l'enduit. */
+  #wall {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+  .plaster {
+    position: absolute;
+    inset: 0;
+    background: var(--plaster) 0 0 / 256px;
+    /* Le relief se voit au soleil, quatre fois moins à l'ombre. */
+    mix-blend-mode: exclusion;
+    pointer-events: none;
+  }
+
+  .line {
+    position: absolute;
+    left: calc(var(--g) - 0.055em);
+    font-size: var(--size);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  .line:lang(zh) {
+    left: calc(var(--g) - 0.04em);
+    letter-spacing: 0;
+  }
+  .line br {
+    display: none;
+  }
+  .name {
+    position: relative;
+    display: inline-block;
+  }
+  .name [data-who] {
+    position: relative;
+    pointer-events: none;
+  }
+  /* Un curseur bat quatre fois dans le jaune : on peut écrire. */
+  .blank:not(:focus-within)::after {
+    content: "";
+    position: absolute;
+    top: 0.1em;
+    left: calc(100% + 0.012em);
+    width: max(2px, 0.026em);
+    height: 0.92em;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .first {
+    bottom: 0;
+    transform: translateY(var(--drop));
+  }
+  .second {
+    top: 0.24em;
+  }
+  /* Le même point pour les deux phrases. Un rond paraît posé quand il dépasse un peu. */
+  .dot {
+    position: relative;
+    display: inline-block;
+    width: 0.35em;
+    height: 0.35em;
+    margin-left: 0.11em;
+    transform: translateY(0.012em);
+  }
+  .dot i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    /* Avec les contrastes forcés de Windows, un statut garde sa couleur. */
+    forced-color-adjust: none;
+  }
+  .dot:lang(zh) {
+    margin-left: 0.16em;
+    transform: translateY(0.062em);
+  }
+  .her {
+    background: #ffc400;
+  }
+  .its {
+    background: #2ee57a;
+  }
+  .label,
+  .dot :global(.answer) {
+    position: absolute;
+    left: calc(100% + 1rem);
+    font-size: var(--text);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+  }
+  /* Centré sur le point ; une seconde ligne s'ajoute au-dessus. */
+  .label {
+    bottom: calc(50% - 0.625em);
+    width: max-content;
+    color: var(--ink);
+    white-space: pre-line;
+  }
+
+  /* ---------- Ce que le logiciel vient de répondre : la question, et la réponse en grand (sur la 404, un lien) ---------- */
+  .dot :global(.answer) {
+    bottom: -0.012em;
+    display: grid;
+    gap: 0.3em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dot :global(.answer > span) {
+    color: rgb(255 255 255 / 0.66);
+  }
+  .dot :global(.answer b) {
+    font-size: calc(0.36 * var(--size));
+    font-weight: 600;
+    line-height: 0.76;
+    letter-spacing: -0.03em;
+  }
+  .dot :global(.answer svg) {
+    width: 0.28em;
+    height: 0.45em;
+    margin-left: 0.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.6;
+    transform: translateY(-0.14em);
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .dot :global(.answer:hover svg) {
+    opacity: 1;
+    transform: translate(3px, -0.14em);
+  }
+
+  /*
+   * L'arrivée : on surligne le prénom. Elle est là ; elle s'absente ; son logiciel s'allume ; on lui pose une question ;
+   * il répond. La même scène se rejoue pour chaque prénom écrit (presence.ts enlève puis remet la classe).
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .lockup:not(:global(.still)) :global(.blank input) {
+      animation: mark 0.45s cubic-bezier(0.6, 0, 0.3, 1) 0.35s backwards;
+    }
+    .lockup:not(:global(.still)) .blank:not(:focus-within)::after {
+      animation: beat 1.06s step-end 0.8s 4;
+    }
+    .lockup:not(:global(.still)) .her {
+      animation: leave 0.16s ease-out 0.95s backwards;
+    }
+    .lockup:not(:global(.still)) .label {
+      animation: appear 0.16s ease-out 0.95s backwards;
+    }
+    .lockup:not(:global(.still)) .its {
+      animation: light 0.16s ease-out 1.15s backwards;
+    }
+    .lockup:not(:global(.still)) :global(.answer > *) {
+      animation: appear 0.16s ease-out 1.15s backwards;
+    }
+    .lockup:not(:global(.still)) :global(.answer > * + *) {
+      animation: appear 0.16s ease-out 1.45s backwards;
+    }
+    @keyframes mark {
+      from {
+        background-size: 0 100%;
+      }
+    }
+    @keyframes beat {
+      from {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0;
+      }
+    }
+    @keyframes leave {
+      from {
+        background: #2ee57a;
+      }
+    }
+    @keyframes light {
+      from {
+        background: #2a2c31;
+      }
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* ---------- Écran plus haut que large : le nom a sa ligne ---------- */
+  @media (orientation: portrait), (max-width: 559px) {
+    :global(:root) {
+      --text: clamp(15px, 2.4vw, 22px);
+      --sky: 50svh;
+      --cap: 8.6svh;
+      --side1: 5.8;
+      --size: min(
+        (100vw - 2 * var(--g)) / var(--wn),
+        (100vw - 2 * var(--g) - var(--side1) * var(--text)) / (var(--wa) + 0.46),
+        (100vw - 2 * var(--g)) / (var(--w2) + 0.46),
+        var(--cap)
+      );
+    }
+    :global(:root:lang(zh)) {
+      --cap: 9.8svh;
+    }
+    .line br {
+      display: inline;
+    }
+    .label {
+      left: calc(100% + 0.5rem);
+      max-width: calc(100vw - 2 * var(--g) - (var(--wa) + 0.46) * var(--size) - 0.5rem);
+    }
+    .second .dot,
+    .second .dot:lang(zh) {
+      position: static;
+      transform: none;
+    }
+    .second .dot i {
+      position: relative;
+      display: block;
+      height: 100%;
+    }
+    .second .dot:lang(zh) i {
+      top: 0.062em;
+    }
+    .dot :global(.answer) {
+      top: calc(100% + 0.7rem);
+      bottom: auto;
+      left: calc(0.055 * var(--size));
+      gap: 0.5em;
+    }
+    .dot :global(.answer b) {
+      font-size: calc(2.1 * var(--text));
+    }
+  }
+  @media (orientation: portrait) and (max-height: 740px), (max-width: 559px) and (max-height: 740px) {
+    :global(:root) {
+      --sky: 45svh;
+    }
+  }
+  @media (orientation: portrait) and (max-height: 600px), (max-width: 559px) and (max-height: 600px) {
+    :global(:root) {
+      --sky: 40svh;
+    }
+  }
+  @media (max-height: 480px) and (orientation: landscape) and (min-width: 560px) {
+    :global(:root) {
+      --sky: 50svh;
+    }
+  }
+  /* Fenêtre étroite et très courte (zoom à 400 %, clavier ouvert dans une application) : la page garde sa taille et défile. */
+  @media (max-width: 559px) and (max-height: 500px) {
+    :global(:root) {
+      --sky: 236px;
+      --cap: 48px;
+    }
+    .lockup {
+      min-height: 600px;
+    }
+  }
+</style>

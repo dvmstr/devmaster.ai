@@ -1,62 +1,66 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
-import { LOCALES, LOCALE_META, localePath } from "../lib/i18n";
+import Lockup from "../components/Lockup.astro";
+import { HOUR } from "../lib/hour";
+import { LOCALES, localePath } from "../lib/i18n";
 
-// Page unique pour toutes les langues (servie par l'hébergeur pour toute adresse inconnue).
-const entries = await Promise.all(LOCALES.map(async (l) => ({ locale: l, t: (await getEntry("site", l))!.data.notFound })));
-const en = entries[0]!.t;
+// « Cette page n'est pas là. L'accueil, si. » Une seule page pour toutes les langues, servie pour toute adresse
+// inconnue : l'anglais d'abord, remplacé par la langue de l'adresse (/fr/…, /zh/…), sinon celle du navigateur.
+const texts = Object.fromEntries(
+  await Promise.all(LOCALES.map(async (l) => [l, { ...(await getEntry("site", l))!.data.notFound, home: localePath(l) }] as const)),
+);
+const en = texts.en!;
+Astro.csp?.insertScriptHash(HOUR.hash);
 ---
 
-<Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={en.description} noindex alternates={false}>
+<Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={`${en.name} ${en.away}. ${en.here}.`} noindex alternates={false}>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ texts, answers: [] })} />
   <main>
-    <p class="code">404</p>
-    {
-      entries.map(({ locale, t }) => (
-        <div lang={LOCALE_META[locale].htmlLang}>
-          <h1>{t.title}</h1>
-          <p>{t.description}</p>
-          <a href={localePath(locale, "/")}>{t.back}</a>
-        </div>
-      ))
-    }
+    <h1 class="sr-only" id="title">{en.title}</h1>
+    <Lockup name={en.name} away={en.away} here={en.here} status="404">
+      <a slot="answer" class="answer" id="home" href={en.home}>
+        <b><span id="back">{en.back}</span> <svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 2 6 6-6 6" /></svg></b>
+      </a>
+    </Lockup>
   </main>
 </Base>
 
-<style>
-  main {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 40px;
-    min-height: 100svh;
-    padding: 40px 24px;
-    text-align: center;
+<script>
+  const { texts } = JSON.parse(document.getElementById("data")!.textContent!);
+  const prefix = location.pathname.split("/")[1]!;
+  const lang = prefix in texts ? prefix : navigator.language.slice(0, 2);
+  const t = texts[lang];
+  if (t && lang !== "en") {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.title = `${t.title} · Devmaster`;
+    document.getElementById("title")!.textContent = t.title;
+    document.getElementById("back")!.textContent = t.back;
+    (document.getElementById("home") as HTMLAnchorElement).href = t.home;
+    for (const key of ["name", "away", "here"]) {
+      const at = { name: "who", away: "away", here: "here" }[key];
+      document.querySelector(`[data-${at}]`)!.textContent = t[key];
+    }
   }
-  .code {
-    font-size: 104px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
+</script>
+
+<style is:global>
+  /* Largeurs des phrases de cette page (voir Lockup.astro). */
+  :root {
+    --side1: 4 !important;
+    --side2: 7 !important;
   }
-  h1 {
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+  :root:lang(en) {
+    --wn: 4.35 !important;
+    --w1: 8.57 !important;
+    --w2: 7.83 !important;
   }
-  div p {
-    color: var(--muted);
+  :root:lang(zh) {
+    --w2: 4 !important;
   }
-  a {
-    display: inline-block;
-    margin-top: 14px;
-    padding: 9px 20px;
-    border-radius: 99px;
-    background: rgb(255 255 255 / 0.12);
-    font-size: 15px;
-    font-weight: 500;
-  }
-  a:hover {
-    background: rgb(255 255 255 / 0.2);
+  :root:lang(fr) {
+    --wn: 4.82 !important;
+    --w1: 9.875 !important;
+    --w2: 4.955 !important;
   }
 </style>

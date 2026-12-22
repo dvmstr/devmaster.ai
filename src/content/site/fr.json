@@ -1,62 +1,111 @@
 {
   "meta": {
-    "title": "Devmaster · Logiciel sur mesure et automatisation IA pour les PME",
-    "description": "Dites-nous où vous perdez du temps. Devmaster crée le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avant de signer.",
-    "ogTitle": "Essayez votre logiciel avant de signer.",
-    "ogDescription": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous."
+    "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
+    "description": "Dans chaque entreprise, une personne sait tout. Devmaster crée avec elle un logiciel sur mesure, à essayer avant de signer.",
+    "ogTitle": "Nathalie n’est pas là. Son logiciel, si.",
+    "ogDescription": "Dans chaque entreprise, une personne sait tout. On crée avec elle un logiciel sur mesure, à essayer avant de signer."
   },
   "header": {
-    "signIn": "Espace client",
+    "tag": "Logiciels sur mesure",
+    "client": "Espace client",
     "languages": "Langue"
   },
   "hero": {
-    "title": [
-      "Essayez",
-      "votre logiciel",
-      "avant de signer."
-    ],
-    "lead": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous.",
-    "short": "Le logiciel sur mesure, créé pour vous."
+    "name": "Nathalie",
+    "away": "n’est pas là",
+    "here": "Son logiciel, si",
+    "hereNamed": "Son logiciel, si",
+    "lead": ["Un logiciel sur mesure, créé avec Nathalie.", "Elle essaie la première version. Si c’est oui, vous signez."],
+    "leadNamed": ["Un logiciel sur mesure, créé avec {name}.", "{name} essaie la première version. Si c’est oui, vous signez."],
+    "you": {
+      "words": ["moi", "c’est moi", "moi-même"],
+      "name": "Vous",
+      "away": "n’êtes pas là",
+      "here": "Votre logiciel, si",
+      "status": "En congé bien mérité",
+      "lead": ["Un logiciel sur mesure, créé avec vous.", "Vous essayez la première version. Si c’est oui, vous signez."]
+    }
   },
-  "field": {
-    "label": "Où perdez-vous du temps ?",
-    "send": "Envoyer",
-    "sendOn": "Envoyer sur WhatsApp",
-    "mail": "Envoyer par e-mail",
-    "mailSubject": "Mon projet",
-    "defaultMessage": "Bonjour Devmaster, j’aimerais vous parler d’un projet."
+  "contact": {
+    "ask": "Chez vous, qui sait tout ?",
+    "button": "Parlons‑en",
+    "buttonNamed": "Présentez‑nous {name}",
+    "buttonYou": "Présentez‑vous",
+    "on": "sur WhatsApp",
+    "mail": "Par e‑mail",
+    "message": "Bonjour Devmaster. Notre Nathalie, c’est {name}. Quand {name} n’est pas là…",
+    "messageYou": "Bonjour Devmaster. Notre Nathalie, c’est moi. Quand je ne suis pas là…",
+    "messageEmpty": "Bonjour Devmaster. Notre Nathalie, c’est…",
+    "subject": "Notre Nathalie"
   },
-  "stage": {
-    "examples": "Exemples de logiciels construits par Devmaster",
-    "note": "Exemple réel, données fictives",
-    "pause": "Mettre en pause",
-    "play": "Reprendre",
-    "next": "Dévoiler un autre logiciel",
-    "yoursPhrase": "Et vous, où perdez-vous du temps ?",
-    "yours": [
-      "Ici, le vôtre.",
-      "Il ne manque que vos mots."
+  "status": {
+    "slider": "Faire passer la journée",
+    "days": ["sunday", "week", "week", "week", "week", "week", "saturday"],
+    "office": ["", "En formation", "En congé bien mérité", "C’est mercredi.", "Chez le dentiste", "En RTT", ""],
+    "week": [
+      [0, "Dort. Vous, non."],
+      [5.5, "Dort encore"],
+      [7, "Prend son café"],
+      [8.5, "*"],
+      [12, "À table"],
+      [13.75, "*"],
+      [18, "Au sport"],
+      [19.5, "À table"],
+      [21, "Devant un film"],
+      [22.75, "Dort. Vous, non."]
     ],
-    "done": [
-      "À tout de suite.",
-      "Envoyez le message, on s’occupe du reste."
+    "saturday": [
+      [0, "Dort. Vous, non."],
+      [6, "Dort encore"],
+      [9, "Au marché"],
+      [12, "À table"],
+      [14, "En week‑end"],
+      [19.5, "Au restaurant"],
+      [23, "Dort. Vous, non."]
+    ],
+    "sunday": [
+      [0, "Dort. Vous, non."],
+      [6, "Dort encore"],
+      [10, "En balade"],
+      [12.25, "À table"],
+      [15, "En balade"],
+      [18.5, "Devant un film"],
+      [22.5, "Dort. Vous, non."]
+    ],
+    "special": [
+      { "from": "08-01", "to": "08-22", "hours": [8.5, 18.5], "text": "À la plage" },
+      { "from": "12-24", "to": "12-26", "hours": [10, 22.75], "text": "En famille" },
+      { "from": "12-31", "to": "12-31", "hours": [18.5, 24], "text": "Fait la fête" },
+      { "from": "01-01", "to": "01-01", "hours": [0, 4], "text": "Fait la fête" },
+      { "from": "01-01", "to": "01-01", "hours": [4, 12], "text": "Dort encore" }
     ]
   },
-  "phrases": {
-    "escale": "Quatre hôtels, et tout passe par des messages.",
-    "nuvaxo": "Nos plans dorment dans des classeurs.",
-    "cadence": "Chaque devis me prend une soirée.",
-    "organza": "Organiser un mariage, c’est trente onglets ouverts.",
-    "equerre": "On redessine les mêmes plans, encore et encore.",
-    "unison": "À l’usine, les problèmes remontent trop tard."
+  "answers": [
+    [0, "cadence", "« Combien de devis signés ? »", "6"],
+    [6, "unison", "« Des commandes en retard ? »", "2"],
+    [8.5, "cadence", "« Combien de devis signés ? »", "6"],
+    [12, "escale", "« Des chambres libres ce soir ? »", "8"],
+    [13.75, "equerre", "« Combien de plans validés ? »", "3 sur 9"],
+    [16, "nuvaxo", "« Quelle surface, le bâtiment 2 ? »", "2 899 m²"],
+    [17.25, "organza", "« On sera combien ? »", "120"],
+    [18.5, "cadence", "« Combien de devis signés ? »", "6"]
+  ],
+  "proof": {
+    "open": "Voir ce logiciel",
+    "note": "Un vrai projet client. Noms et chiffres changés.",
+    "next": "Un autre",
+    "close": "Fermer",
+    "list": "Exemples de logiciels créés par Devmaster"
   },
   "footer": {
-    "trust": "Vos données restent à vous. Si vous partez, vous emportez le code.",
+    "city": "Nantes",
     "legal": "Mentions légales"
   },
   "notFound": {
     "title": "Page introuvable",
-    "description": "La page que vous cherchez n’existe pas ou a été déplacée.",
-    "back": "Retour à l’accueil"
+    "name": "Cette page",
+    "away": "n’est pas là",
+    "here": "L’accueil, si",
+    "back": "Y aller"
   }
 }

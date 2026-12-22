@@ -1,62 +1,111 @@
 {
   "meta": {
-    "title": "Devmaster · Custom software and AI automation for growing companies",
-    "description": "Tell us what’s eating up your time. Devmaster builds custom software to take care of it, and you try it live before you sign.",
-    "ogTitle": "Try your software before you sign.",
-    "ogDescription": "Tell us what’s eating up your time. We build custom software to take care of it, then you try it live, with us."
+    "title": "Devmaster · Custom software for growing companies",
+    "description": "In every company, one person knows everything. Devmaster builds custom software with them. Try it before you sign.",
+    "ogTitle": "Linda isn’t here. Her software is.",
+    "ogDescription": "In every company, one person knows everything. We build custom software with them. Try it before you sign."
   },
   "header": {
-    "signIn": "Client login",
+    "tag": "Custom software",
+    "client": "Client login",
     "languages": "Language"
   },
   "hero": {
-    "title": [
-      "Try",
-      "your software",
-      "before you sign."
-    ],
-    "lead": "Tell us what’s eating up your time. We build custom software to take care of it, then you try it live, with us.",
-    "short": "Custom software, built for you."
+    "name": "Linda",
+    "away": "isn’t here",
+    "here": "Her software is",
+    "hereNamed": "{name}’s software is",
+    "lead": ["Custom software, made with Linda.", "She tries the first version. If it’s a yes, you sign."],
+    "leadNamed": ["Custom software, made with {name}.", "{name} tries the first version. If it’s a yes, you sign."],
+    "you": {
+      "words": ["me", "it’s me", "myself", "i"],
+      "name": "You",
+      "away": "aren’t here",
+      "here": "Your software is",
+      "status": "On leave, well earned",
+      "lead": ["Custom software, made with you.", "You try the first version. If it’s a yes, you sign."]
+    }
   },
-  "field": {
-    "label": "What’s eating up your time?",
-    "send": "Send",
-    "sendOn": "Send on WhatsApp",
-    "mail": "Send by email",
-    "mailSubject": "My project",
-    "defaultMessage": "Hello Devmaster, I’d like to talk about a project."
+  "contact": {
+    "ask": "Who knows everything at your company?",
+    "button": "Let’s talk",
+    "buttonNamed": "Introduce us to {name}",
+    "buttonYou": "Introduce yourself",
+    "on": "on WhatsApp",
+    "mail": "By email",
+    "message": "Hello Devmaster. Our Linda is {name}. When {name} isn’t here…",
+    "messageYou": "Hello Devmaster. I’m our Linda. When I’m not here…",
+    "messageEmpty": "Hello Devmaster. Our Linda is…",
+    "subject": "Our Linda"
   },
-  "stage": {
-    "examples": "Examples of software built by Devmaster",
-    "note": "Real example, fictional data",
-    "pause": "Pause",
-    "play": "Resume",
-    "next": "Unveil another one",
-    "yoursPhrase": "And you? What’s eating up your time?",
-    "yours": [
-      "Yours goes here.",
-      "Just tell us what you need."
+  "status": {
+    "slider": "Let the day go by",
+    "days": ["sunday", "week", "week", "week", "week", "week", "saturday"],
+    "office": ["", "On a course", "On leave, well earned", "At the dentist", "Moving house", "Long weekend", ""],
+    "week": [
+      [0, "Asleep. You’re not."],
+      [5.5, "Still asleep"],
+      [7, "Having coffee"],
+      [8.5, "*"],
+      [12, "At lunch"],
+      [13.5, "*"],
+      [18, "At the gym"],
+      [19.5, "At dinner"],
+      [21, "Watching a film"],
+      [22.75, "Asleep. You’re not."]
     ],
-    "done": [
-      "Talk soon.",
-      "Send the message and we’ll take it from there."
+    "saturday": [
+      [0, "Asleep. You’re not."],
+      [6, "Still asleep"],
+      [9, "At the market"],
+      [12, "At lunch"],
+      [13.75, "Off till Monday"],
+      [19.5, "Out for dinner"],
+      [23, "Asleep. You’re not."]
+    ],
+    "sunday": [
+      [0, "Asleep. You’re not."],
+      [6, "Still asleep"],
+      [10, "Out for a walk"],
+      [12.25, "At lunch"],
+      [14.5, "Out for a walk"],
+      [18.5, "Watching a film"],
+      [22.5, "Asleep. You’re not."]
+    ],
+    "special": [
+      { "from": "08-01", "to": "08-22", "hours": [8.5, 18.5], "text": "At the beach" },
+      { "from": "12-24", "to": "12-26", "hours": [10, 22.75], "text": "With family" },
+      { "from": "12-31", "to": "12-31", "hours": [18.5, 24], "text": "Celebrating" },
+      { "from": "01-01", "to": "01-01", "hours": [0, 4], "text": "Celebrating" },
+      { "from": "01-01", "to": "01-01", "hours": [4, 12], "text": "Still asleep" }
     ]
   },
-  "phrases": {
-    "escale": "Four hotels, all run by text message.",
-    "nuvaxo": "Our building plans are buried in binders.",
-    "cadence": "Every quote costs me an evening.",
-    "organza": "Planning a wedding means thirty open tabs.",
-    "equerre": "We redraw the same plans over and over.",
-    "unison": "Shop-floor problems reach me too late."
+  "answers": [
+    [0, "cadence", "“How many quotes signed?”", "6"],
+    [6, "unison", "“Any late orders?”", "2"],
+    [8.5, "cadence", "“How many quotes signed?”", "6"],
+    [12, "escale", "“Any rooms free tonight?”", "8"],
+    [13.75, "equerre", "“How many plans approved?”", "3 of 9"],
+    [16, "nuvaxo", "“How big is building 2?”", "2,899 m²"],
+    [17.25, "organza", "“How many guests?”", "120"],
+    [18.5, "cadence", "“How many quotes signed?”", "6"]
+  ],
+  "proof": {
+    "open": "See this software",
+    "note": "A real client project. Names and figures changed.",
+    "next": "Another one",
+    "close": "Close",
+    "list": "Examples of software built by Devmaster"
   },
   "footer": {
-    "trust": "Your data is always yours. If you leave, you take the code with you.",
+    "city": "Nantes, France",
     "legal": "Legal notice"
   },
   "notFound": {
     "title": "Page not found",
-    "description": "The page you are looking for does not exist or has moved.",
-    "back": "Back to home"
+    "name": "This page",
+    "away": "isn’t here",
+    "here": "The home page is",
+    "back": "Go there"
   }
 }

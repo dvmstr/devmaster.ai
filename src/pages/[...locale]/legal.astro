@@ -1,7 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
+import { homePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
 
 export const getStaticPaths = localeStaticPaths;
@@ -18,7 +18,7 @@ const fill = (text: string) =>
   <main>
     <div>
       <div>
-        <a href={localePath(locale, "/")}>
+        <a href={homePath(locale)}>
           <span aria-hidden="true">←</span> {t.backLink}
         </a>
       </div>
@@ -30,7 +30,7 @@ const fill = (text: string) =>
           t.sections.map((section) => (
             <section>
               <h2>{section.title}</h2>
-              {section.content.map((item, i) => (
+              {section.content.map((item) => (
                 <p>
                   {item.label && <strong>{item.label} </strong>}
                   {fill(item.text)}
@@ -50,7 +50,7 @@ const fill = (text: string) =>
               {section.subsections?.map((sub) => (
                 <div>
                   <h3>{sub.title}</h3>
-                  {sub.content.map((item, i) => (
+                  {sub.content.map((item) => (
                     <p>{fill(item.text)}</p>
                   ))}
                 </div>
@@ -68,14 +68,14 @@ const fill = (text: string) =>
     max-width: 760px;
     margin: 0 auto;
     padding: 40px 24px 120px;
-    color: #c7c7cc;
+    color: #3a3d45;
     font-size: 16px;
     line-height: 1.6;
   }
   a {
     display: inline-block;
     padding: 12px 0;
-    color: var(--muted);
+    color: #5d616b;
     font-size: 15px;
     transition: color 0.2s;
   }
@@ -115,7 +115,7 @@ const fill = (text: string) =>
     font-weight: 500;
   }
   .small {
-    color: var(--muted);
+    color: #5d616b;
     font-size: 14px;
   }
 </style>
