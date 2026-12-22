@@ -28,6 +28,7 @@ interface Data {
     team: [old: string, name: string, told: string][];
     plan: string[];
     cells: string[][];
+    closed: string;
     rule: { note: string; label: string; told: string; no: string };
     notes: [row: number, col: number, text: string, look: string][];
   };
@@ -58,20 +59,22 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------- La semaine ----------
 
-/** Une semaine ordinaire, sans jour férié : celle-ci, ou la prochaine. */
 const HOLIDAYS = ["1-1", "1-5", "8-5", "14-7", "15-8", "1-11", "11-11", "25-12"];
 const day = (from: Date, n: number) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + n);
-const now = new Date();
-let monday = day(now, -((now.getDay() + 6) % 7) + ([0, 6].includes(now.getDay()) ? 7 : 0));
-const dates = () => [0, 1, 2, 3, 4].map((i) => day(monday, i));
-while (dates().some((d) => HOLIDAYS.includes(`${d.getDate()}-${d.getMonth() + 1}`))) monday = day(monday, 7);
-const days = dates();
+const off = (d: Date) => HOLIDAYS.includes(`${d.getDate()}-${d.getMonth() + 1}`);
 /** Son numéro : celui de l'année où tombe son jeudi. */
-const number = Math.ceil(((+days[3]! - +new Date(days[3]!.getFullYear(), 0, 1)) / 864e5 + 1) / 7);
-/** « {w} » : la semaine, « {0} » : le lundi, « {m} » : le mois, « {d3} » : le jeudi, en entier ; `back` semaines plus tôt. */
+const weekNumber = (monday: Date) => {
+  const thursday = day(monday, 3);
+  return Math.ceil(((+thursday - +new Date(thursday.getFullYear(), 0, 1)) / 864e5 + 1) / 7);
+};
+const now = new Date();
+/** Une semaine ordinaire, sans jour férié : celle-ci, ou la prochaine. */
+let monday = day(now, -((now.getDay() + 6) % 7) + ([0, 6].includes(now.getDay()) ? 7 : 0));
+while ([0, 1, 2, 3, 4].some((i) => off(day(monday, i)))) monday = day(monday, 7);
+/** « {w} » : la semaine, « {w-1} » : la précédente, « {0} » : le lundi, « {m} » : le mois, « {d3} » : le jeudi, en entier ; `back` semaines plus tôt. */
 const fill = (t: string, back = 0) =>
   t.replace(/\{(w(?:-\d)?|m|d?\d)\}/g, (_, k: string) => {
-    if (k[0] === "w") return String(((number - back - (Number(k.slice(2)) || 0) + 103) % 52) + 1);
+    if (k[0] === "w") return String(weekNumber(day(monday, -7 * (back + (Number(k.slice(2)) || 0)))));
     const date = day(monday, (k === "m" ? 2 : Number(k.slice(-1))) - 7 * back);
     if (k[0] === "d") return date.toLocaleDateString(root.lang === "en" ? "en-GB" : root.lang, { day: "numeric", month: "short" });
     return String(k === "m" ? date.getMonth() + 1 : date.getDate());
@@ -120,15 +123,18 @@ function ours(): Past {
   const rows: (Cell | undefined)[][] = Array.from({ length: first + 40 }, () => []);
   const put = (r: number, c: number, cell: Cell) => r + first >= 0 && c + aside >= 0 && (rows[r + first]![c + aside] = cell);
 
-  // Les semaines passées sont restées au-dessus, comme dans tous les plannings.
+  // Les semaines passées sont restées au-dessus, comme dans tous les plannings. La dernière est pareille : à mi-passage, on
+  // compare la même équipe aux mêmes endroits.
   for (let back = 0, r = 0; r > -first - 3; back++, r -= 8) {
     put(r - 2, 0, { t: fill(old.heading, back), bold: true });
     old.days.forEach((t, c) => put(r - 1, c + 1, { t: fill(t, back), bg: "#d9e1f2", bold: true, center: true }));
     old.team.forEach(([t], i) => {
       put(r + i, 0, { t, bold: i % 2 === 0 });
       old.days.forEach((_, c) => {
-        const [a, b] = [(i + back) % 3, (c + 2 * back) % 5];
-        put(r + i, c + 1, { t: old.cells[a]![b]!, bg: RAW[old.plan[a]![b]!], center: (a + b) % 3 > 0 });
+        const turn = Math.max(0, back - 1);
+        const [a, b] = [(i + turn) % 3, (c + 2 * turn) % 5];
+        const closed = off(day(monday, c - 7 * back));
+        put(r + i, c + 1, closed ? { t: old.closed, bg: RAW.o, center: true } : { t: old.cells[a]![b]!, bg: RAW[old.plan[a]![b]!], center: (a + b) % 3 > 0 });
       });
     });
   }
@@ -248,7 +254,7 @@ function together(next: Change = new Map()) {
     const { r, c } = next.get(j) ?? { r: +j.dataset.r!, c: +j.dataset.c! };
     for (let d = c; d < c + +j.dataset.n!; d++) where.set(`${r}-${d}`, j.dataset.k!);
   }
-  return days.some((_, d) => where.has(`${ONE}-${d}`) && where.get(`${ONE}-${d}`) === where.get(`${OTHER}-${d}`));
+  return [0, 1, 2, 3, 4].some((d) => where.has(`${ONE}-${d}`) && where.get(`${ONE}-${d}`) === where.get(`${OTHER}-${d}`));
 }
 let hush = false;
 const team = schedule(
@@ -363,15 +369,15 @@ async function start() {
   await Promise.race([document.fonts?.ready, wait(400)]);
   const p = cover();
   root.classList.add("ready");
+  // Pressé ? Toucher l'écran, ou une touche, termine le passage.
+  const skip = new AbortController();
+  for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, (e) => e.target !== name && p.finish(), { signal: skip.signal, passive: true });
   await wait(700);
   await p.rise();
-  // Un premier geste, tout seul : on voit que ce n'est pas une image. Puis un second : l'Excel est toujours là, derrière.
-  const alone = () => !team.touched && !choose.open && !p.at;
+  skip.abort();
+  // Un premier geste, tout seul : on voit que ce n'est pas une image.
   await wait(1200);
-  if (!alone() || rule.checked) return;
-  rule.click();
-  await wait(5000);
-  if (alone()) cover(true).wink();
+  if (!team.touched && !rule.checked && !choose.open && !p.at) rule.click();
 }
 // La fenêtre change de taille en plein passage : on se pose tout de suite.
 addEventListener("resize", () => pass?.at && pass.land());

@@ -42,6 +42,7 @@ const site = defineCollection({
       places: z.object({ p: text.max(7), l: text.max(7), h: text.max(7), e: text.max(7), o: text.max(8) }),
       plan: z.array(z.string().regex(/^[plheo.]{5}$/)).length(3),
       cells: z.array(five).length(3),
+      closed: text,
       /**
        * La règle de la maison : une note rouge dans la marge de l'Excel, un interrupteur dans le logiciel. Elle sépare la
        * première et la troisième personne ; `told` : qui le logiciel prévient ; `no` : ce qu'il répond quand on insiste.

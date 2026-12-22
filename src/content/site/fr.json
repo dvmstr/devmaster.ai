@@ -121,6 +121,7 @@
       ["LE GOFF", "idem", "LG", "ecole", "ECOLE"],
       ["CP", "CP", "Halles ??", "halles", "HALLES"]
     ],
+    "closed": "FERIE",
     "rule": {
       "note": "⚠ JAMAIS Karim et Paul ensemble !!!",
       "label": "Jamais Karim et Paul ensemble",

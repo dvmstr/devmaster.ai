@@ -71,7 +71,8 @@ export function list(data: Liste, words: Words, lang: string, toast: (t: string)
     const t = status === undefined ? "" : (f.champs[status]?.t ?? "");
     return yesNo ? (NO.test(t) ? "" : column!.nom) : (values.find((v) => plain(v.nom) === plain(t))?.nom ?? t);
   });
-  const sum = (ids: number[]) => ids.reduce((n, i) => n + (rows[i]!.champs[data.montant!]?.n ?? 0), 0);
+  /** Le total de ce qu'on voit, sans ce qui est annulé ou perdu, sauf si c'est justement ce qu'on regarde. */
+  const sum = (ids: number[]) => ids.reduce((n, i) => n + (!only && senses.get(state[i]!) === "gone" ? 0 : (rows[i]!.champs[data.montant!]?.n ?? 0)), 0);
   /** Le total s'écrit comme les montants du fichier : « 1 250 € », « £1,250 ». */
   const sample = rows.map((_, i) => text(i, data.montant)).join("\n");
   const sign = /[€$£¥]/.exec(sample)?.[0] ?? "";

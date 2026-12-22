@@ -121,6 +121,7 @@
       ["MILL LN", "same", "ML", "school", "SCHOOL"],
       ["HOL", "HOL", "Market ??", "market", "MARKET"]
     ],
+    "closed": "BANK HOL",
     "rule": {
       "note": "⚠ NEVER Karim and Paul together !!!",
       "label": "Never Karim and Paul together",

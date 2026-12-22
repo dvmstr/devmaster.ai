@@ -41,6 +41,7 @@ export class Pass {
   at: number;
   /** Le doigt tient le nom. */
   private held = false;
+  private hurried = false;
   /** Son chemin : où il est à cet instant, et si c'est fini. */
   private way?: (now: number) => [at: number, over: boolean];
   private frame = 0;
@@ -59,6 +60,7 @@ export class Pass {
 
   /** Le nom remonte et laisse le logiciel derrière lui. */
   rise() {
+    if (this.hurried) return this.at ? this.landed() : Promise.resolve();
     const [from, slow, mid] = [this.at, 22, this.on.mid];
     const legs: [ms: number, to: number, speed: number][] = [[1000, mid + slow / 2, slow], [700, mid - slow / 2, slow], [1150, 0, 0]];
     if (from < mid + 80) legs.splice(0, 2);
@@ -77,21 +79,25 @@ export class Pass {
     const from = this.at;
     return this.run(300 + 800 * (1 - from / this.full), (u) => leg(from, this.full, 0, 0, u));
   }
-  /** Il descend d'un doigt, laisse voir le haut de l'Excel, et remonte. */
-  wink() {
-    return this.run(1300, (u) => 46 * Math.sin(Math.PI * u ** 0.8) ** 2);
+  /** Le visiteur est pressé : on finit tout de suite, sans couper. */
+  finish() {
+    if (this.at === 0 || this.held) return;
+    this.hurried = true;
+    const from = this.at;
+    void this.run(420, (u) => leg(from, 0, 0, 0, u));
+  }
+  private landed() {
+    return new Promise<void>((done) => this.done.push(done));
   }
   private run(ms: number, path: (u: number) => number) {
     let start = 0;
-    return new Promise<void>((done) => {
-      this.done.push(done);
-      this.way = (now) => {
-        start ||= now;
-        const u = clamp((now - start) / ms);
-        return [path(u), u === 1];
-      };
-      this.wake();
-    });
+    this.way = (now) => {
+      start ||= now;
+      const u = clamp((now - start) / ms);
+      return [path(u), u === 1];
+    };
+    this.wake();
+    return this.landed();
   }
 
   /**
