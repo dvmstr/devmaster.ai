@@ -23,7 +23,7 @@ const en = texts.en!;
 <script>
   const texts = JSON.parse(document.getElementById("data")!.textContent!);
   const prefix = location.pathname.split("/")[1]!;
-  const lang = prefix in texts ? prefix : navigator.language.slice(0, 2);
+  const lang = Object.hasOwn(texts, prefix) ? prefix : navigator.language.slice(0, 2);
   const t = texts[lang];
   if (t && lang !== "en") {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
