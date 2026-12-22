@@ -47,6 +47,8 @@ const grown = [...stage.querySelectorAll<HTMLElement>("#grow li")];
 const after = [...stage.querySelectorAll<HTMLElement>("#after > *")];
 const figures = [...stage.querySelectorAll<HTMLElement>("figure")];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+/** Téléphone, ou tablette debout : la même condition que dans la feuille de style. */
+const tall = matchMedia("(max-width: 1100px) and (max-aspect-ratio: 9/10)");
 const wall = new Wall($<HTMLCanvasElement>("wall"));
 
 // ---------- Ressorts ----------
@@ -128,13 +130,13 @@ function layout() {
   const seen = vv ? Math.min(H, vv.height) : H;
   const typing = document.activeElement === input && seen < H * 0.8;
   root.classList.toggle("typing", typing);
-  const phone = W < 700 && H > W;
+  const phone = tall.matches;
   const w = phone ? 3 : 5;
   const width = phone ? Math.min(0.84 * W, 0.62 * H) : Math.min(0.44 * W, 0.72 * H);
   const unit = width / (2 * w);
   const focal = 2.4;
   const dist = (focal * H) / unit;
-  const at = typing ? Math.max(0.3, (seen - 1.7 * unit) / H) : phone ? 0.6 : 0.685;
+  const at = typing ? Math.max(0.3, (seen - 1.7 * unit) / H) : phone ? 0.6 : H < 520 ? 0.7 : 0.685;
   const el = phone ? 46 : 42;
   const rest: Partial<View> = { el, focal, dist, tx: 0, ty: 0, sx: 0, sy: middle(at), blur: 0.018, fog: phone ? 0.115 : 0.125 };
   const show = phone ? { ...rest, sy: middle(at + 0.02) } : rest;
@@ -144,7 +146,7 @@ function layout() {
   wall.height = H;
   const under = Math.max(...[2, 3].map((n) => stage.querySelector(`[data-beat="${n}"]`)!.getBoundingClientRect().bottom)) + (phone ? 12 : 18);
   let screen: Partial<Key> = {};
-  for (let back = phone ? 6 : 7; back > 0; back--) {
+  for (let back = phone ? 6 : 5; back > 0; back--) {
     screen = { w: phone ? 3 : 6, d: (back + 2) / 2, y: (back - 2) / 2, slope: 0.39, z: H0 + 0.2 + 0.39 * ((back + 2) / 2) };
     if (wall.corners({ ...blank(), ...screen } as Key)[0][1] >= under) break;
   }
@@ -171,7 +173,8 @@ function layout() {
 function placeSteps() {
   const { phone } = plan;
   const sending = scene === 6;
-  const row = Math.round(wall.locate(W / 2, H * (phone ? 0.825 : 0.885))[1] - 0.5);
+  // Toujours sous la plaque du logiciel.
+  const row = Math.min(phone ? -4 : -3, Math.round(wall.locate(W / 2, H * (phone ? 0.825 : 0.885))[1] - 0.5));
   marks.forEach((m, i) => {
     const w = phone && !sending ? 0.5 : 1.5;
     const outer = !plan.steps || (sending && phone && (i === 0 || i === 3));
@@ -261,12 +264,16 @@ function show(to: Scene) {
   if ((to === 6) !== (before === 6)) placeSteps();
 
   if (to === 1) {
-    hero.go({ ...plan.hole, z: 0.3, light: 1.5, beam: 1, screen: 0, grow: 0 }, 70);
+    // Le mur est complet ; une touche tombe, et la lumière sort.
+    const late = before === 1 && !power.on.on ? 0.55 : 0;
     eye.go(plan.rest, 30);
-    label(data.empty, "ghost");
+    label(data.empty, "off");
+    hero.go({ ...plan.hole, screen: 0, grow: 0 }, 90);
     cues = [
-      [1.5, () => (label("", "lit"), write(demo?.need ?? data.ideas[0]!))],
-      [4.1, () => next(2)],
+      [late, () => (hero.go({ z: 0.3, light: 1.5, beam: 1 }, 150, 0.62), wall.wave(0, 0, 0.42, plan.hole.w! - 1, 1))],
+      [late + 0.4, () => (key.dataset.mode = "ghost")],
+      [late + 1.75, () => (label("", "lit"), write(demo?.need ?? data.ideas[0]!))],
+      [late + 4.35, () => next(2)],
     ];
   } else if (to === 2) {
     eye.go(plan.show, 30);
@@ -437,9 +444,12 @@ $("play").addEventListener("click", () => play(!playing));
 // ---------- Le mur sous la main ----------
 
 const free = (e: Event) => !(e.target as Element).closest("a,button,input,label");
+/** L'œil suit un peu la main : le mur a une épaisseur. */
+const lean = new Mover({ x: 0, y: 0 });
 addEventListener("pointermove", (e) => {
-  if (e.pointerType === "mouse" || e.buttons) wall.touch([e.clientX, e.clientY], e.pointerType === "mouse" ? 0.8 : 1);
-  wall.sheen += ((e.clientX / W - 0.5) * 0.7 - wall.sheen) * 0.2;
+  const mouse = e.pointerType === "mouse";
+  if (mouse || e.buttons) wall.touch([e.clientX, e.clientY], mouse ? 0.8 : 1);
+  if (mouse && !calm.matches) lean.go({ x: e.clientX / W - 0.5, y: e.clientY / H - 0.5 }, 14);
   wake();
 });
 addEventListener("pointerdown", (e) => {
@@ -450,7 +460,7 @@ addEventListener("pointerdown", (e) => {
   wake();
 });
 for (const name of ["pointerup", "pointercancel"]) addEventListener(name, (e) => (e as PointerEvent).pointerType !== "mouse" && (wall.touch(), wake()));
-document.addEventListener("pointerleave", () => (wall.touch(), wake()));
+document.addEventListener("pointerleave", () => (wall.touch(), lean.go({ x: 0, y: 0 }, 8), wake()));
 
 // ---------- L'horloge ----------
 
@@ -483,8 +493,9 @@ function tick(dt: number) {
   }
   suggest(dt);
   let moving = hero.step(dt);
-  for (const m of [eye, power, plate, ...marks, ...buds]) moving = m.step(dt) || moving;
+  for (const m of [eye, power, lean, plate, ...marks, ...buds]) moving = m.step(dt) || moving;
   wall.power = power.on.on;
+  wall.sheen = lean.on.x * 0.8;
   // Le trou respire, comme la lumière d'un ordinateur en veille.
   const open = hero.on.beam > 0.5 && !calm.matches;
   const breath = open ? 1 + 0.14 * Math.sin(wall.time * 1.25) : 1;
@@ -493,10 +504,15 @@ function tick(dt: number) {
   hero.on.beam = beam * breath;
   wall.spill = [0.0075 * hero.on.screen, 0.0088 * hero.on.screen, 0.01 * hero.on.screen];
   wall.step(dt);
+  const { tx, ty } = wall.view;
+  wall.view.tx = tx + lean.on.x * 0.9;
+  wall.view.ty = ty - lean.on.y * 0.5;
   wall.draw();
+  place();
+  wall.view.tx = tx;
+  wall.view.ty = ty;
   hero.on.light = light;
   hero.on.beam = beam;
-  place();
   return moving || wall.busy || !!writing || playing;
 }
 
@@ -618,7 +634,7 @@ function wake() {
 function relayout() {
   layout();
   if (!W || !H) return;
-  scale = Math.min(trial ? scale : 9, devicePixelRatio || 1, plan.phone ? 2 : 1.5);
+  scale = Math.min(trial ? scale : 9, devicePixelRatio || 1, plan.phone ? 2 : 1.35);
   eye.go(scene === 2 ? plan.show : scene === 3 ? plan.close : plan.rest, root.classList.contains("typing") ? 200 : 90);
   if (scene === 1 || scene >= 5) hero.go(plan.hole, 90);
   else if (scene === 2 || scene === 3) hero.go(plan.screen, 90);
@@ -659,10 +675,10 @@ const another = () => {
 for (const b of stage.querySelectorAll(".another")) b.addEventListener("click", another);
 
 layout();
-hero.set({ ...plan!.hole, z: 0.3, light: 1.5, beam: 1 });
+hero.set({ ...plan!.hole, z: H0, light: 0, beam: 0 });
 root.classList.toggle("flat", !wall.gl);
 relayout();
-power.go({ on: 1 }, 7);
+power.go({ on: 1 }, 26);
 document.fonts?.ready.then(fitLabel);
 /** Un lien peut porter le bouton d'un prospect, déjà écrit : /fr/#Relancer les impayés */
 function fromLink() {
@@ -685,7 +701,8 @@ addEventListener("hashchange", fromLink);
 if (!fromLink()) {
   if (calm.matches) show(5);
   else {
-    play(true);
+    playing = true;
+    controls();
     show(1);
   }
 }

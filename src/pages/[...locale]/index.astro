@@ -47,7 +47,7 @@ const demos = await Promise.all(
       return { slug, ...words, ...SHOTS[slug]!, summary: d.summary[locale], width, height, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src };
     }),
 );
-const SIZES = "(max-width: 699px) 200vw, min(72vw, 118svh)";
+const SIZES = "(max-width: 1100px) and (max-aspect-ratio: 9/10) 230vw, min(72vw, 118svh)";
 
 // En Chine, WhatsApp n'est pas accessible : la page chinoise écrit par e-mail.
 const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(t.send.subject)}&body=`;
@@ -770,7 +770,7 @@ const jsonLd = [
   }
 
   /* ---------- Téléphone ---------- */
-  @media (max-width: 699px) and (orientation: portrait) {
+  @media (max-width: 1100px) and (max-aspect-ratio: 9/10) {
     .brand span,
     header nav,
     header .direct,
@@ -814,6 +814,22 @@ const jsonLd = [
     }
     #steps i {
       opacity: 1;
+    }
+  }
+  /* Téléphone couché : on garde l'essentiel. */
+  @media (max-height: 519px) and (min-aspect-ratio: 9/10) {
+    header {
+      top: 8px;
+    }
+    footer {
+      bottom: 4px;
+    }
+    .brand span,
+    .trust {
+      display: none;
+    }
+    footer {
+      justify-content: flex-end;
     }
   }
   /* Clavier du téléphone ouvert : le trou d'abord. */

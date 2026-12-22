@@ -12,11 +12,18 @@
     -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     "Noto Sans SC", sans-serif;
 }
-@media (max-width: 699px) and (orientation: portrait) {
+@media (max-width: 1100px) and (max-aspect-ratio: 9/10) {
   :root {
-    --top: clamp(70px, 11svh, 116px);
-    --title: clamp(32px, min(12.2vw, 6.6svh), 60px);
-    --text: clamp(15px, min(4.4vw, 2.5svh), 20px);
+    --top: clamp(70px, 11svh, 150px);
+    --title: clamp(32px, min(12.2vw, 6.6svh), 84px);
+    --text: clamp(15px, min(4.4vw, 2.5svh), 28px);
+  }
+}
+@media (max-height: 519px) and (min-aspect-ratio: 9/10) {
+  :root {
+    --top: 50px;
+    --title: clamp(24px, 9.4svh, 44px);
+    --text: 14px;
   }
 }
 
