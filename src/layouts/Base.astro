@@ -22,7 +22,7 @@ interface Props {
 const { locale, path, title, description, ogTitle = title, ogDescription = description, noindex = false, jsonLd = [], alternates = true } = Astro.props;
 const meta = LOCALE_META[locale];
 const canonical = new URL(localePath(locale, path), SITE.url).href;
-const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
+const ogImage = new URL(`/og/${locale}.jpg`, SITE.url).href;
 ---
 
 <!doctype html>

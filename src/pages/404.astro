@@ -1,62 +1,74 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
-import { LOCALES, LOCALE_META, localePath } from "../lib/i18n";
+import { LOCALES, homePath } from "../lib/i18n";
 
-// Page unique pour toutes les langues (servie par l'hébergeur pour toute adresse inconnue).
-const entries = await Promise.all(LOCALES.map(async (l) => ({ locale: l, t: (await getEntry("site", l))!.data.notFound })));
-const en = entries[0]!.t;
+// Une seule page pour toutes les langues, servie pour toute adresse inconnue : l'anglais d'abord, remplacé par la langue
+// de l'adresse (/fr/…, /zh/…), sinon celle du navigateur.
+const texts = Object.fromEntries(
+  await Promise.all(LOCALES.map(async (l) => [l, { ...(await getEntry("site", l))!.data.notFound, home: homePath(l) }] as const)),
+);
+const en = texts.en!;
 ---
 
-<Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={en.description} noindex alternates={false}>
+<Base locale="en" path="/404/" title={`${en.title} · Devmaster`} description={en.text} noindex alternates={false}>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify(texts)} />
   <main>
-    <p class="code">404</p>
-    {
-      entries.map(({ locale, t }) => (
-        <div lang={LOCALE_META[locale].htmlLang}>
-          <h1>{t.title}</h1>
-          <p>{t.description}</p>
-          <a href={localePath(locale, "/")}>{t.back}</a>
-        </div>
-      ))
-    }
+    <h1 id="title">{en.title}</h1>
+    <p id="text">{en.text}</p>
+    <a id="home" href={en.home}>{en.back}</a>
   </main>
 </Base>
+
+<script>
+  const texts = JSON.parse(document.getElementById("data")!.textContent!);
+  const prefix = location.pathname.split("/")[1]!;
+  const lang = prefix in texts ? prefix : navigator.language.slice(0, 2);
+  const t = texts[lang];
+  if (t && lang !== "en") {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.title = `${t.title} · Devmaster`;
+    document.getElementById("title")!.textContent = t.title;
+    document.getElementById("text")!.textContent = t.text;
+    const home = document.getElementById("home") as HTMLAnchorElement;
+    home.textContent = t.back;
+    home.href = t.home;
+  }
+</script>
 
 <style>
   main {
     display: grid;
-    align-content: center;
+    place-content: center;
     justify-items: center;
-    gap: 40px;
+    min-height: 100vh;
     min-height: 100svh;
-    padding: 40px 24px;
+    padding: 24px;
     text-align: center;
   }
-  .code {
-    font-size: 104px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
+  /* L'erreur que tout le monde connaît. La page n'existe plus : son nom est éteint. Le reste marche : il est allumé. */
   h1 {
-    font-size: 21px;
+    color: var(--soft);
+    font-size: calc(var(--title) * 1.5);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    line-height: 1.04;
+    letter-spacing: var(--tight);
   }
-  div p {
-    color: var(--muted);
+  p {
+    max-width: 22em;
+    margin-top: 0.9em;
+    font-size: var(--text);
+    line-height: 1.38;
+    text-wrap: balance;
   }
   a {
-    display: inline-block;
-    margin-top: 14px;
-    padding: 9px 20px;
+    margin-top: clamp(20px, 5svh, 40px);
+    padding: 0 22px;
     border-radius: 99px;
-    background: rgb(255 255 255 / 0.12);
-    font-size: 15px;
-    font-weight: 500;
-  }
-  a:hover {
-    background: rgb(255 255 255 / 0.2);
+    background: var(--ink);
+    color: #000;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 48px;
   }
 </style>

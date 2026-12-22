@@ -1,3 +1,10 @@
 # Anciennes adresses avec le préfixe /en (la version anglaise est à la racine).
-/en          /         301
+/en          /?lang=en 301
 /en/*        /:splat   301
+
+# À la racine, la première langue du navigateur décide : devmaster.ai s'ouvre en français pour un Français. Les liens
+# du site vers l'anglais ajoutent ?lang=en (homePath, src/lib/i18n.ts) : l'anglais reste accessible à tous. Sans langue
+# annoncée (moteurs de recherche), c'est l'anglais. Le « ! » est nécessaire : un fichier existe déjà à cette adresse.
+/  lang=:lang  /index.html  200!
+/              /fr/         302!  Language=fr
+/              /zh/         302!  Language=zh

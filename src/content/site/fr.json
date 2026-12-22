@@ -1,62 +1,158 @@
 {
   "meta": {
-    "title": "Devmaster · Logiciel sur mesure et automatisation IA pour les PME",
-    "description": "Dites-nous où vous perdez du temps. Devmaster crée le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avant de signer.",
-    "ogTitle": "Essayez votre logiciel avant de signer.",
-    "ogDescription": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous."
+    "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
+    "description": "Devmaster transforme vos fichiers Excel en logiciel sur mesure pour votre PME. Essayez avec le vôtre, ici, sans rien envoyer. Et la première version, avant de signer.",
+    "ogTitle": "C’était un Excel.",
+    "ogDescription": "Devmaster en a fait un logiciel. Et le vôtre ?"
   },
   "header": {
-    "signIn": "Espace client",
-    "languages": "Langue"
+    "client": "Espace client"
   },
   "hero": {
-    "title": [
-      "Essayez",
-      "votre logiciel",
-      "avant de signer."
-    ],
-    "lead": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous.",
-    "short": "Le logiciel sur mesure, créé pour vous."
+    "title": ["C’était un ", "Excel", "."],
+    "text": ["On en a fait un logiciel sur mesure.", "Le vôtre, vous l’essayez avant de signer."],
+    "replay": "Un autre Excel"
   },
-  "field": {
-    "label": "Où perdez-vous du temps ?",
-    "send": "Envoyer",
-    "sendOn": "Envoyer sur WhatsApp",
-    "mail": "Envoyer par e-mail",
-    "mailSubject": "Mon projet",
-    "defaultMessage": "Bonjour Devmaster, j’aimerais vous parler d’un projet."
+  "go": {
+    "label": "Et le vôtre ?"
   },
-  "stage": {
-    "examples": "Exemples de logiciels construits par Devmaster",
-    "note": "Exemple réel, données fictives",
-    "pause": "Mettre en pause",
-    "play": "Reprendre",
-    "next": "Dévoiler un autre logiciel",
-    "yoursPhrase": "Et vous, où perdez-vous du temps ?",
-    "yours": [
-      "Ici, le vôtre.",
-      "Il ne manque que vos mots."
+  "choose": {
+    "open": "Ouvrir mon Excel",
+    "safe": "Il ne quitte pas votre appareil.\nLa page en fait un logiciel, tout de suite.",
+    "photo": "Un cahier ? Envoyez‑nous une photo",
+    "message": "Bonjour Devmaster, voici notre tableau :"
+  },
+  "more": [
+    {
+      "file": "Suivi commandes V3 FINAL (2).xlsx",
+      "formula": "=SOMME(D2:D9)+D14",
+      "tabs": ["Commandes", "2026", "NE PAS TOUCHER"],
+      "rows": [
+        ["N°", "Client", "Livraison", "Montant", "Statut"],
+        ["C-208", "Garage du Port", "{d4}", "2 480,00 €", "RETARD"],
+        ["C-209", "Boulangerie Morin", "{d7}", "960,00 €", "à livrer"],
+        ["C-210", "Hôtel des Halles", "{d8}", "5 150,00 €", "en cours"],
+        ["C-211", "Mairie", "{d9}", "1 320,00 €", "En cours"],
+        ["C-212", "Menuiserie Roux", "{d9}", "3 875,00 €", "à livrer"],
+        ["C-207", "Camping des Pins", "{d1}", "740,00 €", "livré"],
+        ["C-206", "SARL Dubois", "{d1}", "2 210,00 €", "Livré"],
+        ["C-205", "École du Centre", "{d0}", "1 090,00 €", "livré"]
+      ],
+      "colors": {
+        "RETARD": "#ff0000",
+        "à livrer": "#ffff00",
+        "en cours": "#00b0f0",
+        "En cours": "#00b0f0",
+        "livré": "#92d050",
+        "Livré": "#92d050"
+      }
+    },
+    {
+      "file": "INTERVENTIONS sav - copie.xlsx",
+      "formula": "=SI(E2=\"\";\"voir Nadia\";E2)",
+      "tabs": ["SAV", "Feuil2 (2)", "vieux"],
+      "rows": [
+        ["Date", "Client", "Panne", "Technicien", "Statut"],
+        ["{d3}", "Hôtel des Halles", "Chaudière", "Nadia", "URGENT"],
+        ["{d3}", "Mme Leroy", "Fuite", "Hugo", "en cours"],
+        ["{d4}", "Garage du Port", "Porte bloquée", "Nadia", "à planifier"],
+        ["{d4}", "Mairie", "Climatisation", "Hugo", "à planifier"],
+        ["{d2}", "École du Centre", "Alarme", "Nadia", "fait"],
+        ["{d2}", "M. Petit", "Radiateur", "Hugo", "Fait"],
+        ["{d1}", "Camping des Pins", "Pompe", "Nadia", "fait"]
+      ],
+      "colors": {
+        "en cours": "#00b0f0",
+        "URGENT": "#ff0000",
+        "à planifier": "#ffff00",
+        "fait": "#92d050",
+        "Fait": "#92d050"
+      }
+    }
+  ],
+  "yours": {
+    "title": "C’était votre Excel.",
+    "text": ["Fait ici, en une seconde.", "Imaginez ce qu’on en fait ensemble."],
+    "talk": "Le construire pour de vrai",
+    "again": "Un autre fichier",
+    "message": "Bonjour Devmaster, j’ai essayé avec mon fichier « {file} ». On en parle ?",
+    "subject": "Notre Excel mérite mieux"
+  },
+  "app": {
+    "search": "Rechercher",
+    "all": "Tout",
+    "none": "Rien à cet endroit.",
+    "back": "Retour",
+    "done": "C’est noté.",
+    "label": "Planning de l’équipe, à essayer : déplacez une affectation."
+  },
+  "errors": {
+    "format": "Ce format ne s’ouvre pas ici. Enregistrez‑le en .xlsx, ou envoyez‑le‑nous.",
+    "protege": "Ce fichier est protégé par un mot de passe.",
+    "vide": "Ce fichier est vide.",
+    "casse": "Ce fichier ne s’ouvre pas. Envoyez‑le‑nous, on regarde.",
+    "trop-gros": "Ce fichier est trop gros pour cette page. Envoyez‑le‑nous."
+  },
+  "sheet": {
+    "file": "Planning_S{w}_v7_FINAL (2).xlsx",
+    "formula": "=SI(B7=\"\";\"?\";RECHERCHEV(B7;Feuil3!A:F;4;FAUX))",
+    "tabs": ["S{w}", "S{w-1}", "S{w-2} (2)", "NE PAS TOUCHER"],
+    "heading": "PLANNING EQUIPE SEMAINE {w}",
+    "days": ["lundi {0}", "MARDI", "mer {2}/{m}", "jeudi", "VEN {4}"],
+    "short": ["lun.", "mar.", "mer.", "jeu.", "ven."],
+    "team": [
+      ["KARIM", "Karim", "Karim est prévenu."],
+      ["lea", "Léa", "Léa est prévenue."],
+      ["Paul (int.)", "Paul", "Paul est prévenu."]
     ],
-    "done": [
-      "À tout de suite.",
-      "Envoyez le message, on s’occupe du reste."
+    "places": {
+      "p": "Port",
+      "l": "Le Goff",
+      "h": "Halles",
+      "e": "École",
+      "o": "Congés"
+    },
+    "plan": ["ppphh", "lllee", "oohhh"],
+    "cells": [
+      ["PORT", "Port", "\"", "HALLES", "halles"],
+      ["LE GOFF", "idem", "LG", "ecole", "ECOLE"],
+      ["CP", "CP", "Halles ??", "halles", "HALLES"]
+    ],
+    "rule": {
+      "note": "⚠ JAMAIS Karim et Paul ensemble !!!",
+      "label": "Jamais Karim et Paul ensemble",
+      "told": "Karim et Léa sont prévenus.",
+      "no": "Karim et Paul ? Jamais."
+    },
+    "notes": [
+      [-5, 0, "TOTAL H", "b"],
+      [-5, 1, "38", "b"],
+      [-5, 2, "41", "b"],
+      [-5, 3, "#VALEUR!", "br"],
+      [-5, 4, "35", "b"],
+      [-5, 5, "39,5", "b"],
+      [-4, 1, "voir avec Sofia", "y"],
+      [-1, -1, "CAMION", "b"],
+      [0, -1, "Kangoo", ""],
+      [1, -1, "Trafic (HS)", "r"],
+      [2, -1, "à pied ???", "i"],
+      [3, 0, "Sofia (arrêt)", "i"],
+      [3, 3, "interim ???", "r"],
+      [6, 0, "NE PAS TRIER (Paul)", ""],
+      [7, 3, "dispo", "y"],
+      [8, 1, "camion → garage", "y"],
+      [9, 0, "ancien planning : voir v5", "i"],
+      [10, 4, "=B7", ""],
+      [12, 0, "mdp : chantier44", "i"]
     ]
   },
-  "phrases": {
-    "escale": "Quatre hôtels, et tout passe par des messages.",
-    "nuvaxo": "Nos plans dorment dans des classeurs.",
-    "cadence": "Chaque devis me prend une soirée.",
-    "organza": "Organiser un mariage, c’est trente onglets ouverts.",
-    "equerre": "On redessine les mêmes plans, encore et encore.",
-    "unison": "À l’usine, les problèmes remontent trop tard."
-  },
   "footer": {
-    "trust": "Vos données restent à vous. Si vous partez, vous emportez le code.",
-    "legal": "Mentions légales"
+    "legal": "Mentions légales",
+    "languages": "Langue"
   },
   "notFound": {
-    "title": "Page introuvable",
-    "description": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "title": "#REF!",
+    "text": "Cette page n’existe plus. Le reste marche très bien.",
     "back": "Retour à l’accueil"
   }
 }
