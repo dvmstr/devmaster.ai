@@ -29,7 +29,7 @@ const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
 <html lang={meta.htmlLang} dir="ltr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {
@@ -71,7 +71,7 @@ const ogImage = new URL(`/og/${locale}.png`, SITE.url).href;
     <Font cssVariable="--font-inter" />
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
   </head>
-  <body class="bg-black font-sans">
+  <body>
     <slot />
   </body>
 </html>

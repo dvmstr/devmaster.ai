@@ -1,368 +1,61 @@
 {
   "meta": {
-    "title": "Devmaster - Automatisation IA pour votre Business",
-    "description": "Logiciels sur mesure et automatisation IA : emails, leads, chatbots, CRM et documents. Un audit, votre logiciel dévoilé en direct, puis une équipe qui le fait évoluer avec vous.",
-    "ogTitle": "Devmaster - Automatisation IA pour votre Business",
-    "ogDescription": "Votre logiciel sur mesure, dévoilé en direct, puis une équipe qui le fait évoluer avec vous.",
-    "keywords": [
-      "automatisation IA",
-      "intelligence artificielle",
-      "n8n",
-      "workflow automation",
-      "chatbot IA",
-      "productivité",
-      "business automation"
-    ]
+    "title": "Devmaster · Logiciel sur mesure et automatisation IA pour les PME",
+    "description": "Dites-nous ce qui vous fait perdre du temps. Devmaster crée le logiciel sur mesure qui s’en charge, et le dévoile devant vous, en direct.",
+    "ogTitle": "Essayez votre logiciel avant de signer.",
+    "ogDescription": "Dites-nous ce qui vous fait perdre du temps. Nous créons le logiciel sur mesure qui s’en charge, et nous le dévoilons devant vous, en direct."
   },
-  "a11y": {
-    "skipToContent": "Aller au contenu",
-    "heroLabel": "Section d'accueil",
-    "languageMenu": "Sélectionner la langue",
-    "whatsapp": "Contacter sur WhatsApp",
-    "home": "Devmaster, retour en haut"
-  },
-  "nav": {
-    "items": [
-      {
-        "label": "Solutions",
-        "target": "solutions"
-      },
-      {
-        "label": "Process",
-        "target": "process"
-      },
-      {
-        "label": "Résultats",
-        "target": "results"
-      }
-    ],
-    "cta": "Audit",
-    "clientArea": "Espace client"
+  "header": {
+    "signIn": "Se connecter",
+    "languages": "Langue"
   },
   "hero": {
-    "badge": "Logiciel sur mesure et automatisation IA",
-    "title": "Transformez votre business avec l'IA",
-    "description": "Vous n'utilisez pas l'Intelligence Artificielle ? Les process de votre entreprise sont certainement obsolètes. Nous créons le logiciel qui les automatise, et le faisons évoluer avec vous.",
-    "ctaPrimary": "Réserver mon audit",
-    "ctaSecondary": "Comment ça marche",
-    "logos": [
-      "Google",
-      "Salesforce",
-      "HubSpot",
-      "Slack",
-      "Microsoft",
-      "Notion",
-      "Airtable",
-      "OpenAI"
+    "title": [
+      "Essayez",
+      "votre logiciel",
+      "avant de signer."
+    ],
+    "lead": "Dites-nous ce qui vous fait perdre du temps. Nous créons le logiciel sur mesure qui s’en charge, et nous le dévoilons devant vous, en direct."
+  },
+  "field": {
+    "label": "Qu’est-ce qui vous fait perdre du temps ?",
+    "send": "Envoyer",
+    "sendOn": "Envoyer sur WhatsApp",
+    "mail": "Envoyer par e-mail",
+    "mailSubject": "Mon projet",
+    "defaultMessage": "Bonjour Devmaster, j’aimerais vous parler d’un projet."
+  },
+  "stage": {
+    "examples": "Exemples de logiciels construits par Devmaster",
+    "note": "Projet réel, données fictives",
+    "pause": "Mettre en pause",
+    "play": "Reprendre",
+    "next": "Dévoiler un autre logiciel",
+    "yoursPhrase": "Et vous, qu’est-ce qui vous fait perdre du temps ?",
+    "yours": [
+      "Ici, le vôtre.",
+      "Il ne manque que vos mots."
+    ],
+    "done": [
+      "À tout de suite.",
+      "Envoyez le message, on s’occupe du reste."
     ]
   },
-  "benefits": {
-    "items": [
-      {
-        "icon": "Trash2",
-        "title": "Éliminez les tâches inutiles",
-        "description": "L'IA prend la routine, vos équipes gardent ce qui compte."
-      },
-      {
-        "icon": "Rocket",
-        "title": "Prenez une longueur d'avance",
-        "description": "Équipez-vous maintenant, pendant que vos concurrents hésitent."
-      },
-      {
-        "icon": "TrendingUp",
-        "title": "Boostez votre chiffre d'affaires",
-        "description": "Plus de temps pour vendre, moins de charges inutiles."
-      },
-      {
-        "icon": "Users",
-        "title": "Valorisez vos collaborateurs",
-        "description": "Un travail plus gratifiant : moins de répétitif, plus d'humain."
-      },
-      {
-        "icon": "Shield",
-        "title": "Sécurité sans compromis",
-        "description": "Données chiffrées, hébergées en sécurité et jamais partagées."
-      }
-    ]
-  },
-  "solutions": {
-    "title": "Nos solutions",
-    "subtitle": "Ce que nous automatisons, et ce que ça change pour vous",
-    "cta": "Obtenir mon audit personnalisé",
-    "combineWith": "Se combine avec",
-    "items": [
-      {
-        "id": 1,
-        "title": "Emails intelligents",
-        "tagline": "AUGMENTEZ VOS CONVERSIONS",
-        "description": "Réponses automatiques, qualification des leads et suivi personnalisé pour maximiser vos conversions.",
-        "icon": "Mail",
-        "relatedIds": [
-          2,
-          4
-        ],
-        "impactStat": "Des prospects qui ne refroidissent plus"
-      },
-      {
-        "id": 2,
-        "title": "Leads & Prospection",
-        "tagline": "GÉNÉREZ PLUS DE LEADS",
-        "description": "Génération automatisée, enrichissement intelligent et scoring précis de vos prospects.",
-        "icon": "Users",
-        "relatedIds": [
-          1,
-          4
-        ],
-        "impactStat": "Plus de prospects, mieux qualifiés"
-      },
-      {
-        "id": 3,
-        "title": "Chatbots IA",
-        "tagline": "TOUJOURS DISPONIBLE",
-        "description": "Support client jour et nuit, qualification automatique et réponses instantanées grâce à l'IA.",
-        "icon": "MessageCircle",
-        "relatedIds": [
-          2,
-          4
-        ],
-        "impactStat": "Plus aucun client laissé en attente"
-      },
-      {
-        "id": 4,
-        "title": "CRM & Relances",
-        "tagline": "AUTOMATISEZ VOS RELANCES",
-        "description": "Synchronisation multi-plateforme, mise à jour automatique et relances intelligentes.",
-        "icon": "Database",
-        "relatedIds": [
-          1,
-          2
-        ],
-        "impactStat": "Aucune relance oubliée"
-      },
-      {
-        "id": 5,
-        "title": "Réseaux sociaux",
-        "tagline": "BOOSTEZ VOTRE VISIBILITÉ",
-        "description": "Publication automatisée, analyse des performances et engagement optimisé sur tous vos canaux.",
-        "icon": "Share2",
-        "relatedIds": [
-          7,
-          2
-        ],
-        "impactStat": "Une présence régulière, sans effort"
-      },
-      {
-        "id": 6,
-        "title": "Documents & Factures",
-        "tagline": "GAGNEZ DU TEMPS",
-        "description": "Extraction automatique des données, traitement intelligent et classement sans intervention manuelle.",
-        "icon": "FileText",
-        "relatedIds": [
-          4,
-          7
-        ],
-        "impactStat": "Fini la saisie manuelle"
-      },
-      {
-        "id": 7,
-        "title": "Reporting",
-        "tagline": "PILOTEZ EN TEMPS RÉEL",
-        "description": "Tableaux de bord en temps réel, alertes personnalisées et insights actionnables pour piloter votre activité.",
-        "icon": "BarChart3",
-        "relatedIds": [
-          4,
-          6
-        ],
-        "impactStat": "Temps réel"
-      },
-      {
-        "id": 8,
-        "title": "Recrutement",
-        "tagline": "TROUVEZ VOS TALENTS",
-        "description": "Sourcing automatisé, qualification intelligente des candidats et gestion optimisée de vos recrutements.",
-        "icon": "Users",
-        "relatedIds": [
-          1,
-          2
-        ],
-        "impactStat": "Des recrutements plus rapides"
-      }
-    ]
-  },
-  "demos": {
-    "title": "Nos démos interactives",
-    "subtitle": "Des projets réels, en service dans des entreprises qui ont accepté que nous les montrions. Pour protéger nos clients, les noms et les données sont fictifs : les interfaces, l'IA et les automatisations sont bien les vraies.",
-    "badge": "Projet réel · données fictives",
-    "cta": "Demander une visite guidée",
-    "message": "Bonjour Devmaster, je souhaiterais une visite guidée de la démo « {name} ».",
-    "privateNote": "Les démos sont privées : nous ouvrons l'accès à votre équipe sur demande, depuis votre espace client.",
-    "clientArea": "Espace client"
-  },
-  "testimonials": {
-    "cta": "Rejoignez-les maintenant",
-    "items": [
-      {
-        "text": "On passait nos soirées à relancer les paniers abandonnés à la main. Ils ont tout connecté à notre Shopify et à Klaviyo en deux semaines, et les relances partent désormais toutes seules — on a récupéré près de 18 % de chiffre sur ce canal.",
-        "name": "Camille Fontaine",
-        "role": "Responsable e-commerce",
-        "company": "Maison Lhéris"
-      },
-      {
-        "text": "Mon vrai problème, c'était de rater des demandes le week-end. Leur chatbot gère la plupart des questions courantes et ne me transfère que les sujets sérieux. Mon temps de réponse moyen est passé de plusieurs heures à quelques minutes.",
-        "name": "Karim Benali",
-        "role": "Fondateur",
-        "company": "Velobi"
-      },
-      {
-        "text": "La saisie des factures fournisseurs me prenait deux jours pleins par mois. Aujourd'hui elles sont lues, classées et rapprochées automatiquement dans notre logiciel de compta. J'étais sceptique au départ, mais ça tient vraiment la route.",
-        "name": "Élodie Mercier",
-        "role": "Office manager",
-        "company": "Cabinet Perrin & Associés"
-      },
-      {
-        "text": "Ce que j'ai apprécié, c'est qu'ils ne sont pas arrivés avec une usine à gaz. Ils ont ciblé trois tâches précises qui nous mangeaient du temps, et c'est tout. Mon équipe a enfin de la marge pour le reste.",
-        "name": "Thomas Rieu",
-        "role": "Cofondateur",
-        "company": "Atelier Norré"
-      },
-      {
-        "text": "Avant, un lead sur trois passait à la trappe parce qu'on relançait au feeling. Maintenant chaque prospect a sa propre séquence dans HubSpot et plus rien ne se perd. On a signé deux comptes qu'on aurait honnêtement oubliés.",
-        "name": "Sarah Lévy",
-        "role": "Directrice commerciale",
-        "company": "Klariss"
-      },
-      {
-        "text": "On nous avait promis monts et merveilles ailleurs, et on avait été déçus. Eux ont commencé par un audit clair et chiffré, puis livré par étapes. Trois mois après, le ROI est là — et les chiffres ne sont pas gonflés.",
-        "name": "Antoine Mercadier",
-        "role": "Directeur des opérations",
-        "company": "Groupe Tessandier"
-      },
-      {
-        "text": "Nos commerciaux perdaient un temps fou à qualifier des leads hors cible. Un agent IA fait désormais le premier tri et ne leur envoie que les prospects chauds, avec le contexte. Ils traitent presque trois fois plus de rendez-vous utiles.",
-        "name": "Inès Khelifi",
-        "role": "Responsable growth",
-        "company": "Brevio"
-      },
-      {
-        "text": "Côté technique, j'avais peur d'hériter d'une boîte noire. C'est l'inverse — tout est documenté, les workflows n8n sont propres, et mes développeurs ont pu reprendre la main sans difficulté.",
-        "name": "Julien Roux",
-        "role": "Directeur technique",
-        "company": "Finovo"
-      },
-      {
-        "text": "On envoyait la même newsletter à toute notre base. Ils l'ont segmentée et ont automatisé les scénarios selon le comportement réel des abonnés. Le taux d'ouverture a bondi, et surtout on vend même la nuit.",
-        "name": "Margaux Lefèvre",
-        "role": "Responsable marketing",
-        "company": "Côté Jardin"
-      }
-    ]
-  },
-  "process": {
-    "title": "Notre méthode en 3 étapes",
-    "subtitle": "De l'audit à votre logiciel en production, sans surprise",
-    "steps": [
-      {
-        "number": "01",
-        "badge": "Point de départ",
-        "heading": "Audit",
-        "description": "Nous analysons vos processus et mesurons ce qu'ils vous coûtent vraiment.",
-        "boxTitle": "Ce qui est inclus :",
-        "items": [
-          "Échanges avec vos équipes",
-          "Carte de vos processus actuels",
-          "Identification des tâches répétitives",
-          "Estimation du temps et de l'argent gagnés"
-        ]
-      },
-      {
-        "number": "02",
-        "badge": "En direct",
-        "heading": "Votre logiciel dévoilé",
-        "description": "Nous construisons une première version de votre logiciel et vous la présentons pendant un appel.",
-        "boxTitle": "Ce que vous recevez :",
-        "items": [
-          "Une première version à essayer vous-même",
-          "Un devis clair, où vous choisissez vos options",
-          "La projection de vos gains",
-          "Une signature en ligne, en quelques clics"
-        ]
-      },
-      {
-        "number": "03",
-        "badge": "Continue",
-        "heading": "Production & évolution",
-        "description": "Votre logiciel passe en production, puis il évolue au rythme de votre entreprise.",
-        "boxTitle": "Mise en production :",
-        "items": [
-          "Hébergement, maintenance et corrections",
-          "De nouvelles évolutions chaque mois, au prix connu d'avance",
-          "Vos gains mesurés dans votre espace client",
-          "Ou une livraison clé en main, si vous préférez garder le code"
-        ]
-      }
-    ]
-  },
-  "faq": {
-    "title": "Questions fréquentes",
-    "items": [
-      {
-        "question": "Combien de temps avant de voir les premiers résultats ?",
-        "answer": "L'audit ne prend que quelques jours. Nous construisons ensuite une première version de votre logiciel et vous la dévoilons en direct. Une fois en production, votre espace client mesure les heures gagnées dès les premières semaines."
-      },
-      {
-        "question": "Quelles automatisations proposez-vous concrètement ?",
-        "answer": "Nous créons des logiciels sur mesure (CRM, devis, support, portails clients…) et automatisons vos emails et réponses clients, la génération et qualification de leads, vos chatbots de support 24/7, la publication sur réseaux sociaux, le traitement de documents et factures, vos reportings en temps réel, et même votre processus de recrutement. Tout se connecte à vos outils actuels."
-      },
-      {
-        "question": "Comment garantissez-vous la sécurité de nos données ?",
-        "answer": "Nous utilisons uniquement des connexions OAuth sécurisées, sans jamais stocker vos mots de passe. Toutes les clés API sont chiffrées. Vos données sont hébergées en sécurité, jamais partagées ni revendues. Conformité RGPD."
-      },
-      {
-        "question": "Travaillez-vous avec notre secteur d'activité ?",
-        "answer": "Nos solutions s'adaptent à tous les secteurs : e-commerce, services B2B, agences marketing, SaaS, cabinets de conseil, industrie, santé, etc. Chaque automatisation est personnalisée selon votre métier et vos processus spécifiques. Nous analysons vos besoins uniques lors de l'audit."
-      },
-      {
-        "question": "Quel est votre modèle de tarification ?",
-        "answer": "Chaque projet est chiffré sur mesure après l'audit, dans un devis clair que vous signez en ligne. Ensuite, vous choisissez : un abonnement mensuel qui couvre l'hébergement, la maintenance et l'évolution continue de votre logiciel, ou une livraison clé en main où nous vous remettons le code. Pas de frais cachés : chaque évolution a un prix fixe, connu avant que vous la lanciez."
-      },
-      {
-        "question": "Quel support nous apportez-vous après la mise en place ?",
-        "answer": "Les corrections sont suivies dans votre espace client : vous signalez un problème directement depuis votre logiciel, par écrit, en vocal ou avec une capture d'écran. Nous formons vos équipes à la prise en main, et vous proposons des idées d'évolution pour faire grandir votre logiciel avec votre entreprise."
-      },
-      {
-        "question": "Que se passe-t-il si nous souhaitons arrêter la collaboration ?",
-        "answer": "Réversibilité totale. Vous récupérez le code de votre logiciel, vos données, la documentation et tous les accès. Votre logiciel continue de fonctionner, vous gardez le contrôle de votre infrastructure."
-      },
-      {
-        "question": "Devez-vous accéder à nos systèmes internes ?",
-        "answer": "Nous demandons uniquement les permissions minimales nécessaires via OAuth (comme Google ou Microsoft). Vous gardez le contrôle total et pouvez révoquer tous les accès instantanément depuis vos outils. Nous n'installons rien sans votre accord."
-      }
-    ]
-  },
-  "cta": {
-    "title": "Réservez votre audit",
-    "subtitle": "Dites-nous ce qui vous fait perdre du temps : nous vous montrons ce que l'IA peut automatiser chez vous.",
-    "whatsapp": "WhatsApp : 07 67 49 62 67",
-    "email": "Écrire un e-mail",
-    "points": [
-      "Audit personnalisé",
-      "Votre logiciel dévoilé en direct",
-      "Sans frais cachés"
-    ]
+  "phrases": {
+    "escale": "Quatre hôtels, et tout passe par des messages.",
+    "nuvaxo": "Nos plans de bâtiments dorment dans des classeurs.",
+    "cadence": "Chaque devis me prend une soirée.",
+    "organza": "Organiser un mariage, c’est trente onglets ouverts.",
+    "equerre": "On redessine les mêmes plans, encore et encore.",
+    "unison": "À l’usine, les problèmes remontent trop tard."
   },
   "footer": {
-    "tagline": "L'agence d'automatisation IA qui transforme votre business avec des solutions intelligentes et personnalisées.",
-    "navigation": "Navigation",
-    "solutions": "Solutions",
-    "contact": "Contact",
-    "requestAudit": "Demander un audit",
-    "legal": "Mentions légales",
-    "copyright": "© {year} Devmaster. Tous droits réservés.",
-    "clientArea": "Espace client"
+    "trust": "Vos données restent à vous. Le code aussi, si vous partez.",
+    "legal": "Mentions légales"
   },
   "notFound": {
     "title": "Page introuvable",
-    "description": "La page que vous cherchez n'existe pas ou a été déplacée.",
-    "back": "Retour à l'accueil"
+    "description": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "back": "Retour à l’accueil"
   }
 }
