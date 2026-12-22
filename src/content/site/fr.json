@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
-    "description": "Devmaster, à Nantes, transforme vos idées, vos fichiers Excel et vos cahiers en logiciel sur mesure pour votre PME. Essayez avec votre Excel, ici, sans rien envoyer.",
+    "description": "Devmaster, à Nantes, transforme vos idées, vos fichiers Excel et vos cahiers en logiciel sur mesure pour votre PME. Vous essayez une première version avant de signer.",
     "ogTitle": "Vos idées deviennent un logiciel sur mesure.",
-    "ogDescription": "Essayez avec votre Excel : la page en fait une appli, sous vos yeux."
+    "ogDescription": "Un Excel devient une vraie appli, sous vos yeux."
   },
   "header": {
     "client": "Espace client"
@@ -11,43 +11,17 @@
   "hero": {
     "title": ["Vos idées deviennent", "un logiciel sur mesure."]
   },
-  "files": {
-    "label": "Choisissez un Excel",
-    "yours": "Le vôtre"
+  "demos": "Nos démos, par métier",
+  "excel": {
+    "files": ["{t} {y} - Copie (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (modifié Karine).xlsx", "{t} {y} NE PAS TOUCHER.xlsx", "NOUVEAU {t} {y}.xlsx", "{t} {y} à jour.xlsx"],
+    "notes": ["NE PAS TRIER !!", "màj le 12/11 (Karine)", "à vérifier", "l’ancien onglet ne sert plus"]
   },
-  "choose": {
-    "title": "Et avec le vôtre ?",
-    "open": "Choisir mon Excel",
-    "safe": "Il ne quitte pas votre appareil.\nLa page en fait un logiciel, tout de suite.",
-    "photo": "Un cahier ? Envoyez‑nous une photo",
-    "message": "Bonjour Devmaster, voici notre tableau :"
-  },
-  "yours": "C’était votre Excel.",
   "talk": {
-    "ask": "Votre idée, en une phrase",
-    "hello": "Bonjour Devmaster ! Mon idée : ",
-    "tried": "Bonjour Devmaster ! J’ai essayé avec mon Excel. ",
-    "lines": {
-      "planning": "Ce planning, pour mon équipe",
-      "orders": "Ce suivi, pour mes commandes",
-      "stock": "Être prévenu avant la rupture",
-      "quotes": "Ne plus oublier une relance",
-      "calls": "Pareil, pour mes techniciens",
-      "yours": "On le construit pour de vrai ?"
-    },
-    "thanks": "Merci ! On vous répond vite.",
-    "send": "Envoyer sur WhatsApp",
-    "mail": "E-mail",
-    "offer": "Vous l’essayez avant de signer.",
+    "ask": "Contactez‑nous",
+    "mail": "E‑mail",
+    "message": "Bonjour Devmaster ! J’ai vu votre démo « {demo} ». Mon idée : ",
+    "thanks": "On vous répond vite !",
     "subject": "Mon idée de logiciel"
-  },
-  "errors": {
-    "format": "Ce format ne s’ouvre pas ici. Enregistrez‑le en .xlsx, ou envoyez‑le‑nous.",
-    "protege": "Ce fichier est protégé par un mot de passe.",
-    "vide": "Ce fichier est vide.",
-    "casse": "Ce fichier ne s’ouvre pas. Envoyez‑le‑nous, on regarde.",
-    "trop-gros": "Ce fichier est trop gros pour cette page. Envoyez‑le‑nous.",
-    "reseau": "Pas de réseau. Réessayez dans un instant."
   },
   "footer": {
     "legal": "Mentions légales",

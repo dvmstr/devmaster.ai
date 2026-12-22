@@ -1,0 +1,26 @@
+{
+ "demos": [
+  {
+   "slug": "escale",
+   "trade": {
+    "fr": "Hôtel",
+    "en": "Hotel",
+    "zh": "酒店"
+   },
+   "name": {
+    "fr": "Escale — cockpit hôtelier",
+    "en": "Escale — hotel cockpit",
+    "zh": "Escale — 酒店运营驾驶舱"
+   },
+   "summary": {
+    "fr": "Le cockpit d’un groupe hôtelier fictif : concierge WhatsApp et assistant IA, séjours et planning lus dans le PMS, ménage, codes d’accès, prestations, devis et performance.",
+    "en": "The cockpit of a fictional hotel group: WhatsApp concierge and AI assistant, stays and planning read from the PMS, housekeeping, door codes, services, quotes and performance.",
+    "zh": "一家虚构酒店集团的运营驾驶舱：WhatsApp 礼宾与 AI 助手、来自 PMS 的入住与排期、客房清洁、门禁码、增值服务、报价与经营表现。"
+   },
+   "languages": [
+    "fr",
+    "en"
+   ]
+  }
+ ]
+}

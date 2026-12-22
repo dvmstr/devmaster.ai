@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Devmaster · 为中小企业定制软件",
-    "description": "Devmaster 把您的想法、Excel 表格和笔记本做成专属软件。现在就用您自己的表格试试，文件不会上传。",
+    "description": "Devmaster 把您的想法、Excel 表格和笔记本做成专属软件。先试用第一个版本，再签约。",
     "ogTitle": "您的想法，变成专属软件。",
-    "ogDescription": "用您的 Excel 试试：页面当场把它变成应用。"
+    "ogDescription": "一张 Excel，当着您的面变成真正的应用。"
   },
   "header": {
     "client": "客户专区"
@@ -11,43 +11,17 @@
   "hero": {
     "title": ["您的想法，", "变成专属软件。"]
   },
-  "files": {
-    "label": "选一张 Excel",
-    "yours": "您的"
+  "demos": "我们的演示，按行业",
+  "excel": {
+    "files": ["{t} {y} - 副本 (2).xlsx", "{t} {y} 最终版 v3.xlsx", "{t}（小李修改）.xlsx", "{t} {y} 请勿改动.xlsx", "新 {t} {y}.xlsx", "{t} {y} 已更新.xlsx"],
+    "notes": ["请勿排序！！", "11/12 更新（小李）", "待核对", "旧表已不用"]
   },
-  "choose": {
-    "title": "换成您的呢？",
-    "open": "选择我的 Excel",
-    "safe": "文件不会离开您的设备。\n页面马上把它变成软件。",
-    "photo": "写在纸上？拍张照发给我们",
-    "message": "您好 Devmaster，这是我们的表格："
-  },
-  "yours": "它原本是您的 Excel。",
   "talk": {
-    "ask": "用一句话说说您的想法",
-    "hello": "您好 Devmaster！我的想法：",
-    "tried": "您好 Devmaster！我用自己的 Excel 试过了。",
-    "lines": {
-      "planning": "给我的团队也做一个排班",
-      "orders": "这样跟踪我的订单",
-      "stock": "缺货之前先提醒我",
-      "quotes": "再也不忘记跟进报价",
-      "calls": "给我的技师也做一个",
-      "yours": "真的做出来吧？"
-    },
-    "thanks": "谢谢！我们会尽快回复。",
-    "send": "用邮件发送",
-    "mail": "电子邮件",
-    "offer": "先试用，再签约。",
+    "ask": "联系我们",
+    "mail": "邮件",
+    "message": "您好 Devmaster！我看了你们的“{demo}”演示。我的想法：",
+    "thanks": "我们会尽快回复！",
     "subject": "我的软件想法"
-  },
-  "errors": {
-    "format": "这里打不开这种格式。请另存为 .xlsx，或直接发给我们。",
-    "protege": "这个文件有密码保护。",
-    "vide": "这个文件是空的。",
-    "casse": "这个文件打不开。发给我们看看吧。",
-    "trop-gros": "文件太大，请直接发给我们。",
-    "reseau": "网络不通，请稍后再试。"
   },
   "footer": {
     "legal": "法律声明",

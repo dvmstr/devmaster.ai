@@ -1,19 +1,15 @@
 /**
- * Devmaster passe sur l'Excel. Au-dessus du nom, le tableur ; en dessous, le logiciel. L'Excel n'est qu'un cache posé sur
- * la page, dont le bord suit le nom : la page, dessous, est déjà la vraie. Chaque élément du logiciel attend replié à la
- * place de la case d'où il vient, et se déplie, en ressort, quand le bord la franchit. Tout dépend d'une seule valeur, la
- * hauteur du bord : on peut donc tirer le nom du doigt, dans les deux sens, et le lâcher n'importe quand.
+ * Devmaster passe sur l'Excel. Au-dessus du nom, le tableur ; en dessous, l'appli. L'Excel n'est qu'un cache posé sur la
+ * page, dont le bord suit le nom : la page, dessous, est déjà la vraie. Tout dépend d'une seule valeur, la hauteur du bord :
+ * on peut donc tirer le nom du doigt, dans les deux sens, et le lâcher n'importe quand.
  */
 export interface Fold {
+  /** Ce qui attend que le nom soit passé, puis prend sa place. */
   el: HTMLElement;
   /** La hauteur que le bord doit franchir pour le libérer. */
   line: number;
-  /** Replié, il est décalé d'autant… */
+  /** D'ici là, invisible, et décalé d'autant. */
   dy: number;
-  /** … aminci d'autant, en haut et en bas… */
-  trim?: number;
-  /** … et invisible. */
-  fade?: boolean;
 }
 
 const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -31,8 +27,6 @@ export interface Setting {
   /** La hauteur où le nom ralentit : l'avant et l'après, d'un seul regard. */
   mid: number;
   folds: Fold[];
-  /** Ce qui arrive, une seule fois, quand le bord passe au-dessus d'une hauteur : une ligne de l'Excel s'envole. */
-  cues?: [y: number, go: () => void][];
   /** Au départ : la page, ou l'Excel. */
   open: boolean;
 }
@@ -48,21 +42,19 @@ export class Pass {
   private way?: (now: number) => [at: number, over: boolean];
   private frame = 0;
   private then = 0;
-  private folds: (Fold & { t: number; v: number; margin: number })[];
-  private cues: [y: number, go: () => void][];
+  private folds: (Fold & { t: number; v: number })[];
   private done: (() => void)[] = [];
 
   constructor(private on: Setting) {
     this.full = on.full;
     this.at = on.open ? 0 : on.full;
-    this.cues = [...(on.cues ?? [])].sort((a, b) => a[0] - b[0]);
-    this.folds = on.folds.map((f) => ({ ...f, t: on.open ? 1 : 0, v: 0, margin: f.trim === undefined ? 0 : parseFloat(getComputedStyle(f.el).marginTop) }));
+    this.folds = on.folds.map((f) => ({ ...f, t: on.open ? 1 : 0, v: 0 }));
     on.paper.style.height = `${on.full}px`;
     root.classList.add("passing");
     this.draw();
   }
 
-  /** Le nom remonte et laisse le logiciel derrière lui. */
+  /** Le nom remonte et laisse l'appli derrière lui. */
   rise() {
     if (this.hurried) return this.at ? this.landed() : Promise.resolve();
     const [from, slow, mid] = [this.at, 22, this.on.mid];
@@ -166,7 +158,6 @@ export class Pass {
       this.at = at;
       if (over) this.way = undefined;
     }
-    while (this.cues.length && this.at < this.cues.at(-1)![0]) this.cues.pop()![1]();
     let calm = !this.way && !this.held;
     for (const f of this.folds) {
       const goal = this.at < f.line ? 1 : 0;
@@ -194,10 +185,9 @@ export class Pass {
     light.style.opacity = String(clamp(y / 110));
     const home = name.offsetHeight / 2;
     name.style.transform = `translate3d(-50%, ${Math.max(0, y - home)}px, 0)`;
-    for (const { el, dy, trim, fade, t, margin } of this.folds) {
+    for (const { el, dy, t } of this.folds) {
       el.style.translate = t === 1 ? "" : `0 ${dy * (1 - t)}px`;
-      if (trim !== undefined) el.style.marginBlock = t === 1 ? "" : `${margin + trim * (1 - t)}px`;
-      if (fade) el.style.opacity = t === 1 ? "" : String(clamp(t));
+      el.style.opacity = t === 1 ? "" : String(clamp(t));
     }
   }
 
@@ -207,7 +197,6 @@ export class Pass {
   /** Fini : on ne voit plus que la page. */
   land() {
     this.held = false;
-    for (const [, go] of this.cues.splice(0).reverse()) go();
     cancelAnimationFrame(this.frame);
     [this.frame, this.at, this.way] = [0, 0, undefined];
     for (const f of this.folds) [f.t, f.v] = [1, 0];

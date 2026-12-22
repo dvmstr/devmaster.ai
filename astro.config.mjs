@@ -20,8 +20,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        // Le fichier d'un visiteur ne quitte pas son appareil : la page n'a le droit d'envoyer quoi que ce soit nulle part.
-        "connect-src 'none'",
+        "connect-src 'self'",
         "base-uri 'self'",
         "form-action 'none'",
         "object-src 'none'",

@@ -1,0 +1,21 @@
+{
+  "trade": { "fr": "Hôtel", "en": "Hotel", "zh": "酒店" },
+  "languages": ["fr", "en"],
+  "enter": {
+    "fr": [{ "goto": "/admin/login" }, { "click": "Direction" }],
+    "en": [{ "goto": "/admin/login" }, { "click": "Owner" }]
+  },
+  "css": {
+    "phone": "header.app-topbar, .plan-toolbar, .page-toolbar { display: none !important }",
+    "wide": ".app-topbar { display: none !important }"
+  },
+  "screens": [
+    { "id": "sejours", "goto": "/admin/planning", "css": { "phone": ".plan-summary { display: none !important }" } },
+    { "id": "messages", "goto": "/admin/conversations" },
+    { "id": "aujourdhui", "goto": "/admin", "title": { "fr": "Aujourd’hui", "en": "Today" } },
+    { "id": "taches", "goto": "/admin/tasks" },
+    { "id": "menage", "goto": "/admin/housekeeping" },
+    { "id": "revenus", "goto": "/admin/performance" }
+  ],
+  "path": ["sejours", "messages", "aujourdhui"]
+}

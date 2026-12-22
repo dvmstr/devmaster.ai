@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Devmaster · Custom software for small businesses",
-    "description": "Devmaster turns your ideas, spreadsheets and notebooks into custom software for your business. Try it with your spreadsheet, right here, nothing is uploaded.",
+    "description": "Devmaster turns your ideas, spreadsheets and notebooks into custom software for your business. You try a first version before you sign.",
     "ogTitle": "Your ideas become custom software.",
-    "ogDescription": "Try it with your spreadsheet: the page turns it into an app, before your eyes."
+    "ogDescription": "A spreadsheet becomes a real app, before your eyes."
   },
   "header": {
     "client": "Client area"
@@ -11,43 +11,17 @@
   "hero": {
     "title": ["Your ideas become", "custom software."]
   },
-  "files": {
-    "label": "Pick a spreadsheet",
-    "yours": "Yours"
+  "demos": "Our demos, by trade",
+  "excel": {
+    "files": ["{t} {y} - Copy (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (edited by Karen).xlsx", "{t} {y} DO NOT TOUCH.xlsx", "NEW {t} {y}.xlsx", "{t} {y} up to date.xlsx"],
+    "notes": ["DO NOT SORT !!", "updated 12/11 (Karen)", "to check", "old tab, not used any more"]
   },
-  "choose": {
-    "title": "And with yours?",
-    "open": "Choose my spreadsheet",
-    "safe": "It never leaves your device.\nThe page turns it into software, right away.",
-    "photo": "On paper? Send us a photo",
-    "message": "Hello Devmaster, here is our spreadsheet:"
-  },
-  "yours": "This was your spreadsheet.",
   "talk": {
-    "ask": "Your idea, in one sentence",
-    "hello": "Hello Devmaster! My idea: ",
-    "tried": "Hello Devmaster! I tried it with my spreadsheet. ",
-    "lines": {
-      "planning": "This schedule, for my team",
-      "orders": "This, for my own orders",
-      "stock": "A warning before we run out",
-      "quotes": "Never forget a quote again",
-      "calls": "The same, for my technicians",
-      "yours": "Shall we build it for real?"
-    },
-    "thanks": "Thank you! We’ll reply soon.",
-    "send": "Send on WhatsApp",
+    "ask": "Contact us",
     "mail": "Email",
-    "offer": "You try it before you sign.",
+    "message": "Hello Devmaster! I saw your “{demo}” demo. My idea: ",
+    "thanks": "We’ll reply soon!",
     "subject": "My software idea"
-  },
-  "errors": {
-    "format": "This format won’t open here. Save it as .xlsx, or send it to us.",
-    "protege": "This file is password‑protected.",
-    "vide": "This file is empty.",
-    "casse": "This file won’t open. Send it to us, we’ll take a look.",
-    "trop-gros": "This file is too big for this page. Send it to us.",
-    "reseau": "No connection. Try again in a moment."
   },
   "footer": {
     "legal": "Legal notice",

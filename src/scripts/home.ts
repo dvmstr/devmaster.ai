@@ -1,22 +1,19 @@
 /**
- * L'accueil. La page s'ouvre sur un Excel ; le nom « Devmaster » passe dessus, et laisse derrière lui le logiciel qu'on en
- * fait (pass.ts). On en choisit un autre, on tire le nom pour revoir le tableau, puis on ouvre le sien : un exemple et le
- * fichier d'un visiteur suivent exactement le même chemin (open.ts). Avec « réduire les animations », ou au retour d'une
- * autre page, on arrive directement au logiciel.
+ * L'accueil. La page s'ouvre sur un Excel ; le nom « Devmaster » passe dessus et laisse derrière lui l'appli qu'il est devenu
+ * (pass.ts), l'une de nos vraies démos (frame.ts). Un film se joue ensuite tout seul : on ouvre deux ou trois écrans, puis vient
+ * la démo suivante. Dès qu'on touche, on a la main. Avec « réduire les animations », ou au retour d'une autre page, on arrive
+ * directement à l'appli, et rien ne bouge sans qu'on le demande.
  */
-import type { App } from "./app";
-import { drawing, type Example } from "./examples";
-import { idea } from "./idea";
-import type { Illisible } from "./lire";
-import { Pass, type Fold } from "./pass";
-import { paint, spot, type Sheet } from "./sheet";
+import { contact } from "./contact";
+import { draw, type Labels } from "./excel";
+import { Frame, type Demo, type Screen } from "./frame";
+import { Pass } from "./pass";
 
 interface Data {
-  examples: Example[];
-  /** Le titre, une fois qu'il a ouvert le sien. */
-  yours: string;
-  talk: Parameters<typeof idea>[0];
-  errors: Record<Illisible["raison"] | "reseau", string>;
+  demos: { trade: string; url: string }[];
+  first: Demo;
+  excel: { files: string[]; notes: string[] };
+  talk: Parameters<typeof contact>[0];
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -24,196 +21,236 @@ const data: Data = JSON.parse($("data").textContent!);
 const root = document.documentElement;
 const stage = $("stage");
 const main = stage.querySelector("main")!;
-const h1 = main.querySelector("h1")!;
 const place = $("app");
 const before = $("before");
-const canvas = before.querySelector("canvas")!;
 const name = $("brand");
-const files = [...document.querySelectorAll<HTMLButtonElement>("#files [data-i]")];
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const trades = $("trades");
+const names = [...trades.querySelectorAll("button")];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const load = () => import("./open");
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// ---------- Le passage ----------
+// ---------- Les démos ----------
 
-/** L'Excel dont vient ce qu'on voit, et l'application qui en sort. */
-let sheet: Sheet;
-let app: App | undefined;
-let pass: Pass | undefined;
-const box = (el: HTMLElement) => {
-  const [a, b] = [stage.getBoundingClientRect(), el.getBoundingClientRect()];
-  return { y: b.y - a.y, h: b.height };
-};
-/** Ce qui attend que le nom soit passé, puis prend sa place. */
-const folds = (): Fold[] =>
-  [...main.querySelectorAll<HTMLElement>(innerWidth < 1000 ? "#files, .talk" : ".bar")].map((el) => {
-    const { y, h } = box(el);
-    return { el, line: y + Math.min(h * 0.6, 90), dy: 18, fade: true };
-  });
-/** Pose l'Excel sur la page ; `open` : le nom est déjà en haut, on va le tirer. */
-function cover(open = false) {
-  pass?.land();
-  scrollTo(0, 0);
-  const full = stage.clientHeight - (root.clientWidth < 700 ? 44 : 60);
-  paint(canvas, root.clientWidth, full, sheet);
-  return (pass = new Pass({ paper: before, light: $("light"), name, full, mid: box(place).y - 18, folds: folds(), cues: open ? [] : app?.cues.splice(0), open }));
-}
+const loaded: (Promise<Demo> | undefined)[] = [Promise.resolve({ ...data.first, trade: data.demos[0]!.trade })];
+const load = (i: number) =>
+  (loaded[i] ??= fetch(data.demos[i]!.url)
+    .then((r) => (r.ok ? (r.json() as Promise<Demo>) : Promise.reject(new Error(`${r.status} ${r.url}`))))
+    .then((d) => ({ ...d, trade: data.demos[i]!.trade }))
+    // Le réseau reviendra peut-être.
+    .catch((e) => ((loaded[i] = undefined), Promise.reject(e))));
 
-// ---------- Un Excel, puis son logiciel ----------
-
-const options = (source: Example | File, notes: string[]) => ({
-  notes,
-  title: "key" in source ? source.name : undefined,
-  // Chaque ligne de l'Excel s'envole de sa case et devient un trait de la mini-appli.
-  spot: calm.matches || !pass?.at ? undefined : (r: number, c: number) => spot(sheet, root.clientWidth, r, c),
-});
-let busy = false;
 let turn = 0;
-/** Le visiteur a ouvert le sien. */
-let own = false;
-const bubble = idea(data.talk);
-/** La rangée, le titre et la bulle parlent de ce qu'on montre : un exemple, ou le sien. */
-const words = [...h1.childNodes];
-function mark() {
-  files.forEach((b, i) => b.setAttribute("aria-pressed", String(!own && i === turn)));
-  $("try").setAttribute("aria-pressed", String(own));
-  h1.replaceChildren(...(own ? [data.yours] : words));
-}
-const propose = () => bubble.propose(own ? "yours" : data.examples[turn]!.key);
+/** Le film continue tant que personne n'a touché. */
+let film = 0;
+let busy = false;
+const stop = () => {
+  film++;
+  finger.hidden = true;
+};
+const frame = new Frame(place, stop);
+const talk = contact(data.talk);
 
-/**
- * L'Excel choisi descend sur la page ; derrière lui son logiciel s'installe ; le nom remonte et le découvre. `ready` : le
- * fichier est lu, on y va.
- */
-async function show(source: Example | File, ready?: () => void) {
-  while (busy) await wait(60);
+const labels = (i: number, demo: Demo, screen: Screen): Labels => ({
+  file: data.excel.files[i % data.excel.files.length]!.replace("{t}", screen.title).replace("{y}", String(new Date().getFullYear())),
+  title: screen.title,
+  tabs: demo.screens.map((s) => s.title),
+  notes: data.excel.notes,
+});
+/** Le métier qu'on regarde vient au milieu de la rangée, comme les modes d'un appareil photo. */
+function mark(smooth = true) {
+  names.forEach((b, i) => b.setAttribute("aria-pressed", String(i === turn)));
+  const b = names[turn]!;
+  trades.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - trades.clientWidth / 2, behavior: smooth && !calm.matches ? "smooth" : "instant" });
+}
+async function show(i: number) {
+  if (busy || i === turn) return;
   busy = true;
+  const last = turn;
+  turn = i;
+  mark();
   try {
-    const { read, mount } = await load();
-    const { content, picture, notes } = await read(source, root.lang, root.clientWidth);
-    ready?.();
-    sheet = picture;
-    if (!calm.matches) await cover(true).fall();
-    app?.close();
-    app = mount(place, content, root.lang, options(source, notes));
-    if (calm.matches) return propose();
-    const p = cover();
-    await wait(600);
-    await p.rise();
-    propose();
+    const demo = await load(i);
+    await frame.change(demo, labels(i, demo, demo.screens.find((s) => s.id === demo.path[0]) ?? demo.screens[0]!));
+    talk.about(demo.trade);
+    void load((i + 1) % names.length).catch(() => {});
+  } catch (e) {
+    console.error(e);
+    turn = last;
+    mark();
   } finally {
     busy = false;
   }
 }
-function pick(i: number) {
-  if (busy || (i === turn && !own)) return;
-  [turn, own] = [i, false];
-  mark();
-  void show(data.examples[i]!).catch(console.error);
-}
-files.forEach((b, i) => b.addEventListener("click", () => pick(i)));
-
-/** Le nom tiré à fond, ou simplement touché : le suivant. Le visiteur, lui, revoit le sien. */
-async function another() {
+const step = (n: number) => (turn + n + names.length) % names.length;
+/** On choisit : la démo arrive, puis se montre un peu ; elle ne passera pas à la suivante sans qu'on le demande. */
+async function pick(i: number) {
   if (busy) return;
-  if (!own) return pick((turn + 1) % files.length);
+  stop();
+  await show(i);
+  void play(false);
+}
+names.forEach((b, i) => b.addEventListener("click", () => void pick(i)));
+
+// ---------- Le film ----------
+
+const finger = Object.assign(document.createElement("i"), { id: "finger", hidden: true });
+place.append(finger);
+/** Attendre, sauf si la page n'est pas sous les yeux de quelqu'un. */
+async function pause(ms: number) {
+  await wait(ms);
+  while (document.hidden || pass?.at || $("contact").classList.contains("open")) await wait(300);
+}
+async function play(on = true) {
+  if (calm.matches) return;
+  const now = ++film;
+  const over = () => now !== film;
+  let at: { x: number; y: number } | undefined;
+  for (;;) {
+    for (const id of frame.demo.path.slice(1)) {
+      await pause(2300);
+      if (over()) return;
+      const to = await frame.door(id);
+      if (over()) return;
+      if (to) {
+        // Le doigt arrive, touche, et l'appli répond.
+        at ??= { x: place.clientWidth * 0.62, y: place.clientHeight * 0.72 };
+        const [from, goal] = [at, to].map((p) => `translate(${p.x}px, ${p.y}px)`) as [string, string];
+        finger.hidden = false;
+        const options: KeyframeAnimationOptions = { duration: 950, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both" };
+        await finger.animate([{ transform: `${from} scale(1)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `${goal} scale(1)`, opacity: 1 }], options).finished;
+        await finger.animate([{ transform: `${goal} scale(1)` }, { transform: `${goal} scale(0.78)` }, { transform: `${goal} scale(1)` }], { duration: 260 }).finished;
+        at = to;
+        if (over()) return;
+      }
+      await frame.go(id, to?.door);
+      finger.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 350, fill: "both" });
+    }
+    await pause(3000);
+    if (over() || !on || names.length < 2) return;
+    at = undefined;
+    await show(step(1));
+    if (over()) return;
+  }
+}
+
+// ---------- Les gestes ----------
+
+// Balayer la fenêtre : la démo d'à côté.
+let start: PointerEvent | undefined;
+let swiped = false;
+place.addEventListener("pointerdown", (e) => ((start = e), (swiped = false), stop()));
+place.addEventListener("pointerup", (e) => {
+  if (!start || start.pointerId !== e.pointerId) return;
+  const [dx, dy] = [e.clientX - start.clientX, e.clientY - start.clientY];
+  start = undefined;
+  if (Math.abs(dx) < 46 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+  swiped = true;
+  void pick(step(dx < 0 ? 1 : -1));
+});
+place.addEventListener("pointercancel", () => (start = undefined));
+place.addEventListener("wheel", stop, { passive: true });
+// Un balayage n'est pas un toucher.
+place.addEventListener("click", (e) => swiped && (e.stopPropagation(), (swiped = false)), true);
+addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  void pick(step(e.key === "ArrowRight" ? 1 : -1));
+});
+// Faire glisser la rangée des métiers : celui qui s'arrête au milieu.
+let sliding = 0;
+trades.addEventListener("touchstart", () => (sliding = 1), { passive: true });
+trades.addEventListener("scroll", () => {
+  if (!sliding) return;
+  clearTimeout(sliding);
+  sliding = window.setTimeout(() => {
+    sliding = 0;
+    const mid = trades.scrollLeft + trades.clientWidth / 2;
+    const gap = (b: HTMLElement) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid);
+    const near = names.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+    void pick(names.indexOf(near));
+  }, 180);
+});
+
+// ---------- Le passage ----------
+
+let pass: Pass | undefined;
+const rect = (el: HTMLElement) => {
+  const [a, b] = [stage.getBoundingClientRect(), el.getBoundingClientRect()];
+  return { x: b.x - a.x, y: b.y - a.y, h: b.height };
+};
+/** Pose sur la page l'Excel de l'écran qu'on regarde ; `open` : le nom est déjà en haut, on va le tirer. */
+function cover(open = false) {
+  pass?.land();
+  scrollTo(0, 0);
+  const W = root.clientWidth;
+  const phone = W < 700;
+  const full = stage.clientHeight - (phone ? 44 : 60);
+  const { x, y, h } = rect(place);
+  draw(before.querySelector("canvas")!, frame.shot(), { W, H: full, x, y, scale: frame.scale, end: Math.min(y + h, full - 32), band: 56, formula: 28, letters: 26, left: phone ? 26 : 40, tabs: 32 }, labels(turn, frame.demo, frame.screen));
+  const folds = [trades, $("contact")].map((el) => ({ el, line: rect(el).y + 40, dy: 18 }));
+  return (pass = new Pass({ paper: before, light: $("light"), name, full, mid: y - 18, folds, open }));
+}
+/** Tiré à fond, ou simplement touché : la démo suivante. */
+async function another() {
   busy = true;
-  const p = pass?.at ? pass : cover(true);
-  if (!calm.matches) await p.fall();
-  await wait(900);
-  if (calm.matches) p.land();
-  else await p.rise();
-  busy = false;
+  try {
+    const p = pass?.at ? pass : cover(true);
+    const [i] = await Promise.all([step(1), p.fall()]);
+    const demo = await load(i).catch(() => frame.demo);
+    if (demo !== frame.demo) turn = i;
+    await frame.open(demo);
+    mark();
+    cover();
+    await wait(600);
+    await pass!.rise();
+    talk.about(demo.trade);
+  } finally {
+    busy = false;
+  }
 }
 /** L'Excel revient sous le doigt ; on lâche, le nom remonte. */
+name.addEventListener("mousedown", (e) => e.preventDefault());
 name.addEventListener("pointerdown", (e) => {
-  if (e.button || calm.matches || !sheet) return;
+  if (e.button || calm.matches || !frame.screen || (busy && !pass?.at)) return;
+  stop();
   if (!pass?.at) cover(true);
   pass!.hold(e, () => !busy && (void another(), true));
 });
 
-// ---------- Le fichier du visiteur ----------
-
-const choose = $<HTMLDialogElement>("choose");
-const input = $<HTMLInputElement>("file");
-$("try").addEventListener("click", () => {
-  $("wrong").textContent = "";
-  choose.showModal();
-  // Le temps de choisir un fichier, de quoi le lire est arrivé.
-  load().catch(() => {});
-});
-// Toucher à côté ferme.
-choose.addEventListener("click", (e) => e.target === choose && choose.close());
-
-async function mine(file: File) {
-  choose.classList.add("busy");
-  try {
-    await show(file, () => {
-      own = true;
-      choose.close();
-      mark();
-      place.focus({ preventScroll: true });
-    });
-  } catch (e) {
-    // Un refus prévu, un module qui n'est pas arrivé, ou un vrai défaut de notre part.
-    const { raison } = e as Partial<Illisible>;
-    if (!raison) console.error(e);
-    $("wrong").textContent = data.errors[raison ?? (/import|module|fetch/i.test(String(e)) ? "reseau" : "casse")];
-    if (!choose.open) choose.showModal();
-  } finally {
-    choose.classList.remove("busy");
-    input.value = "";
-  }
-}
-input.addEventListener("change", () => input.files?.[0] && mine(input.files[0]));
-// Sur ordinateur, on peut aussi déposer le fichier n'importe où.
-for (const type of ["dragover", "dragleave", "drop"] as const)
-  addEventListener(type, (e) => {
-    if (!e.dataTransfer?.types.includes("Files")) return;
-    e.preventDefault();
-    root.classList.toggle("drop", type === "dragover");
-    if (type === "drop" && e.dataTransfer.files[0]) mine(e.dataTransfer.files[0]);
-  });
-
 // ---------- L'arrivée ----------
 
-async function start() {
+async function arrive() {
   const back = performance.getEntriesByType("navigation").some((n) => (n as PerformanceNavigationTiming).type === "back_forward");
   // Le script a trop tardé, et la page s'est montrée seule : on ne la recouvre pas.
   const late = getComputedStyle(main).opacity === "1";
-  const example = data.examples[0]!;
+  const demo = await loaded[0]!;
+  const here = frame.open(demo);
+  mark(false);
   if (calm.matches || back || late) {
     root.classList.add("ready");
-    const { read, mount } = await load();
-    const { content, picture, notes } = await read(example, root.lang, root.clientWidth);
-    sheet = picture;
-    app = mount(place, content, root.lang, options(example, notes));
-    return propose();
+    await here;
+  } else {
+    busy = true;
+    cover();
+    root.classList.add("ready");
+    // Pressé ? Toucher l'écran, défiler, ou une touche, termine le passage.
+    const skip = new AbortController();
+    for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, (e) => e.target !== name && pass!.finish(), { signal: skip.signal, passive: true });
+    await Promise.all([here, wait(900)]);
+    if (pass!.at) await pass!.rise();
+    skip.abort();
+    busy = false;
   }
-  busy = true;
-  sheet = drawing(example, root.lang, root.clientWidth);
-  cover();
-  root.classList.add("ready");
-  // Pressé ? Toucher l'écran, défiler, ou une touche, termine le passage.
-  const skip = new AbortController();
-  for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, (e) => e.target !== name && pass!.finish(), { signal: skip.signal, passive: true });
-  try {
-    const [{ read, mount }] = await Promise.all([load(), wait(700)]);
-    const { content, notes } = await read(example, root.lang, root.clientWidth);
-    app = mount(place, content, root.lang, options(example, notes));
-  } catch (e) {
-    console.error(e);
-  }
-  if (pass!.at) await cover().rise();
-  skip.abort();
-  busy = false;
-  propose();
+  talk.about(demo.trade);
+  void load(step(1)).catch(() => {});
+  void play();
 }
 /** L'écran change vraiment de taille en plein passage : on se pose tout de suite. (Safari prévient aussi quand sa barre se replie.) */
 let size = [innerWidth, stage.clientHeight].join();
 addEventListener("resize", () => {
   const next = [innerWidth, stage.clientHeight].join();
-  if (next !== size && pass?.at) pass.land();
+  if (next === size) return;
+  if (pass?.at) pass.land();
+  mark(false);
   size = next;
 });
-void start();
+void arrive();

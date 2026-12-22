@@ -1,0 +1,83 @@
+{
+  "trade": {
+    "fr": "Mariage",
+    "en": "Wedding",
+    "zh": "婚礼"
+  },
+  "scheme": "light",
+  "enter": [
+    {
+      "goto": "/demo"
+    },
+    {
+      "click": "Les mariés"
+    }
+  ],
+  "css": {
+    "all": "[data-testid=demo-switcher], [data-site-footer], a.fixed[href='/mon-mariage/assistant'], .mb-8:has(> div > h1) > div + div { display: none !important }\nnav[aria-label='Mon mariage'] a:is([href$='/equipe-prestataires'], [href$='/rendez-vous'], [href$='/comparer'], [href$='/recherches'], [href$='/services'], [href$='/brief'], [href$='/assistant'], [href$='/equipe']) { display: none !important }\nmain .bg-sage-100.rounded-full { background: linear-gradient(var(--color-sage-100) 0 0), content-box #92d050 !important }",
+    "phone": "[data-site-header] { display: none !important }\nnav[aria-label='Mon mariage'] a:not([href$='/plan-de-table'], [href$='/invites'], [href$='/budget']) { display: none !important }\nnav[aria-label='Mon mariage'] a[href$='/plan-de-table'] { order: -3 } nav[aria-label='Mon mariage'] a[href$='/invites'] { order: -2 }\nmain > .py-8 { padding-top: 20px !important }\n.mb-8:has(> div > h1) { margin-bottom: 16px !important }\nnav.fixed:has([href='/'][aria-current]) [href='/recherche'] { color: var(--color-app-ink) !important; font-weight: 400 !important }"
+  },
+  "screens": [
+    {
+      "id": "plan",
+      "steps": [
+        {
+          "goto": "/mon-mariage/plan-de-table"
+        },
+        {
+          "click": "Vue salle"
+        }
+      ],
+      "css": {
+        "all": "main .grid:has(form), .space-y-4 > div > label, [aria-label='Invités non placés'] select, [aria-label='Affichage'] { display: none !important }\n[aria-label='Invités non placés'] ul { max-height: none !important; overflow: visible !important }\nli[draggable] > span[aria-hidden] { font-size: 0 } li[draggable] > span[aria-hidden]::before { content: '⠿'; font-size: 14px }\ndiv:has(> img[alt^='Plan de salle']) > img { clip-path: inset(6.1% 0 0 0); opacity: .9 !important }\ndiv:has(> img[alt^='Plan de salle']) > div { background: linear-gradient(#fff 0 0), content-box #ffc000 !important }",
+        "phone": "[aria-label='Invités non placés'] { order: 2 }\ndiv:has(> img[alt^='Plan de salle']) > .rounded-full { width: 82px !important; height: 82px !important }\ndiv:has(> img[alt^='Plan de salle']) > .rounded-xl { height: 50px !important; width: 132px !important }",
+        "wide": "main > .py-8 { padding-top: 24px !important }\n.mb-8:has(> div > h1) { margin-bottom: 20px !important }\ndiv:has(> [aria-label='Invités non placés']) { grid-template-columns: 1fr 640px !important }\n[aria-label='Invités non placés'] li { margin: 0 0 4px !important; height: 34px }\n[aria-label='Invités non placés'] li > span:last-of-type { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }"
+      }
+    },
+    {
+      "id": "invites",
+      "goto": "/mon-mariage/invites",
+      "css": {
+        "all": "main .surface:has(> p > .font-semibold), main .surface:has(form), main form, main > div > p { display: none !important }",
+        "phone": "[aria-label='Tableau de bord des invités'] > :nth-child(n+3) { display: none !important }"
+      }
+    },
+    {
+      "id": "budget",
+      "goto": "/mon-mariage/budget",
+      "css": {
+        "all": "main section > .surface:has(form), main .space-y-3:has(> .border-l-\\[3px\\]), main details, main form { display: none !important } main section:first-of-type { grid-template-columns: 1fr !important }"
+      }
+    },
+    {
+      "id": "prestataires",
+      "title": {
+        "fr": "Prestataires"
+      },
+      "goto": "/recherche",
+      "css": {
+        "all": "main form, main > div > .mt-8, [aria-label='Résultats'] > p { display: none !important }"
+      }
+    },
+    {
+      "id": "domaine",
+      "from": "prestataires",
+      "click": "Domaine des Ifs"
+    },
+    {
+      "id": "accueil",
+      "title": {
+        "fr": "Léa et Tom"
+      },
+      "goto": "/",
+      "css": {
+        "all": "main form, .-mt-7:has(form) { display: none !important }"
+      }
+    }
+  ],
+  "path": [
+    "plan",
+    "invites",
+    "budget"
+  ]
+}
