@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Envoie au portail les photos que le robot vient de prendre (dvmstr/devmaster-portal, src/server/demo-photos.ts) ; le portail
- * fait reconstruire le site. Toutes à la suite, une fois le robot passé : une seule reconstruction. PORTAL_TOKEN : le jeton de
- * son API interne, donné par /srv/ops/vitrine. PORTAL_INSIDE : un portail d'essai.
+ * Envoie au portail les photos que le robot vient de prendre ; le portail fait reconstruire le site. Toutes à la suite, une fois
+ * le robot passé : une seule reconstruction. PORTAL_INSIDE et PORTAL_TOKEN : l'adresse et le jeton de son API interne, que donne
+ * le serveur des démos.
  */
-import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -20,15 +19,6 @@ async function write(file, data) {
   await fs.writeFile(`${file}.part`, JSON.stringify(data, null, 1));
   await fs.rename(`${file}.part`, file);
 }
-/** Le portail vu de l'intérieur : son API interne n'existe pas à son adresse publique. */
-function inside() {
-  const docker = (...args) => execFileSync("docker", args, { encoding: "utf8" }).trim();
-  const id = docker("ps", "-q", "--filter", "label=devmaster.demo=portal", "--filter", "label=com.docker.compose.service=web").split("\n")[0];
-  const ip = id && docker("inspect", "-f", '{{(index .NetworkSettings.Networks "edge-portal").IPAddress}}', id);
-  if (!ip) throw new Error("le portail ne tourne pas ici");
-  return `http://${ip}:3000/api/internal/demo-photos`;
-}
-
 /** Le portail n'a pas, ou plus, cette démo sur le site : ses photos n'ont pas à partir. */
 class Gone extends Error {}
 
@@ -60,7 +50,8 @@ if (import.meta.main) {
   let failed = false;
   if (!Object.keys(ready).length) console.log("  rien à envoyer");
   else {
-    const at = process.env.PORTAL_INSIDE ?? inside();
+    const at = process.env.PORTAL_INSIDE;
+    if (!at) throw new Error("PORTAL_INSIDE manque : l'adresse interne du portail");
     for (const [slug, version] of Object.entries(ready)) {
       try {
         await send(at, out, slug);

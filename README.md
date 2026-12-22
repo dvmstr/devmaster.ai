@@ -40,9 +40,8 @@ une démo s'allume ou change ──► le robot (serveur des démos) la photogra
    Éteinte ou archivée, elle quitte le site, et ses photos ne sont plus publiques.
 2. **Le robot** passe chaque nuit, une fois les démos remises à zéro : il photographie celles dont l'app, le guide ou le code du
    robot a changé, et celles dont les photos ont une semaine (leurs plannings commencent « aujourd'hui »). Il passe aussi chaque
-   heure, mais seulement pour une démo qu'on vient d'allumer. `/srv/ops/vitrine`, sur `vnic-devmaster`, le lance avec le code de
-   `main` ; `vitrine/send.mjs` envoie les photos au portail (`dvmstr/devmaster-portal`, `src/server/demo-photos.ts`), qui relance
-   Netlify.
+   heure, mais seulement pour une démo qu'on vient d'allumer. Le serveur des démos le lance, avec le code de `main` ;
+   `vitrine/send.mjs` envoie les photos au portail, qui relance Netlify.
 3. **À chaque construction**, `scripts/photos.mjs` les télécharge : du portail, sinon du site en ligne. Si ni l'un ni l'autre ne
    les a, la construction échoue et Netlify garde le site tel qu'il est. Les photos du dépôt (`public/vitrine/`) servent aux
    aperçus et aux essais. Le site ne dépend jamais d'une démo en marche.
@@ -62,8 +61,10 @@ c'est plus beau. En régler un :
 npm ci --prefix vitrine && (cd vitrine && PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright-core install --only-shell chromium)   # une fois
 EFFORT=0 OUT=/tmp/essai node vitrine/robot.mjs escale    # photographie une démo, vite fait
 node vitrine/apercu.mjs /tmp/essai escale                # une planche : chaque écran à côté de son Excel
-sudo /srv/ops/vitrine escale                             # une fois publié : la photographie et l'envoie, sans attendre la nuit
 ```
+
+**Ce dépôt est public** : ni secret, ni nom de client, ni rien qui décrive l'intérieur du serveur. Ce qui lance le robot, et les
+adresses internes, restent sur le serveur des démos (documentés là-bas).
 
 | Dans un guide | |
 |---|---|
@@ -120,7 +121,7 @@ src/
   lib/                        langues (i18n.ts), coordonnées (site.ts)
   styles/                     base commune (global.css), la fenêtre (frame.css)
 public/vitrine/               les photos des démos, dernières connues : index.json, <démo>/<langue>.json, img/
-vitrine/                      le robot : robot.mjs, survey.js (ce qu'il relève), send.mjs, apercu.mjs, nuit.sh, demos/ (guides)
+vitrine/                      le robot : robot.mjs, survey.js (ce qu'il relève), send.mjs, apercu.mjs, demos/ (les guides)
 scripts/                      photos.mjs (avant chaque build), icônes, images de partage (og/)
 ```
 
