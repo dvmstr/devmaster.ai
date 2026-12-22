@@ -112,7 +112,10 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   const first = head ? shot.words.filter((w) => w[2] >= head[0]! - 2 && w[2] + w[4] <= head[0]! + head[1]! + 2 && w[1] >= head[2]! - 2) : [];
   const plain = !head || head[1]! * scale > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0].replace(/\b(?:19|20)\d\d\b/, "")));
   const zone = main && { x: X(Math.max(0, main[2]!)) - 4, y: Y(head![0]!) - 4, head: plain ? 0 : Y(head![0]! + head![1]!) };
-  const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : 26);
+  // Des colonnes étroites et serrées (les mois d'une année) gardent chacune la leur.
+  const steps = main ? main.slice(3).map((v, i) => (v - main[i + 2]!) * scale).sort((a, b) => a - b) : [];
+  const tight = steps.length > 9 ? Math.max(17, Math.min(26, steps[steps.length >> 1]! - 2)) : 26;
+  const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : tight);
   const ys = edges(
     [...(head ? [Y(head[0]!), Y(head[0]! + head[1]!)] : []), ...shot.rows.filter((r) => pile && Math.abs(r[0]! - pile[0]!) < 40).flatMap((r) => r.slice(2)).map(Y)].filter((v) => v < place.end),
     top, H + 22, 21, 14,
@@ -274,11 +277,12 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   const foot = H - place.tabs;
   fill("#f3f3f3", 0, foot, W, place.tabs);
   fill(EDGE, 0, foot, W, 1);
-  let x = 0;
+  const width = (t: string) => ((g.font = `${t === labels.title ? "700 " : ""}12px Arial, sans-serif`), g.measureText(t).width + 24);
+  // Trop d'onglets pour la largeur : on a fait défiler jusqu'à celui qu'on regarde.
+  let x = Math.min(0, W - 34 - labels.tabs.slice(0, labels.tabs.indexOf(labels.title) + 1).reduce((sum, t) => sum + width(t), 0));
   for (const t of labels.tabs) {
     const now = t === labels.title;
-    g.font = `${now ? "700 " : ""}12px Arial, sans-serif`;
-    const w = g.measureText(t).width + 24;
+    const w = width(t);
     if (now) fill("#fff", x, foot, w, place.tabs);
     write(t, x + 12, foot + Math.min(16, place.tabs / 2 + 1), now ? "#217346" : "#444", g.font);
     x += w;

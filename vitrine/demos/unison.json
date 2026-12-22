@@ -1,34 +1,91 @@
 {
-  "trade": { "fr": "Usine", "en": "Factory", "zh": "工厂" },
+  "trade": {
+    "fr": "Usine",
+    "en": "Factory",
+    "zh": "工厂"
+  },
   "scheme": "dark",
-  "languages": ["fr", "en", "zh"],
+  "languages": [
+    "fr",
+    "en",
+    "zh"
+  ],
   "enter": {
     "fr": [
-      { "goto": "/login" },
-      { "click": "css=[data-testid=persona-wanglei]", "origin": "https://unison.demo.devmaster.ai" },
-      { "goto": "/me" },
-      { "click": "css=[data-testid=consent-later]" },
-      { "click": "css=[data-testid=demo-banner-close]" },
-      { "press": "Control+k" },
-      { "fill": { "[data-testid=command-input]": "Français" } },
-      { "click": "css=[data-value^='lang fr']" }
+      {
+        "goto": "/login"
+      },
+      {
+        "click": "css=[data-testid=persona-wanglei]",
+        "origin": "https://unison.demo.devmaster.ai"
+      },
+      {
+        "goto": "/me"
+      },
+      {
+        "click": "css=[data-testid=consent-later]"
+      },
+      {
+        "click": "css=[data-testid=demo-banner-close]"
+      },
+      {
+        "press": "Control+k"
+      },
+      {
+        "fill": {
+          "[data-testid=command-input]": "Français"
+        }
+      },
+      {
+        "click": "css=[data-value^='lang fr']"
+      }
     ],
     "en": [
-      { "goto": "/login" },
-      { "click": "css=[data-testid=persona-wanglei]", "origin": "https://unison.demo.devmaster.ai" },
-      { "goto": "/me" },
-      { "click": "css=[data-testid=consent-later]" },
-      { "click": "css=[data-testid=demo-banner-close]" },
-      { "press": "Control+k" },
-      { "fill": { "[data-testid=command-input]": "English" } },
-      { "click": "css=[data-value^='lang en']" }
+      {
+        "goto": "/login"
+      },
+      {
+        "click": "css=[data-testid=persona-wanglei]",
+        "origin": "https://unison.demo.devmaster.ai"
+      },
+      {
+        "goto": "/me"
+      },
+      {
+        "click": "css=[data-testid=consent-later]"
+      },
+      {
+        "click": "css=[data-testid=demo-banner-close]"
+      },
+      {
+        "press": "Control+k"
+      },
+      {
+        "fill": {
+          "[data-testid=command-input]": "English"
+        }
+      },
+      {
+        "click": "css=[data-value^='lang en']"
+      }
     ],
     "zh": [
-      { "goto": "/login" },
-      { "click": "css=[data-testid=persona-wanglei]", "origin": "https://unison.demo.devmaster.ai" },
-      { "goto": "/me" },
-      { "click": "css=[data-testid=consent-later]" },
-      { "click": "css=[data-testid=demo-banner-close]" }
+      {
+        "goto": "/login"
+      },
+      {
+        "click": "css=[data-testid=persona-wanglei]",
+        "origin": "https://unison.demo.devmaster.ai"
+      },
+      {
+        "goto": "/me"
+      },
+      {
+        "click": "css=[data-testid=consent-later]"
+      },
+      {
+        "click": "css=[data-testid=demo-banner-close]"
+      }
     ]
   },
   "css": {
@@ -38,7 +95,11 @@
     {
       "id": "planning",
       "goto": "/production/schedule",
-      "title": { "fr": "Planning", "en": "Schedule", "zh": "排程" },
+      "title": {
+        "fr": "Planning",
+        "en": "Schedule",
+        "zh": "排程"
+      },
       "css": {
         "all": "[data-testid=schedule-back], [data-testid=schedule-page] > div > div:first-child, [data-testid=machine-group] li[aria-hidden], [data-testid=machine-legend], [data-testid=machine-group] h3 > span + span, [data-testid=schedule-page] header p > .text-mute, [data-testid=machine-bar] > [aria-hidden], [data-testid=machine-row] > span:first-child > span + span { display: none !important } [data-testid=machine-group]:is([data-resource=PACK], [data-resource=PAD], [data-resource=OQC], [data-resource=TRIM], [data-resource=IM-450T]), [data-testid=machine-row][data-unit=IM-18] { display: none !important } [data-testid=machine-off] { justify-content: center !important } [data-testid=machine-gantt] > div > div > div:first-child > div + div > span { min-width: calc(var(--day) - 3px) } [data-testid=machine-now] + span { pointer-events: auto !important }",
         "phone": "[data-testid=schedule-list], [data-testid=schedule-page] header p, [data-testid=machine-row]:is([data-unit=IM-10], [data-unit=IM-11], [data-unit=IM-12], [data-unit=IM-14]) { display: none !important } [data-testid=schedule-page] { gap: 8px !important; padding: 20px 0 0 20px !important } div:has(> [data-testid=machine-gantt]) { display: block !important } [data-testid=machine-gantt] { --machine-label: 3.5rem !important; --day: 92px !important }"
@@ -46,18 +107,31 @@
     },
     {
       "id": "commande",
-      "goto": "/production/orders/MO-2611-115",
       "wait": 1200,
-      "title": { "fr": "Commande", "en": "Order", "zh": "订单" },
+      "title": {
+        "fr": "Commande",
+        "en": "Order",
+        "zh": "订单"
+      },
       "css": {
         "all": "[data-testid=order-hero] > p:first-child, [data-testid=order-hero] > div:last-child, [data-testid=order-materials], [data-testid=order-why], [data-testid=order-events], [data-testid=order-sources] { display: none !important }",
         "phone": "[data-testid=order-sheet] { gap: 20px !important; padding-top: 20px !important } [data-testid=ops-row] p + p { display: none !important }"
-      }
+      },
+      "from": "planning",
+      "click": [
+        "css=[data-testid=machine-bar][data-status=late]",
+        "css=[data-testid=machine-bar][data-status=at_risk]",
+        "css=[data-testid=machine-bar]"
+      ]
     },
     {
       "id": "charge",
       "goto": "/production",
-      "title": { "fr": "Charge", "en": "Load", "zh": "负荷" },
+      "title": {
+        "fr": "Charge",
+        "en": "Load",
+        "zh": "负荷"
+      },
       "css": {
         "all": "[data-testid=production-headline] > div:last-child, [data-testid=production-late], [data-testid=production-downtimes], [data-testid=production-to-machines], [data-testid=production-load-phone] > p { display: none !important }",
         "phone": "[data-testid=production-plan] { gap: 20px !important; padding-top: 20px !important } [data-testid=production-headline] > p { display: none !important }",
@@ -73,11 +147,18 @@
     },
     {
       "id": "reclamation",
-      "title": { "fr": "Réclamations", "en": "Complaints", "zh": "客诉" },
+      "title": {
+        "fr": "Réclamations",
+        "en": "Complaints",
+        "zh": "客诉"
+      },
       "steps": [
-        { "goto": "/chat/41859b2e-3a52-5f8b-922f-90d253941650" },
         {
-          "click": "css=[data-testid=message-list] section:last-child [data-testid=message]:has-text('10:05') [data-testid=show-original], html[lang^=zh] [data-testid=message-list] section:last-child [data-testid=message]:has-text('09:52') [data-testid=show-original]"
+          "goto": "/chat/41859b2e-3a52-5f8b-922f-90d253941650"
+        },
+        {
+          "click": "css=[data-testid=message-list] section:last-child [data-testid=message]:has-text('10:05') [data-testid=show-original], html[lang^=zh] [data-testid=message-list] section:last-child [data-testid=message]:has-text('09:52') [data-testid=show-original]",
+          "maybe": true
         }
       ],
       "css": {
@@ -87,11 +168,19 @@
     {
       "id": "atelier",
       "goto": "/production/atelier",
-      "title": { "fr": "Atelier", "en": "Shop floor", "zh": "报工" },
+      "title": {
+        "fr": "Atelier",
+        "en": "Shop floor",
+        "zh": "报工"
+      },
       "css": {
         "all": "[data-testid=atelier-find], [data-testid=atelier-travellers], [data-testid=atelier-floor] { display: none !important }"
       }
     }
   ],
-  "path": ["planning", "commande", "atelier"]
+  "path": [
+    "planning",
+    "commande",
+    "atelier"
+  ]
 }

@@ -32,7 +32,10 @@
         "fr": "Dossier"
       },
       "from": "demandes",
-      "click": "Alice Simon",
+      "click": [
+        "Alice Simon",
+        "css=main li a"
+      ],
       "css": {
         "all": "main li > .mt-3, main details, main .space-y-6 + .space-y-6 > section + section { display: none !important }",
         "phone": "main > .flex-wrap:has(> a) { display: none !important }"
@@ -42,6 +45,9 @@
       "id": "configurateur",
       "title": {
         "fr": "Configurateur"
+      },
+      "doors": {
+        "pack": "css=button:has-text('Commencer')"
       },
       "steps": [
         {
@@ -58,7 +64,8 @@
         }
       ],
       "css": {
-        "all": "video::-webkit-media-controls { display: none !important }"
+        "all": "video::-webkit-media-controls { display: none !important }",
+        "phone": "div:has(> div > video) > p, div:has(> div > video) + div > p { display: none !important } div:has(> div > div > video) { margin-top: 20px !important; gap: 18px !important }"
       }
     },
     {
@@ -118,6 +125,12 @@
           "goto": "/"
         }
       ],
+      "doors": {
+        "demandes": {
+          "phone": "css=button:has-text('Continuer')",
+          "wide": "css=button:has-text('Choisir ce pack')"
+        }
+      },
       "css": {
         "all": "main h1 + p { display: none !important }"
       }

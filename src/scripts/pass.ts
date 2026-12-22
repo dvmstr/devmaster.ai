@@ -125,7 +125,8 @@ export class Pass {
       // Arrêté avant d'être lâché : il n'a plus d'élan.
       if (u.timeStamp - time > 80) speed = 0;
       const pulled = y - e.clientY;
-      if (from < 5 && Math.abs(pulled) < 5) return void (this.land(), far());
+      // Un doigt qui touche tremble un peu.
+      if (from < 15 && Math.abs(pulled) < 15) return void (this.land(), far());
       if (pulled > 40 && from + speed * 0.12 > this.full * 0.62 && far()) return;
       const pull = 6.5;
       const push = speed + pull * from;
@@ -188,6 +189,8 @@ export class Pass {
     for (const { el, dy, t } of this.folds) {
       el.style.translate = t === 1 ? "" : `0 ${dy * (1 - t)}px`;
       el.style.opacity = t === 1 ? "" : String(clamp(t));
+      // Dès qu'on le voit, on peut le toucher.
+      el.style.pointerEvents = t > 0.7 ? "auto" : "";
     }
   }
 

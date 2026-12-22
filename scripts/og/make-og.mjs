@@ -18,7 +18,7 @@ for (const [locale, url] of [["en", "/?lang=en"], ["fr", "/fr/"], ["zh", "/zh/"]
   await page.addStyleTag({
     content: `h1, .foot, footer, header a, #brand::after { display: none !important }
       main { padding: 0 !important } /* Sans la colonne du menu : le tableau, puis l'appli, en grand. */
-      #app { position: absolute !important; inset: -218px 0 auto -272px; width: 1300px !important; height: 812px; max-width: none; margin: 0 !important; border-radius: 0 !important; flex: none !important }
+      #app { position: absolute !important; inset: -218px 0 auto -272px; width: 1300px !important; height: 812px; max-width: none; max-height: none !important; margin: 0 !important; border-radius: 0 !important; flex: none !important }
       #brand { padding: 0 44px !important; font-size: 34px !important; line-height: 84px !important }`,
   });
   await page.waitForFunction(() => document.documentElement.classList.contains("ready") && !document.documentElement.classList.contains("passing"));

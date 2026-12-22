@@ -56,6 +56,15 @@
     background: rgb(34 211 238 / 0.12);
   }
 }
+/* Touchée, mais sa photo est encore en route. */
+.view button.wait {
+  animation: wait 1.1s 0.3s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    background: rgb(34 211 238 / 0.24);
+  }
+}
 /* On a touché à côté : voilà ce qui s'ouvre. */
 .hint .view button {
   animation: hint 1.1s ease-out;

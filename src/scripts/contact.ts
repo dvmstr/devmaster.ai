@@ -23,6 +23,7 @@ export function contact(talk: Talk) {
 
   function open(on: boolean) {
     if (on) [since, name.textContent] = [performance.now(), written];
+    box.classList.remove("told");
     box.classList.toggle("open", on);
     ask.setAttribute("aria-expanded", String(on));
   }
@@ -44,12 +45,15 @@ export function contact(talk: Talk) {
   }
   document.addEventListener("visibilitychange", () => timer && rest());
 
-  ask.addEventListener("click", () => {
+  ask.addEventListener("click", (e) => {
     open(true);
+    // Le contour du choix ne se montre qu'au clavier : Safari le dessinerait aussi après un clic.
+    box.classList.toggle("hand", e.detail > 0);
     box.querySelector("a")!.focus({ preventScroll: true });
   });
   document.addEventListener("pointerdown", (e) => box.contains(e.target as Node) || open(false));
   box.addEventListener("keydown", (e) => {
+    box.classList.remove("hand");
     if (e.key !== "Escape" || !box.classList.contains("open")) return;
     open(false);
     ask.focus({ preventScroll: true });
@@ -60,9 +64,17 @@ export function contact(talk: Talk) {
   mail.addEventListener("click", () => {
     if (!matchMedia("(pointer: fine)").matches) return sent();
     // Sur un ordinateur sans messagerie, rien ne s'ouvre : on montre l'adresse.
-    window.setTimeout(() => (document.hasFocus() ? (name.textContent = mail.pathname) : sent()), 900);
+    window.setTimeout(() => {
+      if (!document.hasFocus()) return sent();
+      name.textContent = mail.pathname;
+      box.classList.add("told");
+    }, 900);
   });
+  // À l'arrivée, il est déjà fermé : rien ne bouge.
+  box.classList.add("still");
   open(false);
+  void box.offsetWidth;
+  box.classList.remove("still");
 
   return {
     /** La démo qu'on regarde : le message en parle, et le bouton se signale, une fois. */

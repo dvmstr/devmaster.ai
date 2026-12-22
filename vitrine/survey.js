@@ -59,6 +59,9 @@ export function survey(high) {
   const family = (e) => `${e.tagName} ${e.getAttribute("class") ?? ""}`;
   for (const e of all) same.set(family(e), (same.get(family(e)) ?? 0) + 1);
 
+  /** Combien de choses différentes un élément dit. */
+  const says = (e) => [...e.querySelectorAll("*")].filter((c) => [...c.childNodes].some((t) => t.nodeType === 3 && t.nodeValue.trim())).length;
+
   // Les mots. `kind` : 0 une donnée, 1 un menu ou l'en-tête, 2 un bouton, 3 quelque chose d'accroché à l'écran.
   const words = [];
   /** Le paragraphe où un texte est écrit. */
@@ -75,9 +78,10 @@ export function survey(high) {
     range.selectNodeContents(t);
     const r = visible(e, range.getBoundingClientRect());
     if (!r || r.h < 5 || r.w < 3 || !clear(e, r)) continue;
-    // Une ligne de tableau qu'on peut toucher est un bouton, mais ce qu'elle dit est une donnée : il y en a toute une série.
-    const button = e.closest("button, label, [role=button]");
-    const row = button && same.get(family(button)) >= 4 && button.getBoundingClientRect().width > W * 0.3;
+    // Une ligne qu'on peut toucher est un bouton, mais ce qu'elle dit est une donnée : il y en a toute une série, ou elle dit
+    // plusieurs choses (un nom, un prix).
+    const button = e.closest("button, [role=button], label:has([type=radio], [type=checkbox])");
+    const row = button && button.getBoundingClientRect().width > W * 0.3 && (same.get(family(button)) >= 4 || says(button) >= 3);
     const kind = pinned(e) ? 3 : e.closest("nav, aside, footer, select, [role=navigation], [role=tablist], [role=toolbar]") || (e.closest("header") && !e.closest("main, article, section")) ? 1 : button && !row ? 2 : 0;
     // « J- » et « 304 », un lien ou un gras au milieu d'une phrase : la page les écrit en morceaux, on les lit d'une traite.
     const block = paragraph(e);
@@ -85,20 +89,22 @@ export function survey(high) {
     if (last?.block === block) {
       const w = last.word;
       const [X, Y] = [Math.max(w[1] + w[3], r.x + r.w), Math.max(w[2] + w[4], r.y + r.h)];
-      w[0] = `${w[0]}${last.space || /^\s/.test(t.nodeValue) ? " " : ""}${text}`.slice(0, 90);
+      // Un écart à l'œil vaut une espace : « 465 € » et « TTC ».
+      const apart = r.x - last.end > 0.15 * w[5] || r.y > last.low - 3;
+      w[0] = `${w[0]}${last.space || apart || /^\s/.test(t.nodeValue) ? " " : ""}${text}`.slice(0, 90);
       [w[1], w[2]] = [Math.min(w[1], r.x), Math.min(w[2], r.y)];
       [w[3], w[4]] = [n(X - w[1]), n(Y - w[2])];
-      last.space = space;
+      Object.assign(last, { space, end: r.x + r.w, low: r.y + r.h });
       continue;
     }
     const word = [text.slice(0, 90), r.x, r.y, r.w, r.h, n(parseFloat(css(e).fontSize)), +css(e).fontWeight >= 600 ? 1 : 0, kind];
     words.push(word);
-    last = { block, word, space };
+    last = { block, word, space, end: r.x + r.w, low: r.y + r.h };
   }
 
   // Ce qui est écrit dans un champ est une donnée aussi.
   for (const e of document.querySelectorAll("input:not([type=hidden], [type=password], [type=checkbox], [type=radio], [type=file], [type=range]), textarea")) {
-    const text = e.value?.replace(/\s+/g, " ").trim();
+    const text = (e.type === "date" && e.value ? new Date(`${e.value}T12:00`).toLocaleDateString(navigator.language) : e.value)?.replace(/\s+/g, " ").trim();
     const r = text && seen(e) && visible(e, e.getBoundingClientRect());
     if (r && clear(e, r)) words.push([text.slice(0, 90), n(r.x + 10), r.y, n(Math.min(r.w - 12, text.length * 8)), r.h, n(parseFloat(css(e).fontSize)), 0, pinned(e) ? 3 : 0]);
   }
@@ -151,6 +157,8 @@ export function survey(high) {
     links.push({ ...r, text: (e.innerText || e.ariaLabel || "").replace(/\s+/g, " ").trim().slice(0, 60), href: e.href || "", pinned: !!pinned(e) });
   }
 
+  // Une grande image qui n'est pas arrivée laisse un trou dans la photo.
+  const missing = [...document.images].some((i) => i.complete && !i.naturalWidth && i.currentSrc && seen(i) && i.width > 60 && i.height > 60 && visible(i, i.getBoundingClientRect()));
   const heading = [...document.querySelectorAll("h1, h2")].find((e) => seen(e) && e.getBoundingClientRect().width)?.innerText;
-  return { title: (heading || document.title).replace(/\s+/g, " ").trim(), headed: !!heading, words, blocks, cols, rows, links };
+  return { title: (heading || document.title).replace(/\s+/g, " ").trim(), headed: !!heading, missing, words, blocks, cols, rows, links };
 }

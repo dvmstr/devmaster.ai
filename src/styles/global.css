@@ -7,7 +7,7 @@
   --cyan: #22d3ee;
 
   /* Les phrases suivent la largeur, sans jamais sortir de la hauteur. */
-  --title: clamp(25px, min(8.2vw, 4.7svh), 40px);
+  --title: clamp(min(25px, 8.6vw), min(8.2vw, 4.7svh), 40px);
   --text: clamp(15px, 4.5vw, 20px);
   --small: 14px;
   --tight: -0.034em;
@@ -30,7 +30,7 @@
 /* San Francisco règle déjà ses approches selon le corps : on n'y ajoute presque rien. Plus étroite qu'Inter, elle monte un peu. */
 @supports (font: -apple-system-body) {
   :root {
-    --title: clamp(26px, min(8.5vw, 4.8svh), 41px);
+    --title: clamp(min(26px, 8.9vw), min(8.5vw, 4.8svh), 41px);
     --tight: -0.012em;
     --close: 0em;
   }

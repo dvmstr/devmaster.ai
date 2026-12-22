@@ -19,21 +19,26 @@ export interface Demo {
 }
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const roomy = matchMedia("(min-width: 900px) and (min-height: 520px)");
+/** Assez de place pour le format ordinateur. */
+export const roomy = matchMedia("(min-width: 900px) and (min-height: 520px)");
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const box = (name: string) => Object.assign(document.createElement("div"), { className: name });
 
-function photo(src: string) {
+function photo(src: string, alt = "") {
   const picture = document.createElement("picture");
   const source = document.createElement("source");
   const image = new Image();
   Object.assign(source, { type: "image/avif", srcset: `/vitrine/img/${src}.avif` });
   picture.append(source, image);
-  Object.assign(image, { alt: "", decoding: "async", draggable: false, src: `/vitrine/img/${src}.webp` });
+  Object.assign(image, { alt, decoding: "async", draggable: false, src: `/vitrine/img/${src}.webp` });
   return picture;
 }
-/** Prête à être montrée d'un coup, ou tant pis si le réseau traîne. */
-const ready = (el: HTMLElement) => Promise.race([Promise.all([...el.querySelectorAll("img")].map((i) => i.decode().catch(() => {}))), wait(5000)]);
+/** Prêt à être montré d'un coup. Sans sa photo, un écran ne se montre pas : au bout de dix secondes, on ne l'attend plus. */
+const ready = (el: HTMLElement) =>
+  Promise.race([
+    Promise.all([...el.querySelectorAll("img")].map((image, i) => image.decode().catch((e) => (i ? undefined : Promise.reject(e))))),
+    wait(10_000).then(() => Promise.reject(new Error("la photo n'arrive pas"))),
+  ]);
 
 export class Frame {
   demo!: Demo;
@@ -57,8 +62,8 @@ export class Frame {
     // La première photo est déjà dans la page.
     this.view = place.querySelector<HTMLElement>(".view") ?? undefined;
     // L'échelle de la photo : tout ce qui est posé dessus la suit.
-    new ResizeObserver(() => this.fit()).observe(place);
-    roomy.addEventListener("change", () => this.demo && void this.open(this.demo, this.screen));
+    new ResizeObserver(() => (this.fit(), this.cut())).observe(place);
+    roomy.addEventListener("change", () => this.demo && void this.open(this.demo, this.screen).catch(() => {}));
     // On touche là où rien ne s'ouvre : les portes se signalent ; s'il n'y en a aucune, on revient au premier écran.
     place.addEventListener("click", (e) => {
       if ((e.target as Element).closest("button")) return;
@@ -85,11 +90,11 @@ export class Frame {
     if (this.screen) this.place.style.setProperty("--k", String(this.scale));
   }
 
-  private build(screen: Screen) {
+  private build(screen: Screen, demo = this.demo) {
     const shot = this.shot(screen);
     const view = box("view");
     const page = box("page");
-    page.append(photo(shot.src));
+    page.append(photo(shot.src, screen.title));
     page.style.aspectRatio = `${shot.w} / ${shot.h}`;
     const scroll = box("scroll");
     scroll.append(page);
@@ -106,29 +111,47 @@ export class Frame {
       bar.append(glass, image);
       view.append(bar);
     }
-    for (const d of shot.spots) {
-      const door = Object.assign(document.createElement("button"), { type: "button", ariaLabel: d.text || this.demo.screens.find((s) => s.id === d.to)!.title });
+    // Les petites portes par-dessus les grandes : un bouton posé sur une ligne reste un bouton.
+    for (const d of [...shot.spots].sort((a, b) => b.w * b.h - a.w * a.h)) {
+      const door = Object.assign(document.createElement("button"), { type: "button", ariaLabel: d.text || demo.screens.find((s) => s.id === d.to)!.title });
       Object.assign(door.style, { left: px(d.x), width: px(d.w), height: px(d.h), ...(d.pinned ? { bottom: px(d.y) } : { top: px(d.y) }) });
-      door.addEventListener("click", () => (this.touched(), void this.go(d.to, d)));
+      door.addEventListener("click", () => {
+        this.touched();
+        // La photo tarde : la porte montre qu'on l'a bien touchée.
+        door.classList.add("wait");
+        void this.go(d.to, d).finally(() => door.classList.remove("wait"));
+      });
       (d.pinned && bar ? bar : page).append(door);
     }
     return view;
   }
-  /** Pose un écran, sans rien animer. */
+  /** L'écran d'avant s'en va. Au clavier, on était peut-être dessus : on reste dans la fenêtre. */
+  private drop(old?: HTMLElement) {
+    const here = old?.contains(document.activeElement);
+    old?.remove();
+    if (here) this.place.focus({ preventScroll: true });
+  }
+  /** Pose un écran, sans rien animer. Si sa photo n'arrive pas, celui d'avant reste. */
   async open(demo: Demo, screen = this.hero(demo)) {
-    this.demo = demo;
-    this.screen = screen;
     const turn = ++this.turn;
-    const view = this.build(this.screen);
-    this.fit();
+    // La toute première : son Excel se dessine avant même que sa photo soit là.
+    if (!this.screen) [this.demo, this.screen] = [demo, screen];
+    const view = this.build(screen, demo);
     await ready(view);
     if (turn !== this.turn) return;
-    this.view?.remove();
+    [this.demo, this.screen] = [demo, screen];
+    this.fit();
+    this.drop(this.view);
     this.place.prepend(view);
     this.view = view;
-    this.place.ariaLabel = `${demo.trade} : ${this.screen.title}`;
+    this.place.ariaLabel = `${demo.trade} : ${screen.title}`;
     // Les écrans suivants arrivent pendant qu'on regarde celui-ci.
-    for (const s of demo.screens.filter((s) => s !== this.screen && this.path().includes(s.id))) photo(this.shot(s).src);
+    for (const s of demo.screens.filter((s) => s !== screen && this.path().includes(s.id))) photo(this.shot(s).src);
+  }
+  /** Va chercher son premier écran, sans rien montrer. */
+  async fetch(demo: Demo) {
+    await ready(this.build(this.hero(demo), demo));
+    return demo;
   }
   /** Passe une porte : on change d'onglet, ou on entre dans ce qu'on a touché. */
   async go(id: string, door?: Door) {
@@ -136,7 +159,11 @@ export class Frame {
     if (!next || next === this.screen) return;
     const turn = ++this.turn;
     const view = this.build(next);
-    await ready(view);
+    try {
+      await ready(view);
+    } catch {
+      return;
+    }
     if (turn !== this.turn) return;
     const old = this.view;
     const from = door?.deep && !calm.matches ? this.where(door) : undefined;
@@ -151,7 +178,7 @@ export class Frame {
         : view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
       await show.finished.catch(() => {});
     }
-    old?.remove();
+    this.drop(old);
   }
   /** Où est une porte, dans la fenêtre. */
   private where(d: Door) {
@@ -181,6 +208,12 @@ export class Frame {
     this.hurried = true;
     for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.updatePlaybackRate(6));
   }
+  /** La fenêtre change de taille pendant que l'Excel la traverse : il n'y est plus à sa place, on s'en passe. */
+  private cut() {
+    if (this.sheet.hidden) return;
+    this.sheet.hidden = this.light.hidden = true;
+    this.hurry();
+  }
   /** La démo suivante : son Excel descend dans la fenêtre, puis la lumière remonte et le change en appli. */
   async change(demo: Demo, labels: Labels) {
     this.hurried = false;
@@ -204,9 +237,13 @@ export class Frame {
       for (let left = 850; left > 0 && !this.hurried; left -= 50) await wait(50);
     };
     await slide(0, H, 620, "cubic-bezier(0.5, 0, 0.3, 1)");
-    await Promise.all([this.open(demo), look()]);
-    await slide(H, 0, 1500, "cubic-bezier(0.5, 0, 0.25, 1)");
-    this.sheet.hidden = this.light.hidden = true;
-    for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.cancel());
+    try {
+      await Promise.all([this.open(demo), look()]);
+    } finally {
+      // Même si elle n'arrive pas : l'Excel remonte sur la démo d'avant.
+      await slide(H, 0, 1500, "cubic-bezier(0.5, 0, 0.25, 1)");
+      this.sheet.hidden = this.light.hidden = true;
+      for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.cancel());
+    }
   }
 }

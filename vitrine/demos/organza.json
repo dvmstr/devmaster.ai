@@ -86,7 +86,10 @@
     {
       "id": "domaine",
       "from": "prestataires",
-      "click": "Domaine des Ifs",
+      "click": [
+        "Domaine des Ifs",
+        "css=main article a"
+      ],
       "css": {
         "all": "main nav[aria-label='Fil d\\'Ariane'], main a[aria-label^='Retour aux'] { display: none !important }",
         "phone": "main div.md\\:hidden:has(+ div header) { display: none !important }"

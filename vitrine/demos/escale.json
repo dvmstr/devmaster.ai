@@ -12,7 +12,7 @@
   },
   "screens": [
     { "id": "sejours", "goto": "/admin/planning", "css": { "phone": ".plan-summary { display: none !important }" } },
-    { "id": "sejour", "from": "sejours", "click": "Maxime Girard" },
+    { "id": "sejour", "from": "sejours", "click": ["css=.plan-bar:has(.plan-bar-name)", "css=.plan-bar"] },
     {
       "id": "revenus",
       "goto": "/admin/performance",
@@ -22,9 +22,9 @@
       }
     },
     { "id": "messages", "goto": "/admin/conversations" },
-    { "id": "conversation", "title": { "fr": "WhatsApp", "en": "WhatsApp" }, "from": "messages", "click": "Margaux R." },
+    { "id": "conversation", "title": { "fr": "WhatsApp", "en": "WhatsApp" }, "from": "messages", "click": ["css=.thread-row:has-text('4 messages'):not(:has-text('À répondre'), :has-text('Needs a reply'))", "css=.thread-row:has-text('WhatsApp')", "css=.thread-row"] },
     { "id": "aujourdhui", "goto": "/admin", "title": { "fr": "Aujourd’hui", "en": "Today" } },
-    { "id": "taches", "goto": "/admin/tasks" }
+    { "id": "taches", "goto": "/admin/tasks?view=team" }
   ],
   "path": { "phone": ["sejours", "messages", "conversation"], "wide": ["sejours", "revenus", "messages", "conversation"] }
 }

@@ -2,7 +2,7 @@
   "trade": { "fr": "Plans", "en": "Floor plans", "zh": "图纸" },
   "scheme": "light",
   "languages": ["fr"],
-  "enter": [{ "goto": "/" }, { "click": "Claire Montval" }],
+  "enter": [{ "goto": "/" }, { "click": ["Claire Montval", "css=main button, form button"] }],
   "css": {
     "all": "body.demo { padding-top: 0 !important } body.demo .rail { top: 0 !important }",
     "phone": ".plan-vue { grid-template-columns: minmax(0, 1fr) !important }"
@@ -12,6 +12,7 @@
       "id": "surfaces",
       "title": { "fr": "Surfaces" },
       "steps": [{ "goto": "/projets/1/fichiers/rhm/index.html" }, { "click": "css=polygon:has-text('AT1 RDC 0008')" }],
+      "doors": { "plan": "css=svg.plan" },
       "css": {
         "all": "@font-face { font-family: Inter; font-weight: 100 900; src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) } body { font-family: Inter, 'Liberation Sans', sans-serif !important } main > :not(h2, .niv), main > h2:not(:has(+ .niv [data-l*=ROUV_AT1])), main > .niv:not(:has([data-l*=ROUV_AT1_NIV_RDC])), .niv > .mute, .niv > div:first-child .mute, .niv > details:not([open]), .grid2 > div + div, .grid2 details { display: none !important } .grid2 { display: block !important } main > h2 { margin: 0 0 14px !important } td { white-space: nowrap } /* une forme SVG n’a pas de fond : seul le robot voit cette teinte */ polygon { background-color: #2e9e5b } polygon:hover:not(.sel) { fill-opacity: .35 !important } svg.plan text { font: 600 .95px Inter, sans-serif; transform: translate(.2px, -1.3px); pointer-events: auto } svg.plan text:nth-of-type(2) { transform: none }",
         "wide": "main { padding: 56px 20px 0; zoom: 1.1 } main > h2 { font-size: 26px !important } .niv { display: grid; grid-template-columns: 1fr auto; gap: 14px 24px } .niv > div:first-child { grid-column: 1 / -1 }",
@@ -21,9 +22,7 @@
     {
       "id": "plan",
       "title": { "fr": "Plan" },
-      "from": "surfaces",
       "steps": [{ "goto": "/projets/1" }, { "click": "css=.carte-plan:has-text('AT1 RDC')" }],
-      "click": "css=.entete-tel h1, #vitre-plan",
       "css": {
         "all": ".outils-vue, .pied-vue, .zoom, #etiquette-plan, .pourquoi, .resume, .commentaire, .derniere, .raison, .note-point { display: none !important }"
       }

@@ -33,15 +33,23 @@ démo a donc son « avant », y compris celles qui n'existent pas encore. Les on
 ## La vitrine : comment une démo arrive sur la page
 
 ```
-une démo change ──► la nuit, le robot (serveur des démos) la photographie ──► portail ──► Netlify reconstruit le site
+une démo s'allume ou change ──► le robot (serveur des démos) la photographie ──► portail ──► Netlify reconstruit le site
 ```
 
 1. **Dans le portail**, l'interrupteur « devmaster.ai » d'une démo la met sur la page, à la place que lui donne le catalogue.
-2. **Chaque nuit**, `vitrine/nuit.sh` (lancé par `/srv/ops/vitrine` sur `vnic-devmaster`) regarde les démos allumées. Celles dont
-   le code ou le guide a changé, ou dont les photos ont une semaine (leurs plannings commencent « aujourd'hui »), sont
-   photographiées et envoyées au portail (`dvmstr/devmaster-portal`, `src/server/demo-photos.ts`), qui relance Netlify.
-3. **À chaque construction**, `scripts/photos.mjs` télécharge les photos. Si une démo ou le portail ne répond pas, le site sort
-   avec les photos du dépôt (`public/vitrine/`) : il ne dépend jamais d'une démo en marche.
+   Éteinte ou archivée, elle quitte le site, et ses photos ne sont plus publiques.
+2. **Le robot** passe chaque nuit, une fois les démos remises à zéro : il photographie celles dont l'app, le guide ou le code du
+   robot a changé, et celles dont les photos ont une semaine (leurs plannings commencent « aujourd'hui »). Il passe aussi chaque
+   heure, mais seulement pour une démo qu'on vient d'allumer. `/srv/ops/vitrine`, sur `vnic-devmaster`, le lance avec le code de
+   `main` ; `vitrine/send.mjs` envoie les photos au portail (`dvmstr/devmaster-portal`, `src/server/demo-photos.ts`), qui relance
+   Netlify.
+3. **À chaque construction**, `scripts/photos.mjs` les télécharge : du portail, sinon du site en ligne. Si ni l'un ni l'autre ne
+   les a, la construction échoue et Netlify garde le site tel qu'il est. Les photos du dépôt (`public/vitrine/`) servent aux
+   aperçus et aux essais. Le site ne dépend jamais d'une démo en marche.
+
+**Au moindre doute, rien ne change.** Page d'erreur, image absente, écran disparu, moitié des mots envolée : la démo garde ses
+photos d'avant, les autres continuent, et l'équipe reçoit un e-mail. Au bout de trois semaines, le robot prend quand même ce
+qu'il y a. Il regarde les démos, il n'y écrit jamais.
 
 Les visiteurs ne voient que des **photos** et les mots écrits dessus : ni code, ni accès, ni appel à la démo. Et ce sont des
 démos : noms et données inventés, jamais ceux d'un client.
@@ -51,22 +59,23 @@ guide, le robot se débrouille : il entre par le premier compte, ouvre le menu, 
 c'est plus beau. En régler un :
 
 ```bash
-npm ci --prefix vitrine && npx --prefix vitrine playwright-core install --only-shell chromium   # une fois
+npm ci --prefix vitrine && (cd vitrine && PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright-core install --only-shell chromium)   # une fois
 EFFORT=0 OUT=/tmp/essai node vitrine/robot.mjs escale    # photographie une démo, vite fait
 node vitrine/apercu.mjs /tmp/essai escale                # une planche : chaque écran à côté de son Excel
+sudo /srv/ops/vitrine escale                             # une fois publié : la photographie et l'envoie, sans attendre la nuit
 ```
 
 | Dans un guide | |
 |---|---|
 | `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail |
-| `enter` | les étapes pour entrer (`goto`, `click`, `fill`, `press`, `drag`, `scroll`, `wait`), ou un jeu par langue |
-| `screens` | les écrans : `goto` (ou `steps`), ou bien `from` + `click` pour celui qu'on ouvre depuis un autre ; `title` si celui de la page fait un mauvais nom de fichier. Le premier est celui que l'Excel devient : le plus dense, le plus spectaculaire |
+| `enter` | les étapes pour entrer (`goto`, `click`, `fill`, `press`, `drag`, `scroll`, `wait` ; `maybe` : tant pis si elle rate), ou un jeu par langue |
+| `click` | un texte, ou un sélecteur `css=…`, ou une liste (le premier qui existe). Viser une **place** (« la première réservation ») plutôt qu'un nom : ceux des démos changent avec les jours |
+| `screens` | les écrans : `goto` (ou `steps`), ou bien `from` + `click` pour celui qu'on ouvre depuis un autre ; `doors` : des portes de plus, `{ "<écran>": "css=…" }`, là où l'app ferait plusieurs étapes ; `title` si celui de la page fait un mauvais nom de fichier. Le premier est celui que l'Excel devient : le plus dense, le plus spectaculaire |
 | `path` | ce que le film enchaîne, éventuellement `{ "phone": […], "wide": […] }` |
 | `css` | `all`, `phone`, `wide`, pour la démo ou pour un écran : **cacher** ce qui encombre, jamais falsifier |
 | `quiet` | des mots à taire : la phrase qui les contient disparaît (le nom d'un logiciel tiers, par exemple) |
 | `languages`, `scheme`, `service`, `webgl` | les langues de la démo ; clair ou sombre (sombre par défaut) ; lequel de ses conteneurs ; une carte 3D |
-
-Si l'écran principal ne vient pas (démo en panne, menu refait), le robot garde les photos d'avant et prévient.
+| `still` | pour une démo qui ne se remet pas à zéro chaque nuit : ses écrans où l'on peut écrire. Des mots nouveaux sans nouvelle version viennent d'un visiteur : ils ne finissent pas sur la page |
 
 ## L'allure
 

@@ -2,8 +2,26 @@
   "service": "campus",
   "webgl": true,
   "scheme": "dark",
-  "trade": { "fr": "Immobilier", "en": "Property", "zh": "不动产" },
-  "enter": [{ "goto": "/connexion" }, { "click": "Se connecter", "wait": 1500 }],
+  "trade": {
+    "fr": "Immobilier",
+    "en": "Property",
+    "zh": "不动产"
+  },
+  "enter": [
+    {
+      "goto": "/connexion"
+    },
+    {
+      "click": "Se connecter",
+      "wait": 1500
+    }
+  ],
+  "still": [
+    "campus",
+    "batiment",
+    "etage",
+    "echeances"
+  ],
   "css": {
     "all": "* { backdrop-filter: none !important } :where(.verre) { background: var(--verre) !important } body > header, body > div [data-zone-controle], body > div .z-20, .nvx-nom, body > section > button, body > section nav:not([aria-label*='tages']), body > section label, body > nav a:is([href^='/a-faire'], [href^='/base']) { display: none !important } body > section { position: absolute !important }",
     "wide": "body > nav { bottom: 84px !important } body > section { top: 12px !important; bottom: 84px !important }",
@@ -13,13 +31,49 @@
     {
       "id": "campus",
       "steps": [
-        { "click": "css=button[data-nord='non']", "wait": 1 },
-        { "drag": [780, 480, 855, 452], "button": "right", "only": "wide", "wait": 1 },
-        { "drag": [131, 330, 206, 318], "button": "right", "only": "phone", "wait": 1 },
-        { "press": "=", "wait": 1 },
-        { "press": "=", "only": "phone", "wait": 1 },
-        { "press": "ArrowDown", "wait": 1 },
-        { "press": "ArrowLeft", "wait": 8000 }
+        {
+          "click": "css=button[data-nord='non']",
+          "wait": 1
+        },
+        {
+          "drag": [
+            780,
+            480,
+            855,
+            452
+          ],
+          "button": "right",
+          "only": "wide",
+          "wait": 1
+        },
+        {
+          "drag": [
+            131,
+            330,
+            206,
+            318
+          ],
+          "button": "right",
+          "only": "phone",
+          "wait": 1
+        },
+        {
+          "press": "=",
+          "wait": 1
+        },
+        {
+          "press": "=",
+          "only": "phone",
+          "wait": 1
+        },
+        {
+          "press": "ArrowDown",
+          "wait": 1
+        },
+        {
+          "press": "ArrowLeft",
+          "wait": 8000
+        }
       ],
       "css": {
         "all": "section div:has(> h1) ~ :not(:has(> a[href^='/b/'])), section h1 ~ p + p { display: none !important } section a { padding-block: 0 !important }",
@@ -39,13 +93,45 @@
     },
     {
       "id": "etage",
-      "title": { "fr": "Étage R+3" },
+      "title": {
+        "fr": "Étage R+3"
+      },
       "steps": [
-        { "goto": "/b/B03/n/3", "wait": 2000 },
-        { "click": "css=button[data-nord='non']:not([aria-label*='340°'])", "wait": 1 },
-        { "drag": [771, 500, 872, 420], "button": "right", "only": "wide", "wait": 6000 },
-        { "drag": [130, 350, 231, 270], "button": "right", "only": "phone", "wait": 1 },
-        { "press": "=", "only": "phone", "wait": 6000 }
+        {
+          "goto": "/b/B03/n/3",
+          "wait": 2000
+        },
+        {
+          "click": "css=button[data-nord='non']:not([aria-label*='340°'])",
+          "wait": 1
+        },
+        {
+          "drag": [
+            771,
+            500,
+            872,
+            420
+          ],
+          "button": "right",
+          "only": "wide",
+          "wait": 6000
+        },
+        {
+          "drag": [
+            130,
+            350,
+            231,
+            270
+          ],
+          "button": "right",
+          "only": "phone",
+          "wait": 1
+        },
+        {
+          "press": "=",
+          "only": "phone",
+          "wait": 6000
+        }
       ],
       "css": {
         "all": "section h1 ~ p ~ :not(:has(a[href^='/l/'], nav)) { display: none !important } section h1 ~ :last-child { margin-top: 14px }",
@@ -61,7 +147,14 @@
         "phone": "section [role=group] { display: none !important }"
       }
     },
-    { "id": "pilotage", "goto": "/pilotage" }
+    {
+      "id": "pilotage",
+      "goto": "/pilotage"
+    }
   ],
-  "path": ["campus", "batiment", "etage"]
+  "path": [
+    "campus",
+    "batiment",
+    "etage"
+  ]
 }
