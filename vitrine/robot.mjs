@@ -86,7 +86,8 @@ function follow(page) {
   });
   page.on("response", (r) => {
     const asked = page.pending.get(r.request());
-    if (asked) asked.answered = true;
+    // Elle a commencé à répondre : c'est depuis cet instant qu'on lui laisse le temps de finir.
+    if (asked) Object.assign(asked, { since: Date.now(), answered: true });
   });
   for (const end of ["requestfinished", "requestfailed"]) page.on(end, (r) => page.pending.delete(r));
 }
