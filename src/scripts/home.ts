@@ -150,7 +150,8 @@ async function change(i: number, asked: boolean) {
       shown = i;
       return bar.about(demo.trade);
     }
-    frame.fetch(demo).catch(() => {});
+    // Plus de réseau : on le sait tout de suite, et l'Excel ne descend pas pour rien.
+    await Promise.race([frame.fetch(demo), wait(80)]);
     const tell = () => bar.tell(data.demos[i]!.idea, () => hurried);
     let cells: ReturnType<typeof write>;
     let told: Promise<void>;
