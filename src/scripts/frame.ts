@@ -1,249 +1,228 @@
 /**
- * La fenêtre : une vraie démo, écran par écran. Ce sont les photos prises par le robot (vitrine/robot.mjs), avec des portes
- * là où son menu mène à un autre écran. Avant chaque démo, son Excel : il descend dans la fenêtre, et la lumière le remonte.
+ * La fenêtre : une vraie démo, filmée par le robot (vitrine/robot.mjs). D'abord sa première image, celle que l'Excel devient ;
+ * puis la vidéo prend sa place, au même endroit. La caméra et la main sont rejouées par-dessus (track.ts).
  */
-import { draw, type Door, type Labels, type Shot } from "./excel";
+import type { Shot as Sheet } from "./excel";
+import { view, type Track } from "./track";
 
-export interface Screen {
-  id: string;
-  title: string;
-  phone?: Shot;
-  wide?: Shot;
+export interface Shot extends Sheet, Track {
+  /** Les noms de la première image et de la vidéo. */
+  src: string;
+  film: string;
 }
 export interface Demo {
   slug: string;
   trade: string;
-  /** Ce que le film enchaîne tout seul ; le premier est celui que l'Excel devient. */
-  path: Record<"phone" | "wide", string[]>;
-  screens: Screen[];
+  /** Le titre de son premier écran, et son menu : le nom du fichier et les onglets de l'Excel. */
+  title: string;
+  tabs: string[];
+  phone?: Shot;
+  wide?: Shot;
 }
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** Assez de place pour le format ordinateur. */
 export const roomy = matchMedia("(min-width: 900px) and (min-height: 520px)");
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const box = (name: string) => Object.assign(document.createElement("div"), { className: name });
+const make = <T extends keyof HTMLElementTagNameMap>(tag: T, props: Partial<HTMLElementTagNameMap[T]> = {}) => Object.assign(document.createElement(tag), props);
+/** Le visiteur a demandé qu'on économise ses données : la première image suffira. */
+const thrifty = () => !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
-function photo(src: string, alt = "") {
-  const picture = document.createElement("picture");
-  const source = document.createElement("source");
-  const image = new Image();
-  Object.assign(source, { type: "image/avif", srcset: `/vitrine/img/${src}.avif` });
-  picture.append(source, image);
-  Object.assign(image, { alt, decoding: "async", draggable: false, src: `/vitrine/img/${src}.webp` });
-  return picture;
-}
-/** Prêt à être montré d'un coup. Sans sa photo, un écran ne se montre pas : au bout de dix secondes, on ne l'attend plus. */
-const ready = (el: HTMLElement) =>
-  Promise.race([
-    Promise.all([...el.querySelectorAll("img")].map((image, i) => image.decode().catch((e) => (i ? undefined : Promise.reject(e))))),
-    wait(10_000).then(() => Promise.reject(new Error("la photo n'arrive pas"))),
-  ]);
+const decoded = (image: HTMLImageElement) => Promise.race([image.decode(), wait(10_000).then(() => Promise.reject(new Error("la première image n'arrive pas")))]);
+
+/** Les vidéos sont petites : on les prend en entier, elles ne s'arrêtent jamais en route. */
+const reels = new Map<string, Promise<string>>();
+const reel = (name: string) => {
+  if (!reels.has(name))
+    reels.set(
+      name,
+      fetch(`/vitrine/img/${name}.mp4`)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status} ${r.url}`))))
+        .then((b) => URL.createObjectURL(new Blob([b], { type: "video/mp4" })))
+        // Le réseau reviendra peut-être.
+        .catch((e) => (reels.delete(name), Promise.reject(e))),
+    );
+  return reels.get(name)!;
+};
 
 export class Frame {
   demo!: Demo;
-  screen!: Screen;
-  private view?: HTMLElement;
+  /** La première image : l'Excel y puise ce que ses cases deviennent. */
+  photo!: HTMLImageElement;
+  private scene?: HTMLElement;
+  /** Une seule vidéo, pour tous les films : une fois lancée d'un toucher, l'iPhone la laisse repartir seule. */
+  private video = make("video", { muted: true, playsInline: true, disableRemotePlayback: true, ariaHidden: "true" });
+  private at?: ReturnType<typeof view>;
+  private hand = make("i", { id: "hand", hidden: true });
   private turn = 0;
-  private sheet = box("sheet");
-  private light = box("light");
-  private canvas = document.createElement("canvas");
-  /** On attend ailleurs : le passage en cours se presse. */
-  private hurried = false;
+  private stopped?: () => void;
+  /** Où en est le film, de 0 à 1. */
+  progress: (part: number) => void = () => {};
 
-  /** `touched` : le visiteur a pris la main. */
-  constructor(
-    readonly place: HTMLElement,
-    private touched: () => void,
-  ) {
-    this.sheet.append(this.canvas);
-    this.sheet.hidden = this.light.hidden = true;
-    place.append(this.sheet, this.light);
-    // La première photo est déjà dans la page.
-    this.view = place.querySelector<HTMLElement>(".view") ?? undefined;
-    // L'échelle de la photo : tout ce qui est posé dessus la suit.
-    new ResizeObserver(() => (this.fit(), this.cut())).observe(place);
-    roomy.addEventListener("change", () => this.demo && void this.open(this.demo, this.screen).catch(() => {}));
-    // On touche là où rien ne s'ouvre : les portes se signalent ; s'il n'y en a aucune, on revient au premier écran.
-    place.addEventListener("click", (e) => {
-      if ((e.target as Element).closest("button")) return;
-      if (!this.view?.querySelector("button")) return void this.go(this.hero().id);
-      place.classList.remove("hint");
-      void place.offsetWidth;
-      place.classList.add("hint");
-    });
+  constructor(readonly place: HTMLElement) {
+    place.append(this.hand);
+    // Safari ne lit que les attributs pour décider s'il laisse une vidéo partir seule.
+    for (const a of ["muted", "playsinline"]) this.video.setAttribute(a, "");
+    new ResizeObserver(() => this.fit()).observe(place);
   }
 
-  path(demo = this.demo) {
-    return demo.path[roomy.matches ? "wide" : "phone"];
+  shot(demo = this.demo): Shot {
+    return (roomy.matches ? (demo.wide ?? demo.phone) : (demo.phone ?? demo.wide))!;
   }
-  hero(demo = this.demo) {
-    return demo.screens.find((s) => s.id === this.path(demo)[0]) ?? demo.screens[0]!;
-  }
-  shot(screen = this.screen): Shot {
-    return (roomy.matches ? (screen.wide ?? screen.phone) : (screen.phone ?? screen.wide))!;
-  }
+  /** Où l'appli est posée dans la fenêtre, avant que la caméra ne bouge : son échelle. */
   get scale() {
-    return this.place.clientWidth / this.shot().w;
+    const { w, h } = this.shot();
+    return Math.max(this.place.clientWidth / w, this.place.clientHeight / h);
+  }
+  get left() {
+    return (this.place.clientWidth - this.shot().w * this.scale) / 2;
   }
   private fit() {
-    if (this.screen) this.place.style.setProperty("--k", String(this.scale));
+    if (!this.demo) return;
+    this.at = view(this.shot(), this.place.clientWidth, this.place.clientHeight);
+    this.pose(this.hand.hidden ? 0 : this.video.currentTime);
+  }
+  /** Pose l'image et la main comme elles étaient à la seconde `t`. */
+  private pose(t: number) {
+    if (!this.at || !this.scene) return;
+    const { x, y, z, hand } = this.at(t);
+    this.scene.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`;
+    this.hand.style.transform = `translate3d(${hand.x}px, ${hand.y}px, 0) scale(${hand.down ? 0.8 : 1})`;
+    this.hand.style.opacity = String(this.hand.classList.contains("mouse") ? 1 : hand.near);
+    this.progress(t / this.shot().length);
   }
 
-  private build(screen: Screen, demo = this.demo) {
-    const shot = this.shot(screen);
-    const view = box("view");
-    const page = box("page");
-    page.append(photo(shot.src, screen.title));
-    page.style.aspectRatio = `${shot.w} / ${shot.h}`;
-    const scroll = box("scroll");
-    scroll.append(page);
-    view.append(scroll);
-    const px = (v: number) => `calc(var(--k) * ${v}px)`;
-    let bar: HTMLElement | undefined;
-    if (shot.bar) {
-      const { x, y, w, h, r, src, at } = shot.bar;
-      bar = box("dock");
-      const glass = box("glass");
-      Object.assign(glass.style, { left: px(x), bottom: px(y), width: px(w), height: px(h), borderRadius: px(r) });
-      const image = photo(src);
-      Object.assign(image.style, { left: px(at[0]), bottom: px(at[1]), width: px(at[2]) });
-      bar.append(glass, image);
-      view.append(bar);
-    }
-    // Les petites portes par-dessus les grandes : un bouton posé sur une ligne reste un bouton.
-    for (const d of [...shot.spots].sort((a, b) => b.w * b.h - a.w * a.h)) {
-      const door = Object.assign(document.createElement("button"), { type: "button", ariaLabel: d.text || demo.screens.find((s) => s.id === d.to)!.title });
-      Object.assign(door.style, { left: px(d.x), width: px(d.w), height: px(d.h), ...(d.pinned ? { bottom: px(d.y) } : { top: px(d.y) }) });
-      door.addEventListener("click", () => {
-        this.touched();
-        // La photo tarde : la porte montre qu'on l'a bien touchée.
-        door.classList.add("wait");
-        void this.go(d.to, d).finally(() => door.classList.remove("wait"));
-      });
-      (d.pinned && bar ? bar : page).append(door);
-    }
-    return view;
-  }
-  /** L'écran d'avant s'en va. Au clavier, on était peut-être dessus : on reste dans la fenêtre. */
-  private drop(old?: HTMLElement) {
-    const here = old?.contains(document.activeElement);
-    old?.remove();
-    if (here) this.place.focus({ preventScroll: true });
-  }
-  /** Pose un écran, sans rien animer. Si sa photo n'arrive pas, celui d'avant reste. */
-  async open(demo: Demo, screen = this.hero(demo)) {
-    const turn = ++this.turn;
-    // La toute première : son Excel se dessine avant même que sa photo soit là.
-    if (!this.screen) [this.demo, this.screen] = [demo, screen];
-    const view = this.build(screen, demo);
-    await ready(view);
-    if (turn !== this.turn) return;
-    [this.demo, this.screen] = [demo, screen];
-    this.fit();
-    this.drop(this.view);
-    this.place.prepend(view);
-    this.view = view;
-    this.place.ariaLabel = `${demo.trade} : ${screen.title}`;
-    // Les écrans suivants arrivent pendant qu'on regarde celui-ci.
-    for (const s of demo.screens.filter((s) => s !== screen && this.path().includes(s.id))) photo(this.shot(s).src);
-  }
-  /** Va chercher son premier écran, sans rien montrer. */
+  /** Va chercher sa première image, et sa vidéo pendant qu'on y est. Sans image, une démo ne se montre pas. */
   async fetch(demo: Demo) {
-    await ready(this.build(this.hero(demo), demo));
-    return demo;
+    const { src, film } = this.shot(demo);
+    const picture = make("picture");
+    const image = make("img", { alt: "", decoding: "async", draggable: false });
+    picture.append(make("source", { type: "image/avif", srcset: `/vitrine/img/${src}.avif` }), image);
+    image.src = `/vitrine/img/${src}.webp`;
+    if (!calm.matches && !thrifty()) reel(film).catch(() => {});
+    await decoded(image);
+    return picture;
   }
-  /** Passe une porte : on change d'onglet, ou on entre dans ce qu'on a touché. */
-  async go(id: string, door?: Door) {
-    const next = this.demo.screens.find((s) => s.id === id);
-    if (!next || next === this.screen) return;
+  /** Montre une démo, arrêtée sur sa première image. Si elle n'arrive pas, celle d'avant reste. */
+  async open(demo: Demo) {
     const turn = ++this.turn;
-    const view = this.build(next);
-    try {
-      await ready(view);
-    } catch {
-      return;
-    }
+    const picture = await this.fetch(demo);
     if (turn !== this.turn) return;
-    const old = this.view;
-    const from = door?.deep && !calm.matches ? this.where(door) : undefined;
-    this.screen = next;
-    this.view = view;
-    this.place.ariaLabel = `${this.demo.trade} : ${next.title}`;
-    old?.after(view);
-    if (!calm.matches) {
-      const { clientWidth: W, clientHeight: H } = this.place;
-      const show = from
-        ? view.animate([{ clipPath: `inset(${from.y}px ${W - from.x - from.w}px ${H - from.y - from.h}px ${from.x}px round 14px)` }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 480, easing: "cubic-bezier(0.3, 0.9, 0.2, 1)" })
-        : view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
-      await show.finished.catch(() => {});
-    }
-    this.drop(old);
+    const scene = make("div", { className: "scene" });
+    scene.append(picture);
+    this.scene?.remove();
+    this.place.prepend(scene);
+    this.take(demo, scene);
   }
-  /** Où est une porte, dans la fenêtre. */
-  private where(d: Door) {
-    const k = this.scale;
-    const y = d.pinned ? this.place.clientHeight - (d.y + d.h) * k : d.y * k - (this.view?.firstElementChild?.scrollTop ?? 0);
-    return { x: d.x * k, y, w: d.w * k, h: d.h * k };
+  /** La toute première est déjà dans la page. */
+  adopt(demo: Demo) {
+    this.take(demo, this.place.querySelector<HTMLElement>(".scene")!);
+    if (!calm.matches && !thrifty()) reel(this.shot().film).catch(() => {});
+    return decoded(this.photo);
   }
-  /** La porte vers un écran, et où elle est ; on fait défiler s'il le faut. */
-  async door(id: string) {
-    const door = this.shot().spots.find((d) => d.to === id);
-    if (!door) return;
-    let at = this.where(door);
-    const over = at.y + at.h + 70 - this.place.clientHeight;
-    if (!door.pinned && over > 0) {
-      this.view?.firstElementChild?.scrollBy({ top: over, behavior: "smooth" });
-      await wait(550);
-      at = this.where(door);
-    }
-    return { door, x: at.x + at.w / 2, y: at.y + at.h / 2 };
+  private take(demo: Demo, scene: HTMLElement) {
+    this.stop();
+    this.demo = demo;
+    this.scene = scene;
+    this.photo = scene.querySelector("img")!;
+    const { w, h } = this.shot();
+    Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
+    this.place.ariaLabel = `${demo.trade} : ${demo.title}`;
+    this.hand.classList.toggle("mouse", this.shot() === demo.wide);
+    this.hand.hidden = true;
+    this.fit();
   }
 
-  /** Remonte en haut de l'écran qu'on a fait défiler. */
-  top() {
-    this.view?.firstElementChild?.scrollTo(0, 0);
-  }
-  hurry() {
-    this.hurried = true;
-    for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.updatePlaybackRate(6));
-  }
-  /** La fenêtre change de taille pendant que l'Excel la traverse : il n'y est plus à sa place, on s'en passe. */
-  private cut() {
-    if (this.sheet.hidden) return;
-    this.sheet.hidden = this.light.hidden = true;
-    this.hurry();
-  }
-  /** La démo suivante : son Excel descend dans la fenêtre, puis la lumière remonte et le change en appli. */
-  async change(demo: Demo, labels: Labels) {
-    this.hurried = false;
-    if (calm.matches) return this.open(demo);
-    const { clientWidth: W, clientHeight: H } = this.place;
-    const shot = this.shot(this.hero(demo));
-    draw(this.canvas, shot, { W, H, x: 0, y: 0, scale: W / shot.w, end: H, band: 32, formula: 0, letters: 21, left: W < 700 ? 25 : 32, tabs: 26 }, labels);
-    this.sheet.hidden = this.light.hidden = false;
-    const slide = async (from: number, to: number, duration: number, easing: string) => {
-      const options: KeyframeAnimationOptions = { duration, easing, fill: "both" };
-      const all = [
-        this.sheet.animate([{ transform: `translateY(${from - H}px)` }, { transform: `translateY(${to - H}px)` }], options),
-        this.canvas.animate([{ transform: `translateY(${H - from}px)` }, { transform: `translateY(${H - to}px)` }], options),
-        this.light.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], options),
-      ];
-      if (this.hurried) this.hurry();
-      await Promise.all(all.map((a) => a.finished)).catch(() => {});
+  /** Joue le film ; rend la main quand il est fini, ou qu'on l'arrête. */
+  async play(): Promise<"fini" | "coupé"> {
+    let cut = false;
+    const stop = new Promise<void>((r) => (this.stopped = () => ((cut = true), r())));
+    const { film, length } = this.shot();
+    const scene = this.scene!;
+    const still = async (ms: number) => (await Promise.race([wait(ms), stop]), cut ? "coupé" : "fini") as "fini" | "coupé";
+    const late = Promise.race([wait(8000), stop]).then(() => undefined);
+    const src = calm.matches || thrifty() ? undefined : await Promise.race([reel(film).catch(() => undefined), late]);
+    if (cut) return "coupé";
+    // Pas de vidéo : on regarde la première image un moment.
+    if (!src) return still(calm.matches ? 1e9 : 5000);
+
+    const { video } = this;
+    video.style.opacity = "0";
+    video.src = src;
+    scene.append(video);
+    const started = await this.start(stop);
+    if (cut) return "coupé";
+    if (!started) return "fini";
+    this.hand.hidden = false;
+    let frame = 0;
+    const loop = () => {
+      // Tant que rien n'est peint, on voit la première image.
+      if (video.currentTime > 0) video.style.opacity = "";
+      this.pose(video.currentTime);
+      frame = requestAnimationFrame(loop);
     };
-    /** Le temps de lire l'Excel, sauf si l'on est pressé. */
-    const look = async () => {
-      for (let left = 850; left > 0 && !this.hurried; left -= 50) await wait(50);
-    };
-    await slide(0, H, 620, "cubic-bezier(0.5, 0, 0.3, 1)");
-    try {
-      await Promise.all([this.open(demo), look()]);
-    } finally {
-      // Même si elle n'arrive pas : l'Excel remonte sur la démo d'avant.
-      await slide(H, 0, 1500, "cubic-bezier(0.5, 0, 0.25, 1)");
-      this.sheet.hidden = this.light.hidden = true;
-      for (const el of [this.sheet, this.canvas, this.light]) el.getAnimations().forEach((a) => a.cancel());
+    loop();
+    const back = () => !document.hidden && !video.ended && !this.paused && void video.play().catch(() => {});
+    document.addEventListener("visibilitychange", back);
+    const ended = new Promise((r) => video.addEventListener("ended", r, { once: true }));
+    // Si quelque chose la bloque pour de bon, le spectacle continue.
+    const stuck = (async () => {
+      for (let last = -1, tries = 0; tries < 8; ) {
+        await wait(1000);
+        if (this.paused || document.hidden || video.currentTime !== last) [last, tries] = [video.currentTime, 0];
+        else tries++;
+      }
+    })();
+    await Promise.race([ended, stop, stuck]);
+    cancelAnimationFrame(frame);
+    document.removeEventListener("visibilitychange", back);
+    if (!cut) this.pose(length);
+    return cut ? "coupé" : "fini";
+  }
+  /**
+   * Lance la vidéo. En économie d'énergie, l'iPhone attend un geste : au premier toucher, n'importe où, elle part ; d'ici là, on
+   * regarde la première image un moment, puis on passe à la suite.
+   */
+  private async start(stop: Promise<void>) {
+    const { video } = this;
+    if (await video.play().then(() => true, () => false)) return true;
+    const off = new AbortController();
+    const touched = new Promise<boolean>((done) => {
+      for (const type of ["touchend", "click", "keydown"]) addEventListener(type, () => void video.play().then(() => done(true), () => {}), { signal: off.signal });
+    });
+    const started = await Promise.race([touched, stop.then(() => false), wait(5000).then(() => false)]);
+    off.abort();
+    return started;
+  }
+  paused = false;
+  /** Un toucher : le film s'arrête, et repart. */
+  toggle() {
+    if (this.hand.hidden || this.video.ended) return;
+    this.paused = !this.paused;
+    this.place.classList.toggle("paused", this.paused);
+    if (this.paused) this.video.pause();
+    else void this.video.play().catch(() => {});
+  }
+  /** On passe à autre chose. */
+  stop() {
+    this.stopped?.();
+    this.stopped = undefined;
+    this.video.pause();
+    this.paused = false;
+    this.place.classList.remove("paused");
+  }
+  /** Revient à la première image, sans à-coup. */
+  rewind() {
+    this.stop();
+    const { video, scene } = this;
+    if (!scene || this.hand.hidden) return;
+    this.hand.hidden = true;
+    const from = scene.style.transform;
+    this.pose(0);
+    if (!calm.matches) {
+      scene.animate([{ transform: from }, { transform: scene.style.transform }], { duration: 320, easing: "cubic-bezier(0.3, 0, 0.2, 1)" });
+      video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
     }
+    video.style.opacity = "0";
   }
 }

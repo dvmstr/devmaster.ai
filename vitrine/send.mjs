@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /**
- * Envoie au portail les photos que le robot vient de prendre ; le portail fait reconstruire le site. Toutes à la suite, une fois
+ * Envoie au portail les films que le robot vient de tourner ; le portail fait reconstruire le site. Toutes à la suite, une fois
  * le robot passé : une seule reconstruction. PORTAL_INSIDE et PORTAL_TOKEN : l'adresse et le jeton de son API interne, que donne
  * le serveur des démos.
  */
 import fs from "node:fs/promises";
 import os from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { files } from "./files.mjs";
 
 /** Ce que le portail a déjà : la version de chaque démo, et depuis quand. */
 export const STATE = process.env.STATE ?? join(os.homedir(), ".local/state/vitrine/envoyees.json");
-/** À côté des photos : celles qui attendent de partir. */
+/** À côté des films : ceux qui attendent de partir. */
 export const READY = "a-envoyer.json";
 
 /** Écrit à côté, puis en place : un disque plein ne laisse pas un fichier vide. */
@@ -19,28 +20,26 @@ async function write(file, data) {
   await fs.writeFile(`${file}.part`, JSON.stringify(data, null, 1));
   await fs.rename(`${file}.part`, file);
 }
-/** Le portail n'a pas, ou plus, cette démo sur le site : ses photos n'ont pas à partir. */
+/** Le portail n'a pas, ou plus, cette démo sur le site : son film n'a pas à partir. */
 class Gone extends Error {}
 
 async function send(at, out, slug) {
   const call = async (url, init = {}) => {
-    const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${process.env.PORTAL_TOKEN ?? ""}`, ...init.headers }, signal: AbortSignal.timeout(30_000) });
+    const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${process.env.PORTAL_TOKEN ?? ""}`, ...init.headers }, signal: AbortSignal.timeout(60_000) });
     if (r.status === 404) throw new Gone(slug);
     if (!r.ok) throw new Error(`le portail répond ${r.status} (${init.method ?? "GET"} ${url.split("/").at(-1)})`);
     return r;
   };
   const sheets = (await fs.readdir(join(out, slug))).filter((f) => f.endsWith(".json"));
-  const images = new Set();
-  for (const sheet of sheets)
-    for (const s of JSON.parse(await fs.readFile(join(out, slug, sheet), "utf8")).screens)
-      for (const shot of [s.phone, s.wide]) for (const { src } of [shot, shot?.bar].filter(Boolean)) images.add(src);
+  const used = new Set();
+  for (const sheet of sheets) for (const name of files(JSON.parse(await fs.readFile(join(out, slug, sheet), "utf8")))) used.add(name);
   const { files: there } = await (await call(`${at}/${slug}`)).json();
-  // Le nom d'une image est son contenu : celles qu'il a déjà ne repartent pas. Les fiches passent en dernier.
-  const files = [...[...images].flatMap((n) => [`${n}.avif`, `${n}.webp`]), ...sheets];
-  const news = files.filter((f) => f.endsWith(".json") || !there.includes(f));
+  // Le nom d'une image, d'un film, est son contenu : ceux qu'il a déjà ne repartent pas. Les fiches passent en dernier.
+  const all = [...used, ...sheets];
+  const news = all.filter((f) => f.endsWith(".json") || !there.includes(f));
   for (const f of news) await call(`${at}/${slug}/${f}`, { method: "PUT", body: await fs.readFile(join(out, f.endsWith(".json") ? slug : "img", f)) });
-  await call(`${at}/${slug}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ files }) });
-  console.log(`  ${slug} envoyée : ${news.length} fichier(s) sur ${files.length}`);
+  await call(`${at}/${slug}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ files: all }) });
+  console.log(`  ${slug} envoyée : ${news.length} fichier(s) sur ${all.length}`);
 }
 
 if (import.meta.main) {

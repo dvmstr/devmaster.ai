@@ -6,7 +6,9 @@
     "ogDescription": "Un Excel devient une vraie appli, sous vos yeux."
   },
   "header": {
-    "client": "Espace client"
+    "client": "Espace client",
+    "menu": "Langue et mentions légales",
+    "legal": "Mentions légales"
   },
   "hero": {
     "title": ["Vos idées deviennent", "un logiciel sur mesure."]
@@ -18,14 +20,13 @@
   },
   "talk": {
     "ask": "Contactez‑nous",
+    "hint": "Votre idée…",
+    "label": "Écrivez‑nous votre idée",
+    "any": "Un logiciel à la place d’Excel",
     "mail": "E‑mail",
     "message": "Bonjour Devmaster ! J’ai vu votre démo « {demo} ». Mon idée : ",
     "thanks": "On vous répond vite !",
     "subject": "Mon idée de logiciel"
-  },
-  "footer": {
-    "legal": "Mentions légales",
-    "languages": "Langue"
   },
   "notFound": {
     "title": "#REF!",

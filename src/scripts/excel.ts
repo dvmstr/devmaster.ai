@@ -1,11 +1,11 @@
 /**
- * L'Excel d'avant. Personne ne l'a dessiné : il est calculé à partir d'un écran de la démo. Le robot (vitrine/robot.mjs) a
- * noté chaque mot et sa place ; on range ces mots dans des cases, au même endroit, avec les couleurs qu'on y mettrait à la
- * main. Quand le nom passe dessus, chaque case devient donc exactement ce qu'elle est dans l'appli.
+ * L'Excel d'avant. Personne ne l'a dessiné : il est calculé à partir de la première image du film. Le robot (vitrine/robot.mjs) a
+ * noté chaque mot et sa place ; on range ces mots dans des cases, dans le même ordre, avec les couleurs qu'on y mettrait à la
+ * main. Chaque case sait donc ce qu'elle devient dans l'appli : c'est ce qui permet de l'y envoyer (morph.ts).
  */
 export type Word = [text: string, x: number, y: number, w: number, h: number, size: number, bold: number, kind: number];
+export type Rect = [x: number, y: number, w: number, h: number];
 export interface Shot {
-  src: string;
   w: number;
   h: number;
   words: Word[];
@@ -14,36 +14,34 @@ export interface Shot {
   /** Des rangées de frères côte à côte : leur haut, leur hauteur, puis chaque bord. Et des piles : gauche, largeur, bords. */
   cols: number[][];
   rows: number[][];
-  spots: Door[];
-  /** La barre du bas d'une appli de téléphone, comptée depuis le bas : son verre, son arrondi, et ce que couvre sa photo. */
-  bar?: { x: number; y: number; w: number; h: number; r: number; src: string; at: [x: number, y: number, w: number, h: number] };
 }
-/** Là où l'on peut toucher : dans la photo, ou dans la barre (`pinned` : y se compte depuis le bas). `deep` : on entre dedans. */
-export interface Door {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  to: string;
-  text: string;
-  pinned?: boolean;
-  deep?: boolean;
-}
-/** Où est la photo dans la feuille, et la place que prend le cadre du tableur. */
+/** Où l'appli se retrouve dans la feuille, et la place que prend le cadre du tableur. */
 export interface Place {
   W: number;
   H: number;
   x: number;
   y: number;
-  scale: number;
+  /** De combien on l'agrandit, en largeur et en hauteur : un Excel remplit tout l'écran. */
+  kx: number;
+  ky: number;
   /** Jusqu'où l'appli descend dans la feuille. */
   end: number;
-  /** Le bandeau vert, la barre de formule, les lettres, les numéros, les onglets. */
+  /** Le bandeau vert, la barre de formule, les lettres, les numéros, les onglets, et ce qui reste libre dessous. */
   band: number;
   formula: number;
   letters: number;
   left: number;
   tabs: number;
+  under?: number;
+}
+/** Un morceau de l'Excel, et ce qu'il devient : une place dans la feuille, une place dans l'appli. */
+export interface Piece {
+  from: Rect;
+  to: Rect;
+  /** Une case de couleur : dans l'appli, une barre, une pastille. */
+  block?: boolean;
+  /** Un mot : de combien ses lettres grandissent, de la feuille à l'appli. */
+  grow?: number;
 }
 export interface Labels {
   file: string;
@@ -60,15 +58,20 @@ interface Merge {
   r1: number;
   lines: string[];
   color: string;
+  was: Rect;
 }
 interface Cell {
   text: string;
   bold: boolean;
   center: boolean;
   ink?: string;
+  was?: Rect;
+  size?: number;
 }
 
 const FACE = "Calibri, Carlito, Arial, sans-serif";
+/** La taille des lettres dans une case. */
+const LETTERS = 12.5;
 const [LINE, EDGE] = ["#d4d4d4", "#c4c4c4"];
 /** Les couleurs qu'on trouve sous le petit pot de peinture. */
 const PAINT = ["#ffff00", "#92d050", "#00b0f0", "#ffc000", "#ff99cc", "#b4a7d6", "#f4b084", "#ff7c80"];
@@ -92,11 +95,20 @@ const at = (list: number[], v: number) => {
   return i;
 };
 
-export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels: Labels) {
-  const { W, H, scale, band, left } = place;
+/** Ce qui irait dans un tableur : ni les menus de l'appli, ni ses boutons, ni ce qui est accroché à l'écran. */
+const datum = (w: Word) => w[7] === 0;
+/** Où commencent les données : dans l'appli, un menu occupe souvent la gauche ; dans un Excel, on commence en A1. */
+export function origin(shot: Shot): [x: number, y: number] {
+  const data = shot.words.filter(datum);
+  return data.length ? [Math.max(0, Math.min(...data.map((w) => w[1])) - 14), Math.max(0, Math.min(...data.map((w) => w[2])) - 14)] : [0, 0];
+}
+
+/** `ink` : les mêmes mots, sans le papier, en lettres de lumière : ce qu'il en reste quand la feuille s'en va. */
+export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels: Labels, ink?: HTMLCanvasElement): Piece[] {
+  const { W, H, kx, ky, band, left, under = 0 } = place;
   const top = band + place.formula + place.letters;
   const phone = W < 700;
-  const [X, Y] = [(x: number) => place.x + x * scale, (y: number) => place.y + y * scale];
+  const [X, Y] = [(x: number) => place.x + x * kx, (y: number) => place.y + y * ky];
 
   // ---------- La grille ----------
   const inside = (list: number[], size: number) => list.slice(2).filter((v) => v >= -1 && v <= size + 1);
@@ -110,10 +122,10 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   // Une rangée haute n'est pas un en-tête (ce sont des cartes côte à côte), ni celle qui contient déjà des chiffres (une année,
   // si).
   const first = head ? shot.words.filter((w) => w[2] >= head[0]! - 2 && w[2] + w[4] <= head[0]! + head[1]! + 2 && w[1] >= head[2]! - 2) : [];
-  const plain = !head || head[1]! * scale > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0].replace(/\b(?:19|20)\d\d\b/, "")));
+  const plain = !head || head[1]! * ky > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0].replace(/\b(?:19|20)\d\d\b/, "")));
   const zone = main && { x: X(Math.max(0, main[2]!)) - 4, y: Y(head![0]!) - 4, head: plain ? 0 : Y(head![0]! + head![1]!) };
   // Des colonnes étroites et serrées (les mois d'une année) gardent chacune la leur.
-  const steps = main ? main.slice(3).map((v, i) => (v - main[i + 2]!) * scale).sort((a, b) => a - b) : [];
+  const steps = main ? main.slice(3).map((v, i) => (v - main[i + 2]!) * kx).sort((a, b) => a - b) : [];
   const tight = steps.length > 9 ? Math.max(17, Math.min(26, steps[steps.length >> 1]! - 2)) : 26;
   const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : tight);
   const ys = edges(
@@ -128,7 +140,7 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   const taken = new Set<Word>();
   const within = (a: number[], b: number[]) => a[0]! >= b[0]! - 2 && a[1]! >= b[1]! - 2 && a[0]! + a[2]! <= b[0]! + b[2]! + 4 && a[1]! + a[3]! <= b[1]! + b[3]! + 4;
   const merges: Merge[] = [];
-  const bars = shot.blocks.filter((b) => b[2]! * scale > 26 && b[3]! * scale > 14 && b[2]! < shot.w * 0.8 && shown(b[1]!, b[3]!));
+  const bars = shot.blocks.filter((b) => b[2]! * kx > 26 && b[3]! * ky > 14 && b[2]! < shot.w * 0.8 && shown(b[1]!, b[3]!));
   for (const b of bars) {
     if (bars.some((o) => o !== b && o[2]! * o[3]! > b[2]! * b[3]! * 1.5 && within(b, o))) continue;
     if (zone && Y(b[1]!) < zone.head) continue;
@@ -148,7 +160,7 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     while (c1 > c0 && busy(c1)) c1--;
     const spots = area();
     if (spots.some((k) => cells.has(k))) continue;
-    const merge = { c0, c1, r0, r1, lines, color: PAINT[hash(lines[0] ?? `${b[0]}`) % PAINT.length]! };
+    const merge: Merge = { c0, c1, r0, r1, lines, color: PAINT[hash(lines[0] ?? `${b[0]}`) % PAINT.length]!, was: b.slice(0, 4) as Rect };
     for (const k of spots) cells.set(k, merge);
     words.forEach((w) => taken.add(w));
     merges.push(merge);
@@ -169,16 +181,16 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   }));
   const moved: [r: number, c: number, cell: Cell][] = [];
   for (const w of [...shot.words].sort((a, b) => b[5] - a[5] || a[2] - b[2])) {
-    const [text, x, y, width, h, , bold, kind] = w;
+    const [text, x, y, width, h, size, bold, kind] = w;
     // L'initiale d'un avatar, un point entre deux mots.
     if (/^(?:\p{L}|[^\p{L}\p{N}]+)$/u.test(text)) continue;
     const mid = Y(level.get(w)!);
     const table = !!zone && X(x) > zone.x && mid > zone.y;
-    if (taken.has(w) || kind === 3 || (kind === 2 && !table) || !shown(y, h)) continue;
+    if (taken.has(w) || kind === 1 || kind === 3 || (kind === 2 && !table) || !shown(y, h)) continue;
     const heading = table && mid < zone.head;
     const c = at(xs, X(x) + 6);
     const r = at(ys, mid);
-    const cell = { text, bold: !!bold || heading, center: heading && width * scale < xs[c + 1]! - xs[c]! };
+    const cell: Cell = { text, bold: !!bold || heading, center: heading && width * kx < xs[c + 1]! - xs[c]!, was: [x, y, width, h], size };
     if (cells.has(key(r, c))) moved.push([r, c, cell]);
     else cells.set(key(r, c), cell);
   }
@@ -202,8 +214,18 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   [canvas.width, canvas.height] = [W * dpr, H * dpr];
   Object.assign(canvas.style, { width: `${W}px`, height: `${H}px` });
   const g = canvas.getContext("2d");
-  if (!g) return;
+  if (!g) return [];
+  const pieces: Piece[] = [];
   g.scale(dpr, dpr);
+  if (ink) [ink.width, ink.height] = [canvas.width, canvas.height];
+  const glow = ink?.getContext("2d");
+  if (glow) {
+    glow.scale(dpr, dpr);
+    glow.textBaseline = "middle";
+    glow.fillStyle = "#f2feff";
+    glow.shadowColor = "rgb(34 211 238 / 0.9)";
+    glow.shadowBlur = 9 * dpr;
+  }
   g.textBaseline = "middle";
   const px = (v: number) => Math.round(v * dpr) / dpr;
   const fill = (color: string, x: number, y: number, w: number, h: number) => ((g.fillStyle = color), g.fillRect(px(x), px(y), px(x + w) - px(x), px(y + h) - px(y)));
@@ -232,8 +254,9 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     const [x, y, w, h] = [xs[m.c0]!, ys[m.r0]!, xs[m.c1 + 1]! - xs[m.c0]! - 1, ys[m.r1 + 1]! - ys[m.r0]! - 1];
     fill("#000", x - 1, y - 1, w + 2, h + 2);
     fill(m.color, x, y, w, h);
+    pieces.push({ from: [x - 1, y - 1, w + 2, h + 2], to: m.was, block: true });
     const lines = m.lines.slice(0, m.r1 - m.r0 + 1);
-    clip(x, y, w, h, () => lines.forEach((t, i) => write(t, x + 4, y + (h / lines.length) * (i + 0.5) + 1, "#000", `${i ? "" : "700 "}12.5px ${FACE}`)));
+    clip(x, y, w, h, () => lines.forEach((t, i) => write(t, x + 4, y + (h / lines.length) * (i + 0.5) + 1, "#000", `${i ? "" : "700 "}${LETTERS}px ${FACE}`)));
   }
   for (const [k, cell] of cells) {
     if (!("text" in cell)) continue;
@@ -243,10 +266,15 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     let end = c + 1;
     while (end < xs.length - 1 && !cells.has(key(r, end))) end++;
     const [x, y, h] = [xs[c]!, ys[r]!, ys[r + 1]! - ys[r]!];
-    const font = `${cell.bold ? "700 " : ""}12.5px ${FACE}`;
+    const font = `${cell.bold ? "700 " : ""}${LETTERS}px ${FACE}`;
     g.font = font;
-    const center = cell.center && g.measureText(cell.text).width < xs[c + 1]! - x - 4;
+    const long = g.measureText(cell.text).width;
+    const center = cell.center && long < xs[c + 1]! - x - 4;
     clip(x, y, xs[end]! - x - 2, h, () => write(cell.text, center ? (x + xs[c + 1]!) / 2 : x + 4, y + h / 2 + 1, cell.ink ?? "#000", font, center ? "center" : "left"));
+    if (!cell.was) continue;
+    const start = center ? (x + xs[c + 1]! - long) / 2 : x + 4;
+    pieces.push({ from: [start - 1, y + 1, Math.min(long, xs[end]! - x - 6) + 2, h - 3], to: cell.was, grow: (cell.size ?? LETTERS) / LETTERS });
+    if (glow) (glow.font = font), glow.fillText(cell.text, start, y + h / 2 + 1);
   }
 
   // Le cadre du tableur : nom du fichier, formule, lettres, numéros, onglets.
@@ -274,9 +302,10 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     write(String(r + 1), left / 2, (y + ys[r + 1]!) / 2 + 1, "#666", "11px Arial, sans-serif", "center");
     fill(EDGE, 0, ys[r + 1]! - 1, left, 1);
   });
-  const foot = H - place.tabs;
-  fill("#f3f3f3", 0, foot, W, place.tabs);
+  const foot = H - under - place.tabs;
+  fill("#f3f3f3", 0, foot, W, place.tabs + under);
   fill(EDGE, 0, foot, W, 1);
+  if (under) fill(EDGE, 0, H - under, W, 1);
   const width = (t: string) => ((g.font = `${t === labels.title ? "700 " : ""}12px Arial, sans-serif`), g.measureText(t).width + 24);
   // Trop d'onglets pour la largeur : on a fait défiler jusqu'à celui qu'on regarde.
   let x = Math.min(0, W - 34 - labels.tabs.slice(0, labels.tabs.indexOf(labels.title) + 1).reduce((sum, t) => sum + width(t), 0));
@@ -288,4 +317,5 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     x += w;
     fill(EDGE, x - 1, foot, 1, place.tabs);
   }
+  return pieces;
 }

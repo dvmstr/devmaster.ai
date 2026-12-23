@@ -4,6 +4,16 @@
     "en": "DJ",
     "zh": "DJ"
   },
+  "idea": {
+    "fr": "Un devis en ligne pour mes DJ",
+    "en": "Online quotes for my DJ nights",
+    "zh": "给我的 DJ 派对做在线报价"
+  },
+  "calls": {
+    "fr": "soirée fête musique musicien sono sonorisation concert festival anniversaire discothèque",
+    "en": "party parties music musician nightclub concert festival gig birthday karaoke",
+    "zh": "音乐 派对 晚会 演出 音响 夜店 打碟 生日"
+  },
   "scheme": "dark",
   "enter": [
     {
@@ -13,151 +23,223 @@
       "click": "L'équipe"
     }
   ],
-  "css": {
-    "all": "[aria-label='Mode sombre'], aside button, aside div:has(> p + button) { display: none !important }",
-    "phone": "header, aside div:has(> a[href='/admin']):not(nav) { display: none !important } aside nav { padding: 10px 6px !important } aside nav a { padding-inline: 9px !important } main { padding-top: 24px !important }"
-  },
-  "screens": [
+  "reads": [
+    "\\?etape=evenement$"
+  ],
+  "start": [
     {
-      "id": "demandes",
-      "goto": "/admin",
-      "css": {
-        "all": "main h1 ~ div, main li:is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: none !important }",
-        "phone": "main li:is(:nth-child(2), :nth-child(7), :nth-child(8)), main li a > div:first-child > p + p { display: none !important }"
+      "goto": "/?etape=evenement"
+    },
+    {
+      "click": "Mariage"
+    },
+    {
+      "click": "css=#eventDate"
+    },
+    {
+      "click": "css=[aria-label='Aller au mois suivant']"
+    },
+    {
+      "click": "css=td:nth-child(6) button:not([disabled])"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "2"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "PageDown"
+    },
+    {
+      "press": "PageDown"
+    },
+    {
+      "click": "150–200"
+    },
+    {
+      "fill": {
+        "#address": "Longère des Salines"
+      },
+      "wait": 900
+    },
+    {
+      "click": "css=[role=option]"
+    },
+    {
+      "goto": "/?etape=materiel"
+    },
+    {
+      "click": "css=[aria-label='Packs de matériel'] > :nth-child(2)"
+    },
+    {
+      "goto": "/?etape=coordonnees"
+    },
+    {
+      "fill": {
+        "#brideFirstName": "Zoé",
+        "#brideLastName": "Henry",
+        "#groomFirstName": "Mathis",
+        "#groomLastName": "Gauthier"
       }
     },
     {
-      "id": "dossier",
-      "title": {
-        "fr": "Dossier"
-      },
-      "from": "demandes",
-      "click": [
-        "Alice Simon",
-        "css=main li a"
-      ],
-      "css": {
-        "all": "main li > .mt-3, main details, main .space-y-6 + .space-y-6 > section + section { display: none !important }",
-        "phone": "main > .flex-wrap:has(> a) { display: none !important }"
-      }
+      "goto": "/?etape=autres-services"
     },
     {
-      "id": "configurateur",
-      "title": {
-        "fr": "Configurateur"
-      },
-      "doors": {
-        "pack": "css=button:has-text('Commencer')"
-      },
-      "steps": [
-        {
-          "goto": "/",
-          "wait": 1200
-        },
-        {
-          "click": "css=video",
-          "wait": 0
-        },
-        {
-          "press": "Space",
-          "wait": 0
-        }
-      ],
-      "css": {
-        "all": "video::-webkit-media-controls { display: none !important }",
-        "phone": "div:has(> div > video) > p, div:has(> div > video) + div > p { display: none !important } div:has(> div > div > video) { margin-top: 20px !important; gap: 18px !important }"
-      }
+      "click": "Non merci"
     },
     {
-      "id": "pack",
-      "title": {
-        "fr": "Packs"
-      },
-      "from": "configurateur",
-      "click": "Reprendre ma demande",
-      "steps": [
-        {
-          "goto": "/?etape=evenement"
-        },
-        {
-          "click": "Mariage"
-        },
-        {
-          "click": "css=#eventDate"
-        },
-        {
-          "click": "css=td:nth-child(6) button:not([disabled])"
-        },
-        {
-          "press": "Tab"
-        },
-        {
-          "press": "2"
-        },
-        {
-          "press": "Tab"
-        },
-        {
-          "press": "Tab"
-        },
-        {
-          "press": "0"
-        },
-        {
-          "press": "0"
-        },
-        {
-          "press": "0"
-        },
-        {
-          "click": "100–150"
-        },
-        {
-          "fill": {
-            "#address": "Grange"
-          },
-          "wait": 800
-        },
-        {
-          "click": "css=[role=option]"
-        },
-        {
-          "goto": "/"
-        }
-      ],
-      "doors": {
-        "demandes": {
-          "phone": "css=button:has-text('Continuer')",
-          "wide": "css=button:has-text('Choisir ce pack')"
-        }
-      },
-      "css": {
-        "all": "main h1 + p { display: none !important }"
-      }
-    },
-    {
-      "id": "catalogue",
-      "goto": "/admin/catalogue",
-      "css": {
-        "all": "main h1 + p, main form details, main form > div:last-child { display: none !important }"
-      }
-    },
-    {
-      "id": "reglages",
-      "goto": "/admin/reglages"
+      "goto": "/admin?statut=toutes"
     }
   ],
-  "path": {
+  "title": {
+    "fr": "Demandes"
+  },
+  "css": {
+    "all": ".grain > header, aside:has(> div > nav) > div > div, main h1 ~ div, .animate-spin, main > a[href='/admin'] { display: none !important } aside a[target] { pointer-events: none } :root { interpolate-size: allow-keywords }\nmain:has(a[href='/admin?statut=toutes'].bg-foreground) ul > li:first-child { display: none !important } body:has(main a[href='/admin?statut=toutes'].bg-foreground) aside nav span.tabular { visibility: hidden }\n@keyframes arrive { from { height: 0; opacity: 0 } to { height: auto } } @keyframes eclat { from { background: rgb(110 231 170 / 0.36) } } @keyframes surgit { from { scale: 0 } }\nmain > h1 ~ ul > li:first-child { overflow: hidden; animation: arrive 0.75s 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both, eclat 1.8s 0.7s ease-out both } aside nav span.tabular { animation: surgit 0.5s 0.95s cubic-bezier(0.2, 1.8, 0.4, 1) both }\n.grain main h1 + p, [aria-label='Packs de matériel'] dl, [aria-label='Packs de matériel'] .min-h-8, [aria-label='Packs de matériel'] .rounded-full.border.px-2\\.5, .grain main .divide-y > section button, .grain main .divide-y > section:is(:nth-child(3), :nth-child(5)), .grain main .divide-y > section ~ div, .grain main .divide-y > section:first-child dl > :nth-child(2), .grain aside .eyebrow + div > :nth-child(2) { display: none !important }\n.grain main ol button > span:first-child { height: 3px } .grain main .divide-y > section { border-bottom-width: 0 !important } .grain main .divide-y > section + section { border-top: 1px solid rgb(255 255 255 / 0.1) }\n.grain aside li p.truncate { display: none } .grain aside ul { font-size: 16px } .grain aside ul > li { font-size: inherit !important; padding-block: 3px }\nmain > .flex-wrap:has(> a), main > div p.inline-flex, main > .grid > div + div, main > .grid .space-y-6 > :nth-child(n + 2), main ol details, main ol p.text-sm.text-muted-foreground { display: none !important } main > .grid { grid-template-columns: 1fr !important }\n@keyframes etape { from { opacity: 0; translate: 0 16px } } main > .grid ol > li { animation: etape 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both } main > .grid ol > li:nth-child(1) { animation-delay: 0.46s } main > .grid ol > li:nth-child(2) { animation-delay: 0.57s } main > .grid ol > li:nth-child(3) { animation-delay: 0.68s } main > .grid ol > li:nth-child(4) { animation-delay: 0.79s } main > .grid ol > li:nth-child(5) { animation-delay: 0.90s } main > .grid ol > li:nth-child(6) { animation-delay: 1.01s }",
+    "phone": "aside nav { padding: 8px 12px !important; gap: 8px !important } aside nav a { flex: 1; justify-content: center; font-size: 15px } aside nav a > span { margin-left: 0 !important } aside nav a:is([href$='/catalogue'], [href$='/reglages']) { display: none !important }\nmain:has(> h1 ~ ul) { padding-top: 10px !important } main > h1:has(~ ul) { display: none } main > h1 ~ ul { margin-top: 0 !important } main > h1 ~ ul > li:nth-child(n + 7) { display: none } main:has(a[href='/admin?statut=toutes'].bg-foreground) ul > li:nth-child(8) { display: block }\nmain > h1 ~ ul > li a { padding: 9px 16px !important; column-gap: 12px !important; row-gap: 1px !important } main > h1 ~ ul > li a > p.tabular { display: block !important; grid-area: 1 / 2; font-size: 16px } main > h1 ~ ul > li a > div:last-child { grid-area: 2 / 2 } main > h1 ~ ul > li a > div:last-child > span { height: 20px; font-size: 11px } main > h1 ~ ul > li a > div > p + p { display: none }\n.grain > div:not(.fixed) { padding-top: 20px !important } .grain main > div { padding-top: 22px !important } .grain main .mb-10 { margin-bottom: 18px !important } .grain main h1 { font-size: 27px !important }\n[aria-label='Packs de matériel'] { gap: 10px !important } [aria-label='Packs de matériel'] > button { display: block !important; padding: 19px 20px !important } [aria-label='Packs de matériel'] > button > div { flex-direction: row !important; align-items: center } [aria-label='Packs de matériel'] > button > div > * { margin: 0 !important } [aria-label='Packs de matériel'] > button > div > :is(.text-sm, .h-11), [aria-label='Packs de matériel'] p > span { display: none !important } [aria-label='Packs de matériel'] > button > div > p.uppercase { flex: 1; font-size: 18px !important } [aria-label='Packs de matériel'] > button > div > p.tabular { font-size: 25px !important } [aria-label='Packs de matériel'] .tracking-\\[0\\.18em\\] { font-size: 0 !important; gap: 0 !important; margin-right: 12px } [aria-label='Packs de matériel'] .size-1\\.5 { width: 9px; height: 9px }\n.grain .fixed button[aria-label='Étape précédente'], .grain .fixed button svg { display: none } .grain .fixed .tabular { font-size: 25px !important; line-height: 1.2 }\n.grain main .divide-y > section { padding: 15px 18px !important } .grain main .divide-y > section > div:first-child { display: none } .grain main .divide-y { display: flex; flex-direction: column } .grain main .divide-y > section:nth-child(4) { order: -1; border-top: 0 !important } .grain main .divide-y > section:first-child { border-top: 1px solid rgb(255 255 255 / 0.1) } .grain main dl { grid-template-columns: 5rem 1fr !important; row-gap: 8px !important } .grain main dd { margin: 0 !important }\nmain:has(> .grid ol) { padding-top: 16px !important } main > div > div > .eyebrow, main > div > span { display: none !important } main > div h1 { margin: 0 !important; font-size: 25px !important; white-space: nowrap } main > div:has(h1) { margin: 0 !important } main > div h1 + p { margin-top: 4px !important }\nmain > .grid { margin-top: 14px !important } main > .grid section { padding: 16px 18px 12px !important } main > .grid section > .eyebrow, main > .grid section > :first-child:not(:has(ol)):not(ol) { display: none !important } main > .grid ol > li { padding-bottom: 8px !important; min-height: 35px } main > .grid ol > li:nth-child(n + 2) p.text-xs { display: none } main > .grid ol > li:first-child p.text-xs { font-size: 17px !important; color: inherit !important } main > .grid ol > li:first-child .flex-wrap > button, main > .grid ol > li:nth-child(2) > div + div { display: none !important }",
+    "wide": "aside:has(> div > nav) nav { padding-top: 40px !important }\nmain > h1 ~ ul > li a { padding-block: 15px !important } main > h1 ~ ul > li:nth-child(n + 9) { display: none } main:has(a[href='/admin?statut=toutes'].bg-foreground) ul > li:nth-child(9) { display: block }\n.grain > div { padding-top: 34px !important } .grain main > div { padding-top: 34px !important } .grain main .mb-10 { margin-bottom: 28px !important } .grain main > nav { margin-top: 26px !important; padding-top: 24px !important }\n[aria-label='Packs de matériel'] { grid-template-columns: repeat(3, 1fr) !important; gap: 14px !important } [aria-label='Packs de matériel'] > button { display: flex !important; padding: 26px 20px !important } [aria-label='Packs de matériel'] > button > div { flex: 1 } [aria-label='Packs de matériel'] > button > div > p.uppercase { font-size: 21px !important } [aria-label='Packs de matériel'] > button > div > p.tabular { font-size: 33px !important; margin-top: 30px !important } [aria-label='Packs de matériel'] p.tabular > span { display: none } [aria-label='Packs de matériel'] .h-11 { margin-top: 34px; width: 100% !important; padding-inline: 0 !important; font-size: 13px !important; white-space: nowrap } [aria-label='Packs de matériel'] p.max-w-md { min-height: 70px } .grain main ol button > span:last-child { font-size: 11px } main > h1 ~ ul > li a { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.1fr) 7rem 7.5rem !important }\n.grain aside .text-3xl { font-size: 40px !important } .grain main .divide-y > section:nth-child(2) { display: none !important }\nmain:has(> .grid ol) { padding-top: 40px !important } main > .grid { margin-top: 26px !important } main > .grid ol > li { padding-bottom: 26px !important } main > .grid ol > li:first-child p.text-xs { font-size: 20px !important; color: inherit !important }"
+  },
+  "film": {
     "phone": [
-      "demandes",
-      "dossier",
-      "configurateur"
+      {
+        "hold": 350
+      },
+      {
+        "tap": "css=aside a[target]",
+        "zoom": 0,
+        "stay": true,
+        "hold": 1
+      },
+      {
+        "go": "/?etape=materiel",
+        "hold": 450
+      },
+      {
+        "tap": "css=[aria-label='Packs de matériel'] > :first-child",
+        "zoom": 0,
+        "stay": true,
+        "hold": 700
+      },
+      {
+        "tap": "css=[aria-label='Packs de matériel'] > :last-child",
+        "zoom": 0,
+        "stay": true,
+        "hold": 850
+      },
+      {
+        "tap": "css=ol[aria-label='Étapes'] li:last-child button",
+        "zoom": 0,
+        "stay": true,
+        "hold": 300
+      },
+      {
+        "go": "/?etape=recapitulatif",
+        "hold": 450
+      },
+      {
+        "tap": "css=.grain .fixed > div > button:last-child",
+        "zoom": 0,
+        "stay": true,
+        "hold": 350
+      },
+      {
+        "go": "/admin",
+        "hold": 300
+      },
+      {
+        "look": "css=main ul > li:nth-child(2)",
+        "zoom": 1.1,
+        "hold": 1050
+      },
+      {
+        "tap": "css=main ul > li:first-child a",
+        "open": true,
+        "zoom": 1.1,
+        "hold": 1700
+      }
     ],
     "wide": [
-      "demandes",
-      "dossier",
-      "configurateur",
-      "pack"
+      {
+        "hold": 250
+      },
+      {
+        "tap": "css=aside a[target]",
+        "zoom": 1.25,
+        "stay": true,
+        "hold": 1
+      },
+      {
+        "go": "/?etape=materiel",
+        "hold": 350
+      },
+      {
+        "tap": "css=[aria-label='Packs de matériel'] > :first-child .h-11",
+        "zoom": 0,
+        "stay": true,
+        "hold": 550
+      },
+      {
+        "look": "css=.grain aside > div",
+        "spot": [
+          0.3,
+          0.5
+        ],
+        "zoom": 1.3,
+        "hold": 1
+      },
+      {
+        "tap": "css=[aria-label='Packs de matériel'] > :last-child .h-11",
+        "zoom": 0,
+        "stay": true,
+        "hold": 850
+      },
+      {
+        "look": null,
+        "hold": 1
+      },
+      {
+        "tap": "css=ol[aria-label='Étapes'] li:last-child button",
+        "zoom": 0,
+        "stay": true,
+        "hold": 300
+      },
+      {
+        "go": "/?etape=recapitulatif",
+        "hold": 400
+      },
+      {
+        "tap": "css=.grain main > nav button:last-child",
+        "zoom": 1.25,
+        "stay": true,
+        "hold": 300
+      },
+      {
+        "go": "/admin",
+        "hold": 300
+      },
+      {
+        "look": "css=main ul > li:nth-child(2)",
+        "spot": [
+          0.6,
+          0.3
+        ],
+        "zoom": 1.25,
+        "hold": 1050
+      },
+      {
+        "tap": "css=main ul > li:first-child a",
+        "open": true,
+        "zoom": 1.25,
+        "hold": 1700
+      }
     ]
   }
 }

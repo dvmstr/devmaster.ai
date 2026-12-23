@@ -1,39 +1,46 @@
 #!/usr/bin/env node
 /**
- * Le robot de la vitrine. Il ouvre chaque démo depuis l'intérieur du serveur, photographie quelques écrans, au format
- * téléphone et au format ordinateur, et note ce qui y est écrit et où (survey.js). Le site en tire l'Excel d'avant et une
- * version de la démo qu'on peut explorer, sans jamais donner accès à la vraie.
+ * Le robot de la vitrine. Il ouvre chaque démo depuis l'intérieur du serveur, s'en sert un moment, et en tourne un film : une
+ * dizaine de secondes, au format téléphone et au format ordinateur (film.mjs). Sur la première image, il note ce qui est écrit
+ * et où (survey.js) : le site en tire l'Excel d'avant. Personne n'entre jamais dans la vraie démo.
  *
  *   node vitrine/robot.mjs                 les démos du portail marquées « devmaster.ai »
  *   node vitrine/robot.mjs escale nuvaxo   celles-là seulement
- *   --due      seulement celles qui ont changé, ou dont les photos ont une semaine
- *   --new      seulement celles qui n'ont encore jamais été photographiées
+ *   --due      seulement celles qui ont changé, ou dont le film a une semaine
+ *   --new      seulement celles qui n'ont encore jamais été filmées
  *   --anyway   même au moindre doute (voir plus bas), une fois qu'on a regardé
  *
- * Une démo peut avoir un guide, demos/<nom>.json : par où entrer, quels écrans montrer, quoi retirer pour simplifier. Sans
- * guide, le robot se débrouille : il entre par le premier compte, et garde les écrans les plus riches du menu.
- * OUT : où ranger les photos (public/vitrine). EFFORT=0 : vite fait, pour régler un guide. FORMAT=phone ou wide : un seul.
+ * Une démo peut avoir un guide, demos/<nom>.json : par où entrer, où commence le film, ce qu'on y fait, quoi retirer pour
+ * simplifier. Sans guide, le robot se débrouille : il entre par le premier compte, et ouvre les écrans les plus riches du menu.
+ * OUT : où ranger les films (public/vitrine). EFFORT=0 : vite fait, quinze images par seconde, pour régler un guide.
+ * FORMAT=phone ou wide : un seul. LANGUE=fr : une seule.
  *
- * Il regarde, il n'écrit jamais dans une démo. Au moindre doute (page d'erreur, écran manquant, moitié des mots disparue), une
- * démo garde ses photos d'avant, et le robot finit en erreur : c'est ce qui prévient l'équipe.
+ * Il regarde, il n'écrit jamais dans une démo : pendant le tournage, tout ce qui le ferait reste en suspens. Au moindre doute
+ * (page d'erreur, bouton disparu, moitié des mots envolée), une démo garde son film d'avant, et le robot finit en erreur : c'est
+ * ce qui prévient l'équipe.
  */
-import { execFileSync } from "node:child_process";
+import ffmpeg from "@ffmpeg-installer/ffmpeg";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
+import { FORMATS as NAMES, files } from "./files.mjs";
+import { Film, FPS, free } from "./film.mjs";
 import { survey } from "./survey.js";
 
 const here = import.meta.dirname;
 const OUT = resolve(process.env.OUT ?? join(here, "../public/vitrine"));
 /** Vite fait pendant qu'on règle un guide, soigné la nuit. */
 const EFFORT = Number(process.env.EFFORT ?? 5);
+/** Une image tournée sur combien. */
+const STRIDE = EFFORT ? 1 : 4;
 const PORTAL = "https://portal.devmaster.ai/api/showcase";
-/** Une photo plus haute que l'écran au téléphone : on peut y faire défiler. */
+/** La fenêtre du site, au téléphone et sur ordinateur : mêmes proportions que dans src/styles/window.css. */
 const FORMATS = {
-  phone: { width: 402, height: 874, scale: 3, long: 1500 },
-  wide: { width: 1280, height: 800, scale: 2, long: 800 },
+  phone: { width: 376, height: 450, scale: 3, touch: true },
+  wide: { width: 1152, height: 720, scale: 2, touch: false },
 };
 const LOCALES = { fr: "fr-FR", en: "en-GB", zh: "zh-CN" };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -53,22 +60,14 @@ function inside(slug, service) {
 
 // ---------- Se servir de la page ----------
 
-const still = () => {
-  for (const a of document.getAnimations()) {
-    try {
-      a.finish();
-    } catch {
-      a.cancel();
-    }
-  }
-};
 /** Ce que la page est encore en train d'aller chercher. */
 function follow(page) {
   page.pending = new Map();
   page.on("request", (r) => {
     // On change de page : ce que demandait l'ancienne n'arrivera plus.
     if (r.isNavigationRequest() && r.frame() === page.mainFrame()) page.pending.clear();
-    if (/^(document|script|stylesheet|image|font|fetch|xhr)$/.test(r.resourceType())) page.pending.set(r, { since: Date.now(), answered: false });
+    // Ce qui écrit reste en suspens : on ne l'attend pas.
+    if (r.method() === "GET" && /^(document|script|stylesheet|image|font|fetch|xhr)$/.test(r.resourceType())) page.pending.set(r, { since: Date.now(), answered: false });
   });
   page.on("response", (r) => {
     const asked = page.pending.get(r.request());
@@ -99,31 +98,27 @@ async function settle(page, ms = 300) {
   await page.evaluate(() => document.fonts.ready.then(() => {})).catch(() => {});
   await wait(ms);
 }
+/** Le premier qu'on voit en entier et qu'on peut toucher ; à défaut, le premier qu'on peut toucher ; à défaut, le premier. */
+const best = (all, touchable) => {
+  const free = window.vitrine?.[touchable] ?? (() => false);
+  const whole = (e) => {
+    const r = e.getBoundingClientRect();
+    return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width > 24;
+  };
+  const i = all.findIndex((e) => whole(e) && free(e));
+  return Math.max(0, i >= 0 ? i : all.findIndex(free));
+};
 /**
- * « Messages » : le premier bouton, lien ou onglet visible qui porte ce mot. « css=… » : le premier élément du sélecteur qu'on
- * voit en entier. Une liste : le premier qui existe. Dans un guide, viser une place (« la première réservation ») plutôt qu'un
- * nom : les noms des démos changent avec les jours.
+ * « Messages » : le bouton, le lien ou l'onglet qui porte ce mot. « css=… » : un sélecteur. Une liste : le premier qui existe.
+ * Dans un guide, viser une place (« la première réservation ») plutôt qu'un nom : les noms des démos changent avec les jours.
  */
 async function target(page, name) {
   for (const one of [name].flat()) {
-    if (!one.startsWith("css=")) {
-      for (const role of ["button", "link", "tab"]) {
-        const found = page.getByRole(role, { name: one }).filter({ visible: true });
-        if (await found.count()) return found.first();
-      }
-      const text = page.getByText(one).filter({ visible: true });
-      if ((await text.count()) || one === [name].flat().at(-1)) return text.first();
-      continue;
+    const ways = one.startsWith("css=") ? [page.locator(one.slice(4))] : [...["button", "link", "tab", "option", "menuitem"].map((role) => page.getByRole(role, { name: one })), page.getByText(one)];
+    for (const way of ways) {
+      const seen = way.filter({ visible: true });
+      if (await seen.count()) return seen.nth(await seen.evaluateAll(best, "free"));
     }
-    const found = page.locator(one).filter({ visible: true });
-    const whole = await found.evaluateAll((all) =>
-      all.findIndex((e) => {
-        const r = e.getBoundingClientRect();
-        return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && r.width > 60;
-      }),
-    );
-    if (whole >= 0) return found.nth(whole);
-    if ((await found.count()) || one === [name].flat().at(-1)) return found.first();
   }
 }
 async function play(page, base, steps, format) {
@@ -145,7 +140,11 @@ async function act(page, base, step) {
   }
   // Une démo peut n'accepter une connexion que depuis son adresse publique : le temps d'un geste, on dit qu'on en vient.
   if (step.origin) await page.setExtraHTTPHeaders({ origin: step.origin });
-  if (step.click) await (await target(page, step.click)).click({ timeout: step.maybe ? 4000 : 15_000 });
+  if (step.click) {
+    let button;
+    for (const end = Date.now() + (step.maybe ? 4000 : 15_000); !(button = await target(page, step.click)); await wait(150)) if (Date.now() > end) throw new Error(`introuvable : ${step.click}`);
+    await button.click({ timeout: step.maybe ? 4000 : 15_000 });
+  }
   if (step.fill) for (const [where, what] of Object.entries(step.fill)) await page.locator(where).first().fill(what);
   if (step.press) await page.keyboard.press(step.press);
   if (step.scroll) await page.evaluate(([where, x, y]) => document.querySelector(where)?.scrollBy(x, y), step.scroll);
@@ -158,37 +157,45 @@ async function act(page, base, step) {
     await page.mouse.up(button);
   }
 }
-/** Une règle de style de plus, sans buter sur la politique de sécurité de la démo ; et de quoi tout remettre en place. */
-const dress = (page, css) =>
-  page.evaluate((css) => {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(css);
-    (window.vitrine ??= []).push(sheet);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  }, css);
-const undress = (page) =>
-  page.evaluate(() => {
-    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => !window.vitrine?.includes(s));
-    for (const e of document.querySelectorAll("[data-vitrine]")) delete e.dataset.vitrine;
-  });
-/** « Démo : données fictives, remises à zéro chaque nuit » : c'est vrai, mais ce n'est pas l'appli. Ni les phrases à taire. */
-const plain = (quiet) => {
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let t; (t = walk.nextNode()); ) {
-    if (!quiet.some((word) => t.nodeValue.toLowerCase().includes(word.toLowerCase()))) continue;
-    let e = t.parentElement;
-    while (getComputedStyle(e).display === "inline" && e.parentElement) e = e.parentElement;
-    e.dataset.vitrine = "gone";
-  }
-  for (const e of document.querySelectorAll("body *")) {
-    const r = e.getBoundingClientRect();
-    if (r.height && r.height < 64 && /^(?:(?:démo|demo|démonstration|demonstration)\b|演示)/i.test(e.innerText?.trim() ?? "") && !e.querySelector("nav, h1")) e.dataset.vitrine = "gone";
-  }
+/**
+ * Pour toutes les pages de la démo, dès qu'elles s'ouvrent : ce que le guide cache, et ce qu'on tait. « Démo : données fictives,
+ * remises à zéro chaque nuit » : c'est vrai, mais ce n'est pas l'appli.
+ */
+const dress = ({ css, quiet }, free) => {
+  window.vitrine = { free };
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  const hush = (root) => {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t = root.nodeType === 3 ? root : walk.nextNode(); t; t = root.nodeType === 3 ? null : walk.nextNode()) {
+      const text = t.nodeValue.trim();
+      let e = t.parentElement;
+      if (!text || !e || /^(SCRIPT|STYLE)$/.test(e.tagName)) continue;
+      if (quiet.some((word) => text.toLowerCase().includes(word.toLowerCase()))) {
+        while (getComputedStyle(e).display === "inline" && e.parentElement) e = e.parentElement;
+        e.dataset.vitrine = "gone";
+      } else if (/^(?:(?:démo|demo|démonstration|demonstration)\b|演示)/i.test(text)) {
+        const low = (p) => p && p !== document.body && p.getBoundingClientRect().height < 64 && !p.querySelector("nav, h1");
+        while (low(e.parentElement)) e = e.parentElement;
+        if (low(e)) e.dataset.vitrine = "gone";
+      }
+    }
+  };
+  const wear = () => {
+    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  };
+  wear();
+  new MutationObserver((changes) => {
+    wear();
+    for (const c of changes) for (const n of c.type === "characterData" ? [c.target] : c.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) hush(n);
+  }).observe(document, { subtree: true, childList: true, characterData: true });
 };
+/** Ni barre de défilement, ni curseur de texte qui clignote au rythme du serveur, ni défilement animé hors de notre temps. */
+const PLAIN = "html{scrollbar-width:none!important;scroll-behavior:auto!important}::-webkit-scrollbar{display:none!important}*{caret-color:transparent!important;scroll-behavior:auto!important}nextjs-portal,[data-vitrine=gone]{display:none!important}";
 
-// ---------- Prendre un écran ----------
+// ---------- Garder ce qu'on a filmé ----------
 
-/** Les images s'encodent pendant que le robot continue sa visite. Leur nom est leur empreinte : inchangée, rien à republier. */
+/** Les premières images s'encodent pendant que le tournage continue. Leur nom est leur empreinte. */
 const encoding = new Map();
 function save(png) {
   const name = createHash("sha256").update(png).digest("hex").slice(0, 12);
@@ -201,7 +208,7 @@ function save(png) {
     await fs.rename(`${file}.${type}.part`, `${file}.${type}`);
   };
   const work = async () => {
-    await write("avif", sharp(png).avif({ quality: 58, effort: EFFORT, chromaSubsampling: "4:4:4" }));
+    await write("avif", sharp(png).avif({ quality: 60, effort: EFFORT, chromaSubsampling: "4:4:4" }));
     await write("webp", sharp(png).webp({ quality: 82, smartSubsample: true, effort: 4 }));
   };
   encoding.set(name, work().catch((e) => e));
@@ -213,44 +220,36 @@ async function saved() {
   encoding.clear();
   if (error) throw error;
 }
-async function shoot(page, format, css, quiet = []) {
-  const { width, height, long } = FORMATS[format];
-  await dress(page, `html{scrollbar-width:none!important;scroll-behavior:auto!important}::-webkit-scrollbar{display:none!important}*,*::before,*::after{transition:none!important}nextjs-portal,[data-vitrine=gone]{display:none!important}${css}`);
-  await page.evaluate(plain, quiet);
-  // La souris est restée sur le dernier bouton : ce qu'elle survole change d'allure.
-  await page.mouse.move(0, 0);
-  await settle(page, 300);
-  await page.evaluate(still);
-  // Au téléphone, la barre du bas reste collée au bas de la fenêtre pendant qu'on fait défiler : elle est prise à part. Les
-  // boutons flottants, eux, ne sont pas dans la photo.
-  const bar = await page.evaluate(
-    ([phone, H]) => {
-      let bar;
-      for (const e of document.querySelectorAll("body *")) {
-        const s = getComputedStyle(e);
-        if (s.position !== "fixed" || s.visibility === "hidden" || s.display === "none") continue;
-        const r = e.getBoundingClientRect();
-        if (!r.width || !r.height || r.width * r.height > innerWidth * innerHeight * 0.6 || e.closest("[data-vitrine]")) continue;
-        const low = phone && !bar && r.bottom > H - 40 && r.width > innerWidth * 0.6 && r.height < 130;
-        e.dataset.vitrine = low ? "bar" : phone ? "off" : "keep";
-        if (low) bar = { x: r.x, y: H - r.bottom, w: r.width, h: r.height, r: Math.min(parseFloat(s.borderTopLeftRadius) || 0, r.height / 2) };
-      }
-      return bar;
+/**
+ * Le montage : les images arrivent une à une, la vidéo s'encode à mesure. H.264, que tous les téléphones lisent ; les couleurs
+ * d'une photo (sRGB), pour que rien ne change quand la vidéo prend la place de la première image.
+ */
+function montage(stride) {
+  const part = join(OUT, "img", `${process.pid}-${Math.random().toString(36).slice(2)}.mp4.part`);
+  const rate = FPS / stride;
+  const color = "-color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -color_range tv".split(" ");
+  const run = spawn(ffmpeg.path, ["-hide_banner", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(rate), "-i", "-", "-vf", "scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p", "-c:v", "libx264", "-preset", EFFORT ? "medium" : "veryfast", "-tune", "animation", "-crf", "23", "-profile:v", "high", "-g", String(2 * rate), ...color, "-movflags", "+faststart", "-an", "-f", "mp4", part], { stdio: ["pipe", "ignore", "pipe"] });
+  let said = "";
+  run.stderr.on("data", (d) => (said += d));
+  run.stdin.on("error", () => {});
+  const over = new Promise((done, fail) => run.on("error", fail).on("close", (code) => (code ? fail(new Error(`ffmpeg : ${said.trim().split("\n").at(-1)}`)) : done())));
+  over.catch(() => {});
+  return {
+    write: (image) => (run.stdin.write(image) ? undefined : Promise.race([new Promise((r) => run.stdin.once("drain", r)), over])),
+    /** Son nom, une fois monté. */
+    async end() {
+      run.stdin.end();
+      await over;
+      const name = createHash("sha256").update(await fs.readFile(part)).digest("hex").slice(0, 12);
+      await fs.rename(part, join(OUT, "img", `${name}.mp4`));
+      return name;
     },
-    [format === "phone", height],
-  );
-  const tall = Math.min(long, Math.max(height, await page.evaluate(() => document.documentElement.scrollHeight)));
-  await page.evaluate(() => scrollTo(0, 0));
-  const facts = await page.evaluate(survey, tall);
-  await dress(page, "[data-vitrine=off],[data-vitrine=bar]{visibility:hidden!important}");
-  const shot = { w: width, h: tall, src: save(await page.screenshot({ timeout: 60_000, fullPage: true, clip: { x: 0, y: 0, width, height: tall } })) };
-  if (bar) {
-    await dress(page, "[data-vitrine=bar]{visibility:visible!important;backdrop-filter:none!important}html *:not([data-vitrine=bar]):not([data-vitrine=bar] *){visibility:hidden!important}html,body{background:none!important}");
-    const [x, y, w, h] = [Math.max(0, bar.x - 6), height - bar.y - bar.h - 12, Math.min(width, bar.w + 12), Math.min(bar.h + 12 + bar.y, bar.h + 18)];
-    shot.bar = { ...bar, src: save(await page.screenshot({ timeout: 60_000, clip: { x, y, width: w, height: h }, omitBackground: true })), at: [x, height - y - h, w, h] };
-  }
-  await undress(page);
-  return { ...facts, ...shot };
+    async cancel() {
+      run.kill();
+      await over.catch(() => {});
+      await fs.rm(part, { force: true });
+    },
+  };
 }
 
 // ---------- Sans guide ----------
@@ -263,7 +262,7 @@ const menu = (page) =>
   });
 /**
  * Une démo dont personne n'a écrit le guide : on entre par le premier compte proposé, on ouvre chaque écran du menu, et l'on
- * garde les plus riches. Le plus dense, avec des couleurs et des colonnes, passe en premier : il fait le meilleur Excel.
+ * garde les plus riches. Le plus dense, avec des couleurs et des colonnes, ouvre le film : il fait le meilleur Excel.
  */
 async function discover(browser, demo) {
   const base = `http://${demo.slug}.localhost:${demo.port}`;
@@ -298,13 +297,12 @@ async function discover(browser, demo) {
     }
   }
   await context.close();
-  const best = [...found].sort((a, b) => b.score - a.score);
-  if (!best.length) throw new Error("rien à montrer : écrire son guide");
-  // La plus riche d'abord, puis les autres dans l'ordre du menu.
-  const keep = best.slice(0, 6);
-  const screens = [best[0], ...found.filter((f) => f !== best[0] && keep.includes(f))].map(({ goto }, i) => ({ id: `ecran-${i + 1}`, goto }));
-  console.log(`  ${demo.slug} sans guide : ${enter.map((e) => e.click ?? e.goto).join(" → ")} ; ${screens.map((s) => s.goto).join(", ")}`);
-  return { enter, screens };
+  const [first, ...others] = [...found].sort((a, b) => b.score - a.score);
+  if (!first) throw new Error("rien à montrer : écrire son guide");
+  // On regarde le premier, on y descend un peu ; puis les deux suivants, ouverts depuis le menu quand on le voit.
+  const film = [{ hold: 700 }, { y: 320 }, ...others.slice(0, 2).flatMap(({ goto }) => [{ go: goto, tap: `css=nav a[href="${goto}"], aside a[href="${goto}"]`, hold: 700 }, { y: 320 }])];
+  console.log(`  ${demo.slug} sans guide : ${enter.map((e) => e.click ?? e.goto).join(" → ")} ; ${[first, ...others.slice(0, 2)].map((s) => s.goto).join(", ")}`);
+  return { enter, start: first.goto, film };
 }
 
 // ---------- Une démo ----------
@@ -313,149 +311,106 @@ async function discover(browser, demo) {
 const SORRY = /introuvable|not found|n[’']existe (?:pas|plus)|(?:une|cette) erreur|erreur \d|server error|something went wrong|不存在|未找到|出错/i;
 const poor = (shot) => (shot.words.map(([t]) => t).join("").length < 40 ? "rien à lire" : shot.missing ? "une image n'est pas arrivée" : SORRY.test(shot.title) ? `une page d'erreur (« ${shot.title} »)` : undefined);
 
-/** Ce qu'un guide dit pour ce format, ou pour les deux. */
-const placed = (where, format) => (where.phone || where.wide ? where[format] : where);
-/** Une adresse, sans ce qui ne change pas d'écran : une ancre (mais « #/ » est un chemin), une barre à la fin. */
-const address = (url) => url.replace(/#(?!\/).*$/, "").replace(/\/$/, "");
+/** Ce qu'un guide dit pour ce format, ou pour les deux ; pour cette langue, ou pour toutes. */
+const placed = (what, format) => (what?.phone || what?.wide ? what[format] : what);
+const spoken = (what, lang) => (what?.fr || what?.en || what?.zh ? (what[lang] ?? what.fr ?? what.en) : what);
 
-async function visit(browser, demo, lang, format) {
+/** Tourne le film d'une démo, dans une langue et un format. */
+async function shoot(browser, demo, lang, format) {
   const base = `http://${demo.slug}.localhost:${demo.port}`;
-  const { width, height, scale } = FORMATS[format];
-  const phone = format === "phone";
+  const { width, height, scale, touch } = FORMATS[format];
   const context = await browser.newContext({
-    viewport: { width, height }, deviceScaleFactor: scale, isMobile: phone, hasTouch: phone,
-    locale: LOCALES[lang], timezoneId: "Europe/Paris", colorScheme: demo.scheme ?? "dark", reducedMotion: "reduce",
+    viewport: { width, height }, deviceScaleFactor: scale, isMobile: touch, hasTouch: touch,
+    locale: LOCALES[lang], timezoneId: "Europe/Paris", colorScheme: demo.scheme ?? "dark", reducedMotion: "no-preference",
   });
   // Une carte 3D sous du verre dépoli se redessine en dix secondes au lieu de deux.
-  if (demo.webgl)
-    await context.addInitScript(() => {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync("*, *::before, *::after { backdrop-filter: none !important }");
-      document.adoptedStyleSheets = [sheet];
-    });
+  const css = [PLAIN, demo.webgl && "*,*::before,*::after{backdrop-filter:none!important}", demo.css?.all, demo.css?.[format]].filter(Boolean).join("\n");
+  await context.addInitScript({ content: `(${dress})(${JSON.stringify({ css, quiet: demo.quiet ?? [] })}, ${free})` });
   const page = await context.newPage();
   follow(page);
   page.setDefaultTimeout(15_000);
-  const css = (from) => [from.css?.all, from.css?.[format]].filter(Boolean).join("\n");
-  /** Une porte se mesure sur la page habillée, comme sur sa photo ; puis on la déshabille, sinon son style suivrait. */
-  const measure = async (style, name) => {
-    await dress(page, style);
-    const button = await target(page, name);
-    let box = await button.boundingBox({ timeout: 1500 }).catch(() => {});
-    const href = box && (await button.evaluate((e) => e.closest("a")?.href));
-    await undress(page);
-    box ??= await button.boundingBox();
-    return { button, href, box };
-  };
-  const shots = {};
-  await play(page, base, demo.enter?.[lang] ?? demo.enter ?? [{ goto: "/" }], format);
-  for (const screen of demo.screens) {
-    if (screen.only && screen.only !== format) continue;
-    try {
-      // Un écran qu'on n'atteint qu'en touchant quelque chose dans un autre : on y repasse.
-      const parent = demo.screens.find((s) => s.id === screen.from);
-      for (const s of [parent, screen].filter(Boolean)) await play(page, base, s.steps ?? (s.goto ? [{ goto: s.goto, wait: s.wait }] : []), format);
-      if (parent && screen.click) {
-        const { button, href, box } = await measure(css(demo) + css(parent), screen.click);
-        if (box && shots[parent.id]) shots[parent.id].doors.push({ ...box, to: screen.id });
-        // Un lien fait pour un autre onglet : on le suit dans celui-ci.
-        await page.evaluate(() => document.querySelectorAll("a[target]").forEach((a) => a.removeAttribute("target")));
-        // Déshabillée, la page ne montre plus toujours ce qu'on touchait : on suit alors son lien.
-        await button.click({ timeout: href ? 3000 : 15_000 }).catch((e) => (href ? page.goto(href, { waitUntil: "domcontentloaded" }) : Promise.reject(e)));
-        await settle(page, screen.wait ?? 500);
-      }
-      let shot = await shoot(page, format, css(demo) + css(screen), demo.quiet);
-      // Quelque chose manque, ou il n'y a pas même un titre : on lui laisse une deuxième chance.
-      if (poor(shot) || !shot.headed) {
-        await settle(page, 3000);
-        shot = await shoot(page, format, css(demo) + css(screen), demo.quiet);
-        if (poor(shot)) throw new Error(poor(shot));
-      }
-      const doors = [];
-      for (const [to, where] of Object.entries(screen.doors ?? {})) {
-        const name = placed(where, format);
-        const { box } = name ? await measure(css(demo) + css(screen), name).catch(() => ({})) : {};
-        if (box) doors.push({ ...box, to });
-      }
-      shots[screen.id] = { ...shot, url: address(page.url()), doors };
-      console.log(`  ${demo.slug} ${lang} ${format} ${screen.id} « ${shots[screen.id].title} » ${shots[screen.id].h}px, ${shots[screen.id].words.length} mots`);
-    } catch (e) {
-      console.error(`  ! ${demo.slug} ${lang} ${format} ${screen.id} : ${e.message.split("\n")[0]}`);
-    }
+  // Une carte 3D se dessine sans carte graphique : trente images par seconde lui suffisent.
+  const stride = demo.webgl ? 2 * STRIDE : STRIDE;
+  const reel = montage(stride);
+  try {
+    await play(page, base, spoken(demo.enter, lang) ?? [{ goto: "/" }], format);
+    // À partir d'ici, on regarde : ce qui écrirait dans la démo attend, sans réponse. `reads` : ce qui ne fait que lire.
+    const reads = (demo.reads ?? []).map((r) => new RegExp(r));
+    const held = new Set();
+    await page.route("**/*", (route) => {
+      const r = route.request();
+      if (/^(GET|HEAD|OPTIONS)$/.test(r.method()) || reads.some((x) => x.test(r.url()))) return route.continue();
+      held.add(`${r.method()} ${new URL(r.url()).pathname}`);
+    });
+    await page.clock.install({ time: Date.now() });
+    const start = placed(spoken(demo.start, lang), format);
+    await play(page, base, typeof start === "string" ? [{ goto: start }] : start, format);
+    // La souris est restée sur le dernier bouton : ce qu'elle survole change d'allure.
+    if (!touch) await page.mouse.move(width * 0.62, height * 0.78);
+    await settle(page, 900);
+
+    const seen = new Set();
+    const film = new Film(page, {
+      width, height, scale, touch, stride, alive: demo.webgl, write: reel.write, find: (name) => target(page, name),
+      check: async () => {
+        const now = await page.evaluate(survey, height);
+        if (SORRY.test(now.title)) throw new Error(`une page d'erreur (« ${now.title} »)`);
+        for (const w of vocabulary(now.words.map(([t]) => t).join(" "))) seen.add(w);
+      },
+    });
+    await film.open();
+    const { links, headed, missing, ...facts } = await page.evaluate(survey, height);
+    if (poor({ ...facts, missing })) throw new Error(poor({ ...facts, missing }));
+    await film.check();
+    const src = save(Buffer.from(await film.picture("png"), "base64"));
+    const steps = placed(demo.film, format).map((step) => (step.type ? { ...step, type: spoken(step.type, lang) } : step));
+    // Un film qui n'en finit pas ne bloque pas les autres.
+    const late = new Promise((_, no) => setTimeout(() => no(new Error("trop long à tourner")), 45 * 60_000).unref());
+    const track = await Promise.race([film.play(steps), late]);
+    const shot = { w: width, h: height, src, film: await reel.end(), ...facts, ...track };
+    console.log(`  ${demo.slug} ${lang} ${format} « ${shot.title} » ${track.length} s${held.size ? ` ; en suspens : ${[...held].join(", ")}` : ""}`);
+    return { shot, seen: [...seen] };
+  } catch (e) {
+    await reel.cancel();
+    if (process.env.ERREUR) await page.screenshot({ path: process.env.ERREUR }).catch(() => {});
+    throw new Error(`${lang} ${format} : ${e.message.split("\n")[0]}`);
+  } finally {
+    await context.close();
   }
-  await context.close();
-  // Un lien vers un écran qu'on a aussi photographié devient une porte ; les autres ne mènent nulle part.
-  return Object.fromEntries(
-    Object.entries(shots).map(([id, { links, doors, url, headed, missing, ...shot }]) => {
-      const spots = links.flatMap(({ href, pinned, text, x, y, w, h }) => {
-        // La même adresse ; ou le même chemin, avec un autre filtre, s'il n'y a qu'un écran à ce chemin.
-        const others = href ? Object.keys(shots).filter((k) => k !== id) : [];
-        const near = others.filter((k) => shots[k].url.split("?")[0] === address(href).split("?")[0]);
-        const to = others.find((k) => shots[k].url === address(href)) ?? (near.length === 1 && shots[id].url.split("?")[0] !== address(href).split("?")[0] ? near[0] : undefined);
-        if (!to) return [];
-        // Dans la barre, on compte depuis le bas.
-        if (shot.bar && pinned) return [{ x, y: height - y - h, w, h, to, text, pinned: true }];
-        return [{ x, y, w, h, to, text, ...(demo.screens.find((s) => s.id === to).from === id && { deep: true }) }];
-      });
-      // Le lien suffit ; la porte mesurée en passant ne sert que si aucun lien ne mène à cet écran.
-      const alone = doors
-        .filter((d, i, all) => shots[d.to] && !spots.some((s) => s.to === d.to) && all.findIndex((o) => o.to === d.to) === i)
-        .map(({ x, y, width: w, height: h, to }) => {
-          const low = shot.bar && y + h > height - shot.bar.y - shot.bar.h && y >= height - shot.bar.y - shot.bar.h - 4;
-          return { x, y: low ? height - y - h : y, w, h, to, text: "", ...(low ? { pinned: true } : { deep: true }) };
-        });
-      return [id, { ...shot, spots: [...spots, ...alone] }];
-    }),
-  );
 }
 
-/** Ce que le film enchaîne : la même chose partout, ou un chemin par format. */
-function path(demo, screens) {
-  const all = Array.isArray(demo.path) ? { phone: demo.path, wide: demo.path } : (demo.path ?? {});
-  return Object.fromEntries(
-    Object.keys(FORMATS).map((format) => {
-      const there = screens.filter((s) => s[format]).map((s) => s.id);
-      return [format, (all[format] ?? there.slice(0, 3)).filter((id) => there.includes(id))];
-    }),
-  );
-}
-
-/** Tous les écrans d'une démo, dans une langue. */
+/** Le film d'une démo dans une langue, aux deux formats. */
 async function capture(browser, demo, lang) {
-  const [phone, wide] = await Promise.all(Object.keys(FORMATS).map((format) => (process.env.FORMAT && process.env.FORMAT !== format ? {} : visit(browser, demo, lang, format))));
-  const screens = demo.screens
-    .map(({ id, title }) => ({ id, title: title?.[lang] ?? title?.fr ?? (wide[id] ?? phone[id])?.title, phone: phone[id], wide: wide[id] }))
-    .filter((s) => s.title);
-  const hero = screens[0];
-  if (hero?.id !== demo.screens[0].id || (!process.env.FORMAT && (!hero.phone || !hero.wide)) || [hero.phone, hero.wide].some((s) => s && s.words.length < 12)) throw new Error(`${lang} : l'écran principal n'est pas là`);
-  for (const s of screens) for (const f of Object.keys(FORMATS)) delete s[f]?.title;
-  return { slug: demo.slug, trade: demo.trade, guide: demo.guide, version: demo.version, path: path(demo, screens), screens };
+  const formats = NAMES.filter((f) => (process.env.FORMAT ?? f) === f);
+  const takes = await Promise.allSettled(formats.map((format) => shoot(browser, demo, lang, format)));
+  const lost = takes.find((t) => t.status === "rejected");
+  if (lost) throw lost.reason;
+  const shots = Object.fromEntries(formats.map((f, i) => [f, takes[i].value.shot]));
+  const { title, tabs } = shots.wide ?? shots.phone;
+  for (const f of formats) for (const key of ["title", "tabs"]) delete shots[f][key];
+  const seen = [...new Set(takes.flatMap((t) => t.value.seen))];
+  return { sheet: { slug: demo.slug, trade: demo.trade, idea: demo.idea, calls: demo.calls, title: spoken(demo.title, lang) ?? title, tabs: spoken(demo.tabs, lang) ?? tabs, guide: demo.guide, version: demo.version, ...shots }, seen };
 }
 /** Les mots d'un texte, sans les nombres ni les pluriels. */
 const vocabulary = (text) => text.toLowerCase().split(/[^\p{L}]+/u).map((w) => w.replace(/[sx]$/, "")).filter((w) => w.length > 2);
 /** Les mois et les jours : ils changent tout seuls. */
 const calendar = (lang) => ["long", "short"].flatMap((style) => Array.from({ length: 366 }, (_, day) => new Date(2026, 0, 1 + day).toLocaleDateString(lang, { month: style, weekday: style })));
 /**
- * Ce qui manque par rapport au guide, et ce qui a fondu depuis la dernière fois (avec le même guide : la moitié des mots). Et,
- * chez une démo qui ne se remet pas à zéro chaque nuit, les mots nouveaux de ses écrans où l'on écrit (`still`), sans nouvelle
- * version : un visiteur est passé par là, et cela ne doit pas finir sur la page.
+ * Ce qui a fondu depuis la dernière fois (avec le même guide : la moitié des mots). Et, chez une démo qui ne se remet pas à zéro
+ * chaque nuit (`still`), les mots nouveaux, sans nouvelle version : un visiteur est passé par là, et cela ne doit pas finir sur
+ * la page.
  */
-function doubts(demo, lang, now, before) {
+function doubts(demo, lang, { sheet, seen }, before, known) {
   const found = [];
-  const said = (shot) => vocabulary(shot.words.map(([t]) => t).join(" "));
-  for (const { id, only, doors = {} } of demo.screens)
-    for (const f of Object.keys(FORMATS).filter((f) => (!only || only === f) && (process.env.FORMAT ?? f) === f)) {
-      const shot = now.screens.find((s) => s.id === id)?.[f];
-      const old = before?.guide === demo.guide ? before.screens.find((s) => s.id === id)?.[f] : undefined;
-      for (const [to, where] of Object.entries(doors)) if (shot && placed(where, f) && !shot.spots.some((d) => d.to === to)) found.push(`${lang} ${f} : ${id} ne mène plus à ${to}`);
-      if (!shot) found.push(`${lang} ${f} : ${id} manque`);
-      else if (old?.words.length >= 20 && shot.words.length < old.words.length / 2) found.push(`${lang} ${f} : ${id} passe de ${old.words.length} à ${shot.words.length} mots`);
-      else if (demo.still?.includes(id) && old && before.version === demo.version) {
-        const known = new Set([...said(old), ...vocabulary(calendar(lang).join(" "))]);
-        const fresh = new Set(said(shot).filter((w) => !known.has(w)));
-        if (fresh.size) found.push(`${lang} ${f} : ${id} ${NEWS} (« ${[...fresh].slice(0, 3).join(" », « ")} »)`);
-      }
-    }
+  for (const f of NAMES) {
+    const old = before?.guide === demo.guide ? before[f] : undefined;
+    if (sheet[f] && old?.words.length >= 20 && sheet[f].words.length < old.words.length / 2) found.push(`${lang} ${f} : le premier écran passe de ${old.words.length} à ${sheet[f].words.length} mots`);
+  }
+  if (demo.still && known?.version === demo.version) {
+    const usual = new Set([...known.words, ...vocabulary(calendar(lang).join(" "))]);
+    const fresh = seen.filter((w) => !usual.has(w));
+    if (fresh.length) found.push(`${lang} : ${NEWS} (« ${fresh.slice(0, 3).join(" », « ")} »)`);
+  }
   return found;
 }
 
@@ -471,8 +426,12 @@ const sent = await read(STATE, {});
 const ready = await read(join(OUT, READY), {});
 const DAY = 864e5;
 const NEWS = "dit du nouveau";
-/** Le robot fait partie de la version : corrigé, il reprend tout. */
-const self = createHash("sha256").update(await fs.readFile(import.meta.filename)).update(await fs.readFile(join(here, "survey.js"))).digest("hex");
+/** Les mots déjà lus dans chaque démo : ils restent ici, sur le serveur. */
+const known = await read(join(OUT, "mots.json"), {});
+/** Le robot fait partie de la version : corrigé, il refait tout. */
+const self = createHash("sha256");
+for (const file of ["robot.mjs", "film.mjs", "survey.js"]) self.update(await fs.readFile(join(here, file)));
+const own = self.digest("hex");
 
 const failed = [];
 const demos = [];
@@ -484,8 +443,8 @@ for (const slug of asked.length ? asked : shown.map((d) => d.slug)) {
     const demo = { slug, ...JSON.parse(text), guide };
     demo.trade ??= card?.industry ?? { fr: slug, en: slug, zh: slug };
     Object.assign(demo, inside(slug, demo.service));
-    demo.version = createHash("sha256").update(demo.version + guide + self).digest("hex").slice(0, 12);
-    // Une semaine au plus : les plannings des démos commencent aujourd'hui, leurs photos ne doivent pas vieillir.
+    demo.version = createHash("sha256").update(demo.version + guide + own).digest("hex").slice(0, 12);
+    // Une semaine au plus : les plannings des démos commencent aujourd'hui, leurs films ne doivent pas vieillir.
     const fresh = sent[slug]?.version === demo.version && Date.now() - sent[slug].at < 7 * DAY - 36e5;
     if ((flags.includes("--due") && fresh) || (flags.includes("--new") && card?.photos)) console.log(`  ${slug} : rien de neuf`);
     else demos.push(demo);
@@ -516,41 +475,47 @@ async function browse(demo, lang, go) {
     await browser.close();
   }
 }
+await fs.chmod(ffmpeg.path, 0o755);
 for (const demo of demos) {
   try {
-    if (!demo.screens) Object.assign(demo, await browse(demo, "fr", (browser) => discover(browser, demo)));
-    const sheets = {};
+    if (!demo.film) Object.assign(demo, await browse(demo, "fr", (browser) => discover(browser, demo)));
+    const takes = {};
     const doubt = [];
-    for (const lang of demo.languages ?? ["fr"]) {
-      sheets[lang] = await browse(demo, lang, (browser) => capture(browser, demo, lang));
-      doubt.push(...doubts(demo, lang, sheets[lang], await read(join(OUT, demo.slug, `${lang}.json`))));
+    for (const lang of (demo.languages ?? ["fr"]).filter((l) => (process.env.LANGUE ?? l) === l)) {
+      takes[lang] = await browse(demo, lang, (browser) => capture(browser, demo, lang));
+      doubt.push(...doubts(demo, lang, takes[lang], await read(join(OUT, demo.slug, `${lang}.json`)), known[demo.slug]?.[lang]));
     }
     await saved();
-    // Des photos un peu anciennes valent mieux qu'une démo amputée ; au bout de trois semaines, on prend ce qu'il y a.
+    // Un film un peu ancien vaut mieux qu'une démo amputée ; au bout de trois semaines, on prend ce qu'il y a.
     const wise = (sent[demo.slug] && Date.now() - sent[demo.slug].at < 21 * DAY) || doubt.some((d) => d.includes(NEWS));
     if (doubt.length && wise && !flags.includes("--anyway")) throw new Error(doubt.join(" ; "));
     if (doubt.length) {
       failed.push(demo.slug);
-      console.error(`! ${demo.slug}, prise quand même : ${doubt.join(" ; ")}`);
+      console.error(`! ${demo.slug}, filmée quand même : ${doubt.join(" ; ")}`);
     }
     await fs.rm(join(OUT, demo.slug), { recursive: true, force: true });
     await fs.mkdir(join(OUT, demo.slug), { recursive: true });
-    for (const [lang, sheet] of Object.entries(sheets)) await fs.writeFile(join(OUT, demo.slug, `${lang}.json`), JSON.stringify(sheet));
-    // Prises en pleine journée, elles seront refaites la nuit, sur une démo remise à zéro.
+    for (const [lang, { sheet, seen }] of Object.entries(takes)) {
+      await fs.writeFile(join(OUT, demo.slug, `${lang}.json`), JSON.stringify(sheet));
+      (known[demo.slug] ??= {})[lang] = { version: demo.version, words: seen };
+    }
+    await fs.writeFile(join(OUT, "mots.json"), JSON.stringify(known));
+    // Filmée en pleine journée, elle sera refaite la nuit, sur une démo remise à zéro.
     ready[demo.slug] = flags.includes("--due") ? demo.version : "en journée";
     await fs.writeFile(join(OUT, READY), JSON.stringify(ready));
   } catch (e) {
     failed.push(demo.slug);
-    console.error(`! ${demo.slug} garde ses photos d'avant : ${e.message.split("\n")[0]}`);
+    console.error(`! ${demo.slug} garde son film d'avant : ${e.message.split("\n")[0]}`);
     await saved().catch(() => {});
   }
 }
 
-// La liste, dans l'ordre du portail : les démos qu'il montre, et dont on a les photos ; les autres s'en vont.
+// La liste, dans l'ordre du portail : les démos qu'il montre, et dont on a le film ; les autres s'en vont.
+const words = ({ trade, idea, calls }, industry) => ({ trade: trade ?? industry, idea, calls });
 const cards = [];
 for (const { slug, name, summary, industry } of shown) {
   const languages = (await fs.readdir(join(OUT, slug)).catch(() => [])).map((f) => f.replace(".json", ""));
-  if (languages.length) cards.push({ slug, trade: (await read(join(here, "demos", `${slug}.json`), {})).trade ?? industry, name, summary, languages: ["fr", "en", "zh"].filter((l) => languages.includes(l)) });
+  if (languages.length) cards.push({ slug, ...words(await read(join(here, "demos", `${slug}.json`), {}), industry), name, summary, languages: ["fr", "en", "zh"].filter((l) => languages.includes(l)) });
 }
 await fs.writeFile(join(OUT, "index.json"), JSON.stringify({ demos: cards }, null, 1));
 const used = new Set();
@@ -560,8 +525,7 @@ for (const entry of await fs.readdir(OUT, { withFileTypes: true })) {
     await fs.rm(join(OUT, entry.name), { recursive: true });
     continue;
   }
-  for (const file of await fs.readdir(join(OUT, entry.name)))
-    for (const s of (await read(join(OUT, entry.name, file), { screens: [] })).screens) for (const shot of [s.phone, s.wide]) for (const { src } of [shot, shot?.bar].filter(Boolean)) used.add(src);
+  for (const file of await fs.readdir(join(OUT, entry.name))) for (const name of files(await read(join(OUT, entry.name, file), {}))) used.add(name);
 }
-for (const file of await fs.readdir(join(OUT, "img"))) if (!used.has(file.split(".")[0])) await fs.rm(join(OUT, "img", file));
+for (const file of await fs.readdir(join(OUT, "img"))) if (!used.has(file)) await fs.rm(join(OUT, "img", file));
 if (failed.length) process.exit(1);

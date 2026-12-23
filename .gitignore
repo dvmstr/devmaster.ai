@@ -29,4 +29,5 @@ dist-ssr
 
 # Le robot de la vitrine
 public/vitrine/a-envoyer.json
+public/vitrine/mots.json
 *.part

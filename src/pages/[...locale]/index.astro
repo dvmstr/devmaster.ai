@@ -1,17 +1,17 @@
 ---
 import { readFileSync } from "node:fs";
 import { getEntry } from "astro:content";
-import "../../styles/frame.css";
+import "../../styles/window.css";
+import "../../styles/bar.css";
 import Base from "../../layouts/Base.astro";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
 import type { Demo } from "../../scripts/frame";
 
 /*
- * Un seul écran : un Excel devient un logiciel, et ce logiciel est l'une de nos vraies démos. La page s'ouvre sur l'Excel ; le
- * nom « Devmaster » passe dessus, et l'appli apparaît dessous, avec les mêmes données au même endroit (src/scripts/home.ts).
- * Les photos des démos, et de quoi refaire leur Excel, viennent du robot (vitrine/). Sans JavaScript, la phrase, la première
- * appli et les contacts restent.
+ * Un seul écran, exactement : une idée s'écrit dans la barre, un Excel devient un logiciel, et ce logiciel est l'une de nos
+ * vraies démos, qu'on voit servir (src/scripts/home.ts). Les films des démos, et de quoi refaire leur Excel, viennent du robot
+ * (vitrine/). Sans JavaScript, la phrase, la première appli et les contacts restent.
  */
 export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: Locale };
@@ -20,11 +20,14 @@ if (!entry) throw new Error(`Contenu manquant : src/content/site/${locale}.json`
 const t = entry.data;
 
 // Les démos, dans l'ordre du portail ; d'abord celles qui existent dans la langue de la page, puis en anglais, puis les autres.
+type Words = Record<Locale, string>;
 interface Card {
   slug: string;
-  trade: Record<Locale, string>;
-  name: Record<Locale, string>;
-  summary: Record<Locale, string>;
+  trade: Words;
+  name: Words;
+  summary: Words;
+  idea?: Words;
+  calls?: Words;
   languages: Locale[];
 }
 const read = <T,>(file: string) => JSON.parse(readFileSync(`public/vitrine/${file}`, "utf8")) as T;
@@ -32,19 +35,16 @@ const taste = [locale, ...(locale === "fr" ? [] : (["en"] as const))];
 const spoken = (d: Card) => taste.find((l) => d.languages.includes(l)) ?? d.languages[0]!;
 const rank = (d: Card) => taste.findIndex((l) => d.languages.includes(l)) >>> 0;
 const demos = read<{ demos: Card[] }>("index.json").demos.sort((a, b) => rank(a) - rank(b));
-const shown = demos.map((d) => ({ trade: d.trade[locale], url: `/vitrine/${d.slug}/${spoken(d)}.json` }));
-const first = read<Demo>(`${demos[0]!.slug}/${spoken(demos[0]!)}.json`);
-const hero = first.screens.find((x) => x.id === first.path.phone[0]) ?? first.screens[0]!;
+const shown = demos.map((d) => ({ trade: d.trade[locale], idea: d.idea?.[locale] ?? t.talk.any, calls: d.calls?.[locale] ?? "", url: `/vitrine/${d.slug}/${spoken(d)}.json` }));
+const { trade, idea, calls, ...first } = read<Demo & Pick<Card, "idea" | "calls">>(`${demos[0]!.slug}/${spoken(demos[0]!)}.json`);
 
-// Le contact : un message déjà commencé (src/scripts/contact.ts). En Chine, WhatsApp n'est pas accessible : l'e-mail d'abord.
+// Le contact : un message déjà commencé (src/scripts/bar.ts). En Chine, WhatsApp n'est pas accessible : l'e-mail d'abord.
 const hello = encodeURIComponent(t.talk.message.replace("{demo}", shown[0]!.trade));
 const ways = [
   { id: "chat", name: "WhatsApp", icon: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z", href: `${SITE.whatsappUrl}?text=${hello}`, target: "_blank", rel: "noopener" },
   { id: "mail", name: t.talk.mail, icon: "M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67ZM22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z", href: `mailto:${SITE.email}?subject=${encodeURIComponent(t.talk.subject)}&body=${hello}` },
 ];
 if (locale === "zh") ways.reverse();
-const phone = locale === "fr" ? "07 67 49 62 67" : "+33 7 67 49 62 67";
-const languages = LOCALES.filter((l) => l !== locale);
 
 const url = new URL(localePath(locale, "/"), SITE.url).href;
 const orgId = `${SITE.url}/#organization`;
@@ -88,46 +88,62 @@ const jsonLd = [
 
   <div id="stage">
     <header>
+      <details id="menu">
+        <summary aria-label={t.header.menu}><span lang={LOCALE_META[locale].htmlLang}>{{ en: "EN", fr: "FR", zh: "中文" }[locale]}</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="m1 1 4 4 4-4" /></svg></summary>
+        <nav aria-label={t.header.menu}>
+          {[locale, ...LOCALES.filter((l) => l !== locale)].map((l) => <a href={homePath(l)} hreflang={LOCALE_META[l].htmlLang} lang={LOCALE_META[l].htmlLang} aria-current={l === locale ? "true" : undefined}>{LOCALE_META[l].name}</a>)}
+          <a class="legal" href={localePath(locale, "/legal/")}>{t.header.legal}</a>
+        </nav>
+      </details>
       <p id="brand">Devmaster</p>
-      <a href={SITE.portalUrl} aria-label={t.header.client} title={t.header.client}>
+      <a class="login" href={SITE.portalUrl} aria-label={t.header.client} title={t.header.client}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" /><circle cx="12" cy="9.9" r="3.2" /><path d="M5.8 18.9c1.1-2.5 3.4-3.9 6.2-3.9s5.1 1.4 6.2 3.9" /></svg>
       </a>
     </header>
 
     <main>
       <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
-      <section id="app" tabindex="-1" aria-label={`${shown[0]!.trade} : ${hero.title}`}>
-        <div class="view">
+      <section id="app" tabindex="-1" aria-label={`${shown[0]!.trade} : ${first.title}`}>
+        <div class="scene">
           <picture>
-            {hero.wide && ["avif", "webp"].map((f) => <source media="(min-width: 900px) and (min-height: 520px)" type={`image/${f}`} srcset={`/vitrine/img/${hero.wide!.src}.${f}`} />)}
-            <source type="image/avif" srcset={`/vitrine/img/${hero.phone!.src}.avif`} />
-            <img src={`/vitrine/img/${hero.phone!.src}.webp`} alt={`${demos[0]!.name[locale]}. ${demos[0]!.summary[locale]}`} fetchpriority="high" />
+            {first.wide && ["avif", "webp"].map((f) => <source media="(min-width: 900px) and (min-height: 520px)" type={`image/${f}`} srcset={`/vitrine/img/${first.wide!.src}.${f}`} />)}
+            <source type="image/avif" srcset={`/vitrine/img/${first.phone!.src}.avif`} />
+            <img src={`/vitrine/img/${first.phone!.src}.webp`} alt={`${demos[0]!.name[locale]}. ${demos[0]!.summary[locale]}`} fetchpriority="high" draggable="false" />
           </picture>
         </div>
+        <div class="paper" id="before-in" aria-hidden="true" hidden><canvas id="sheet-in"></canvas></div>
+        <canvas class="fly" id="fly-in" aria-hidden="true"></canvas>
+        <div class="light" id="light-in" aria-hidden="true" hidden></div>
       </section>
-      <div class="foot">
-        <div id="trades" role="group" aria-label={t.demos}>
-          {shown.map((d, i) => <button type="button" aria-pressed={i ? "false" : "true"}>{d.trade}</button>)}
+      <div id="trades" role="group" aria-label={t.demos}>
+        {shown.map((d, i) => <button type="button" aria-pressed={i ? "false" : "true"}>{d.trade}</button>)}
+      </div>
+      <div id="bar" class="open">
+        <div class="shell">
+          <i class="aura" aria-hidden="true"></i>
+          <i class="edge" aria-hidden="true"></i>
+          <div class="glass">
+            <i class="orb" aria-hidden="true"></i>
+            <textarea id="idea" rows="1" maxlength="900" placeholder={t.talk.hint} aria-label={t.talk.label} enterkeyhint="send" autocomplete="off"></textarea>
+            <p id="tell" aria-hidden="true"></p>
+            <button type="button" id="ask">
+              <svg class="call" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 0 1-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 0 0 6.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 0 1 1.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z" /></svg>
+              <span>{t.talk.ask}</span>
+              <svg class="send" viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 20V4.5M5.2 11.2 12 4.4l6.8 6.8" /><path class="done" d="m4.8 12.6 4.9 4.9L19.4 7" /></svg>
+            </button>
+          </div>
         </div>
-        <div id="contact" class="open">
-          <button type="button" id="ask" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 0 1-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 0 0 6.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 0 1 1.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z" /></svg><span>{t.talk.ask}</span></button>
+        <p id="said" hidden></p>
+        <div id="ways">
           {ways.map(({ id, name, icon, ...link }) => <a id={id} {...link}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg><span>{name}</span></a>)}
         </div>
       </div>
     </main>
 
-    <div id="before" aria-hidden="true"><canvas></canvas></div>
-    <div id="light" aria-hidden="true"></div>
+    <canvas class="fly" id="fly" aria-hidden="true"></canvas>
+    <div class="paper" id="before" aria-hidden="true" hidden><canvas id="sheet"></canvas></div>
+    <div class="light" id="light" aria-hidden="true" hidden></div>
   </div>
-
-  <footer>
-    <p><a href={localePath(locale, "/legal/")}>{t.footer.legal}</a> <a href={`tel:${SITE.phone}`}>{phone}</a></p>
-    <nav aria-label={t.footer.languages}>
-      {languages.map((l) => (
-        <a href={homePath(l)} hreflang={LOCALE_META[l].htmlLang} lang={LOCALE_META[l].htmlLang}>{LOCALE_META[l].name}</a>
-      ))}
-    </nav>
-  </footer>
 </Base>
 
 <script>
@@ -136,50 +152,133 @@ const jsonLd = [
 
 <style>
   /*
-   * Rien n'est « fixed » ni « sticky » : sur iPhone, Safari coupe ces éléments au-dessus de sa barre et peint le reste
-   * lui-même. L'écran fait exactement la hauteur visible ; les mentions et les langues sont juste dessous.
+   * Rien n'est « fixed » ni « sticky » : sur iPhone, Safari coupe ces éléments au-dessus de sa barre et peint le reste lui-même.
+   * La page fait exactement la hauteur visible, et rien n'y défile.
    */
   #stage {
     position: relative;
     height: 100vh;
     height: 100svh;
     min-height: 480px;
-  }
-  /* Ici on tire, on glisse, on balaie : aucun geste ne doit sélectionner du texte. */
-  #stage {
+    overflow: hidden;
+    /* Ici on tire, on balaie : aucun geste ne doit sélectionner du texte. */
     user-select: none;
     -webkit-user-select: none;
   }
 
-  /* ---------- L'en-tête : le nom, et la connexion au portail ---------- */
+  /* ---------- L'en-tête : la langue, le nom, la connexion au portail ---------- */
   header {
     position: absolute;
     inset: 0 0 auto;
     height: 56px;
   }
   /* Au-dessus de l'Excel aussi : un client qui vient se connecter n'attend pas la fin du passage. */
-  header a {
+  .login,
+  #menu {
     position: absolute;
-    z-index: 6;
+    z-index: 9;
+    color: var(--soft);
+  }
+  .login {
     /* 48 px à toucher ; le dessin, lui, finit sur la marge. */
     right: max(11px, env(safe-area-inset-right) - 11px);
     display: grid;
     place-items: center;
     width: 48px;
     height: 56px;
-    color: var(--soft);
   }
-  header a:hover {
-    color: var(--ink);
+  .login svg {
+    width: 26px;
   }
   header svg {
-    width: 26px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.6;
     stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  /* Le nom est aussi la poignée : il porte le bord de l'Excel, et se tire du doigt. */
+  #menu {
+    left: max(11px, env(safe-area-inset-left) - 11px);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 48px;
+    height: 56px;
+    padding: 0 11px;
+    font-size: 15px;
+    font-weight: 550;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    width: 9px;
+    margin-top: 1px;
+    transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  [open] > summary svg {
+    rotate: 180deg;
+  }
+  .login:hover,
+  summary:hover,
+  [open] > summary {
+    color: var(--ink);
+  }
+  #menu nav {
+    position: absolute;
+    top: 52px;
+    left: 5px;
+    width: max-content;
+    min-width: 204px;
+    padding: 6px;
+    border-radius: 20px;
+    background: rgb(20 24 26 / 0.82);
+    -webkit-backdrop-filter: blur(26px) saturate(1.7);
+    backdrop-filter: blur(26px) saturate(1.7);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.13),
+      0 24px 70px rgb(0 0 0 / 0.65);
+    transform-origin: 26px 0;
+    animation: open 0.34s cubic-bezier(0.25, 1.25, 0.4, 1);
+  }
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: scale(0.86) translateY(-8px);
+    }
+  }
+  #menu nav a {
+    display: block;
+    padding: 0 14px;
+    border-radius: 14px;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 44px;
+  }
+  #menu nav a[aria-current] {
+    color: var(--cyan);
+  }
+  #menu nav .legal {
+    position: relative;
+    margin-top: 11px;
+    color: var(--soft);
+    font-size: 14px;
+  }
+  #menu nav .legal::before {
+    content: "";
+    position: absolute;
+    inset: -6px 14px auto;
+    height: 1px;
+    background: rgb(255 255 255 / 0.12);
+  }
+  #menu nav a:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  /* Le nom est aussi la poignée : il porte la lumière, et se tire du doigt. */
   #brand {
     position: absolute;
     z-index: 6;
@@ -222,9 +321,8 @@ const jsonLd = [
     background: var(--cyan);
     transition: transform 0.6s 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
   }
-  :global(.passing) header a {
+  :global(.passing) :is(.login, #menu) {
     color: #fff;
-    transition: none;
   }
   :global(.passing) #brand::before {
     opacity: 1;
@@ -238,17 +336,18 @@ const jsonLd = [
     transform: scaleX(0);
   }
 
-  /* ---------- La phrase, la fenêtre, les métiers, le contact ---------- */
+  /* ---------- La phrase, la fenêtre, les métiers, la barre ---------- */
   main {
     display: flex;
     flex-direction: column;
     align-items: center;
     height: 100%;
-    padding-top: clamp(58px, 8.6svh, 66px);
+    padding: clamp(56px, 8.3svh, 72px) 0 clamp(12px, 2.1svh, 26px);
     text-align: center;
   }
   h1 {
     flex: none;
+    margin-bottom: clamp(9px, 1.6svh, 14px);
     font-size: var(--title);
     font-weight: 600;
     line-height: 1.1;
@@ -258,28 +357,25 @@ const jsonLd = [
     display: block;
     white-space: nowrap;
   }
-  /* Ce qu'on y voit : src/styles/frame.css. */
+  /*
+   * Ce qu'on y voit : src/styles/window.css. Au téléphone, toute la largeur ; sur une tablette debout, la hauteur qui reste
+   * donne la largeur. Jamais plus haute que le film (376 × 450).
+   */
   #app {
-    flex: 1 1 0;
-    width: min(100% - 32px, 440px);
+    flex: 0 1 calc(min(100vw - 32px, max(440px, (100svh - 250px) / 1.197)) * 1.197);
+    width: min(100% - 32px, max(440px, (100svh - 250px) / 1.197));
     min-height: 0;
-    margin-top: clamp(10px, 2.2svh, 18px);
+    margin: auto 0;
     border-radius: clamp(22px, 7.5vw, 32px);
-  }
-  .foot {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
   }
   /* Comme les modes d'un appareil photo : celui qu'on regarde est au milieu, les autres attendent de chaque côté. */
   #trades {
     position: relative;
     display: flex;
+    flex: none;
     gap: 26px;
     width: 100%;
-    margin-top: 5px;
+    margin: 2px 0 4px;
     padding: 0 50%;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -287,8 +383,11 @@ const jsonLd = [
     scrollbar-width: none;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+    transition: opacity 0.25s;
   }
   #trades button {
+    --part: 0;
+    position: relative;
     flex: none;
     scroll-snap-align: center;
     padding: 0;
@@ -304,190 +403,38 @@ const jsonLd = [
   #trades button[aria-pressed="true"] {
     color: var(--cyan);
   }
-
-  /* ---------- Contact : un seul bouton, qui se partage en deux (src/scripts/contact.ts) ---------- */
-  #contact {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex: none;
-    width: min(100% - 32px, 440px);
-    height: 58px;
-    margin: 4px 0 clamp(8px, 1.7svh, 16px);
-    color: #001418;
-    font-size: 18px;
-    font-weight: 600;
-    transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
-  }
-  #contact:has(#ask:active) {
-    transform: scale(0.965);
-  }
-  #contact > * {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    white-space: nowrap;
-  }
-  #contact svg {
-    flex: none;
-    width: 21px;
-    fill: currentColor;
-  }
-  #ask {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    border: 0;
-    border-radius: 29px;
-    background: none;
-    overflow: hidden;
-    cursor: pointer;
-    transition: opacity 0.25s 0.18s;
-  }
-  .open #ask {
-    visibility: hidden;
-    opacity: 0;
-    transition:
-      opacity 0.12s,
-      visibility 0s 0.12s;
-  }
-  #contact a {
-    position: relative;
-    flex: 1 1 0;
-    min-width: 0;
-    border-radius: 29px;
-    transition: visibility 0s;
-  }
-  .hand a:focus-visible {
-    outline: none;
-  }
-  /* L'adresse s'écrit en entier : WhatsApp lui laisse la place, et ne garde que son dessin. */
-  #contact.told a {
-    transition:
-      flex-grow 0.5s cubic-bezier(0.3, 1.2, 0.5, 1),
-      flex-basis 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
-  }
-  .told #chat {
-    flex: 0 0 66px;
-    gap: 0;
-  }
-  .told #mail {
-    gap: 8px;
-    font-size: 16px;
-  }
-  .told #chat span {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-  /* Le fond du bouton, ce sont les deux moitiés, bord à bord ; elles s'arrondissent, puis se séparent, comme deux gouttes. */
-  #contact a::before {
+  /* Où en est le film : le trait se remplit sous le métier qu'on regarde. */
+  #trades button::before,
+  #trades button::after {
     content: "";
     position: absolute;
-    z-index: -1;
-    inset: 0 4px 0 0;
-    border-radius: 29px;
+    inset: auto 0 6px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: rgb(34 211 238 / 0.24);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  #trades button::after {
     background: var(--cyan);
-    visibility: visible;
-    transition:
-      inset 0.55s 0.12s cubic-bezier(0.3, 1.9, 0.5, 1),
-      border-radius 0.32s cubic-bezier(0.5, 0, 0.3, 1),
-      background-color 0.25s;
+    transform: scaleX(var(--part));
+    transform-origin: 0 0;
   }
-  #contact a:last-of-type::before {
-    inset: 0 0 0 4px;
+  #trades button[aria-pressed="true"]::before,
+  #trades button[aria-pressed="true"]::after {
+    opacity: 1;
   }
-  #contact a > * {
-    transition:
-      opacity 0.3s 0.14s,
-      transform 0.55s 0.08s cubic-bezier(0.2, 1.3, 0.4, 1);
-  }
-  #contact:not(.open) a {
-    visibility: hidden;
-    transition: visibility 0s 0.12s;
-  }
-  #contact:not(.open) a::before {
-    inset: 0 -1px 0 0;
-    border-radius: 29px 0 0 29px;
-    transition:
-      inset 0.26s cubic-bezier(0.5, 0, 0.3, 1),
-      border-radius 0.34s 0.1s cubic-bezier(0.4, 0, 0.3, 1),
-      background-color 0.25s;
-  }
-  #contact:not(.open) a:last-of-type::before {
-    inset: 0 0 0 -1px;
-    border-radius: 0 29px 29px 0;
-  }
-  #contact:not(.open) a > * {
+  :global(.talking) #trades {
     opacity: 0;
-    transform: translateX(18px);
-    transition:
-      opacity 0.12s,
-      transform 0s 0.12s;
-  }
-  #contact:not(.open) a:last-of-type > * {
-    transform: translateX(-18px);
-  }
-  .still *,
-  .still *::before {
-    transition: none !important;
-  }
-  @media (hover: hover) {
-    #contact:has(#ask:hover) a::before,
-    #contact a:hover::before {
-      background: #6ee7f9;
-    }
-  }
-  #contact a:active > * {
-    transform: scale(0.95);
-  }
-  :global(.sent) #ask svg {
-    display: none;
-  }
-  /* Une mini-appli vient d'arriver : un reflet passe sur le bouton, une fois. */
-  #ask::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 36%, rgb(255 255 255 / 0.6) 50%, transparent 64%);
-    transform: translateX(-100%);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.call) > #ask::after {
-      animation: glint 1.15s 0.3s cubic-bezier(0.4, 0, 0.3, 1);
-    }
-  }
-  @keyframes glint {
-    to {
-      transform: translateX(100%);
-    }
+    pointer-events: none;
   }
 
-  /* ---------- Le passage (src/scripts/pass.ts) : l'Excel, et la lumière qui suit son bord ---------- */
-  #before,
-  #light {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 4;
-    will-change: transform;
-  }
-  :global(.passing) :is(#before, #light) {
-    display: block;
-  }
-  #before {
-    overflow: hidden;
-    background: #fff;
-  }
-  #before canvas {
-    display: block;
-    will-change: transform;
-  }
-  /* On ne touche pas à ce qu'on ne voit pas encore. */
+  /* On ne touche pas à ce qu'on ne voit pas encore ; la barre, elle, est là dès le début. */
   :global(.passing) main {
     pointer-events: none;
+  }
+  :global(.passing) #bar {
+    pointer-events: auto;
   }
   /* Le script prend la main avant le premier affichage ; s'il n'arrive pas, la page se montre seule. */
   @media (scripting: enabled) {
@@ -501,69 +448,53 @@ const jsonLd = [
     }
   }
 
-  /* Sur iPhone, la page continue sous la barre de Safari : les mentions attendent plus bas, l'air sous le bouton reste vide. */
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px 22px;
-    padding: calc(100lvh - 100svh + 60px) 22px calc(34px + env(safe-area-inset-bottom));
-    color: var(--soft);
-    font-size: var(--small);
-  }
-  footer > * {
-    display: flex;
-    gap: 22px;
-  }
-
   /* ---------- Tablette : la même chose, plus large ---------- */
   @media (min-width: 700px) {
     h1 > :global(span) {
       display: inline;
     }
   }
-  /* ---------- Ordinateur : l'appli prend la scène ; les métiers et le contact sont alignés sur ses bords ---------- */
+  /* ---------- Ordinateur : l'appli prend la scène ---------- */
   @media (min-width: 900px) and (min-height: 520px) {
     #stage {
-      --top: clamp(62px, 8.4svh, 92px);
-      --gap: clamp(14px, 2.7svh, 34px);
-      --foot: clamp(108px, 13.6svh, 150px);
+      --top: clamp(56px, 7.6svh, 84px);
+      --gap: clamp(12px, 2.3svh, 30px);
+      --row: clamp(40px, 5.6svh, 54px);
+      --bar: clamp(54px, 7.2svh, 78px);
+      --low: clamp(14px, 2.8svh, 34px);
       /* La place qui reste en hauteur donne la largeur. */
-      --wide: min(100vw - 96px, (max(100svh, 480px) - var(--top) - var(--title) * 1.1 - var(--gap) - var(--foot)) * 1.76);
+      --wide: min(100vw - 96px, (max(100svh, 480px) - var(--top) - var(--title) * 1.1 - var(--gap) - var(--row) - var(--bar) - var(--low) - 6px) * 1.62);
     }
     main {
       justify-content: center;
-      padding-top: var(--top);
+      padding: var(--top) 0 var(--low);
+    }
+    h1 {
+      margin: 0;
     }
     #app {
+      flex: 1 1 0;
       width: var(--wide);
-      /* Une fenêtre plus haute que large (iPad debout, moitié d'un grand écran) : pas plus haute que la photo. */
+      /* Une fenêtre plus haute que large (iPad debout, moitié d'un grand écran) : pas plus haute que le film. */
       max-height: calc(var(--wide) * 0.625);
-      margin-top: var(--gap);
+      margin: var(--gap) 0 0;
       border-radius: clamp(14px, 1.5vw, 24px);
     }
-    .foot {
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: clamp(16px, var(--wide) * 0.03, 40px);
-      width: var(--wide);
-      height: var(--foot);
-      padding-top: clamp(10px, 1.9svh, 20px);
-    }
     #trades {
-      flex: 0 1 auto;
-      gap: clamp(16px, var(--wide) * 0.026, 40px);
-      width: auto;
-      margin: 0;
-      padding: 0 24px 0 4px;
+      justify-content: center;
+      justify-content: safe center;
+      gap: clamp(20px, var(--wide) * 0.034, 44px);
+      width: min(100%, var(--wide));
+      height: var(--row);
+      margin: 6px 0 0;
+      padding: 0 24px;
       scroll-snap-type: none;
-      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
-      mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
     }
     #trades button {
-      font-size: clamp(15px, var(--wide) * 0.0185, 20px);
-      line-height: 58px;
+      font-size: clamp(15px, var(--wide) * 0.0175, 19px);
+      line-height: var(--row);
     }
     #trades button:hover {
       color: var(--ink);
@@ -571,19 +502,15 @@ const jsonLd = [
     #trades button[aria-pressed="true"] {
       color: var(--cyan);
     }
-    #contact {
-      width: clamp(250px, var(--wide) * 0.31, 300px);
-      margin: 0;
-    }
   }
-  /* ---------- Téléphone couché : la phrase et le contact à gauche, l'appli à droite ---------- */
+  /* ---------- Téléphone couché : la phrase et la barre à gauche, l'appli à droite ---------- */
   @media (max-height: 519px) and (min-aspect-ratio: 13/10) {
     #stage {
       min-height: 300px;
     }
     main {
       display: grid;
-      grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr);
+      grid-template: minmax(0, 1fr) auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr);
       gap: 0 22px;
       padding: 50px max(22px, env(safe-area-inset-right)) 12px max(22px, env(safe-area-inset-left));
     }
@@ -594,37 +521,20 @@ const jsonLd = [
     h1 > :global(span) {
       display: block;
     }
-    .foot {
+    #trades {
       grid-area: 3 / 1;
       min-width: 0;
     }
-    #contact {
+    #bar {
+      grid-area: 4 / 1;
       width: 100%;
-      height: 46px;
-      margin: 0;
-      font-size: 16px;
     }
     #app {
-      grid-area: 1 / 2 / 5 / 3;
+      grid-area: 1 / 2 / 6 / 3;
       place-self: stretch;
       width: auto;
       margin: 0;
       contain: size;
-    }
-  }
-  /* Assez de place : tout tient dans l'écran, les mentions dans un coin. */
-  @media (min-width: 900px) and (min-height: 520px) {
-    footer {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      justify-content: space-between;
-      padding: 0 22px 16px;
-      pointer-events: none;
-    }
-    footer * {
-      pointer-events: auto;
     }
   }
 </style>

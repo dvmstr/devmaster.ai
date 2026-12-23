@@ -6,7 +6,9 @@
     "ogDescription": "一张 Excel，当着您的面变成真正的应用。"
   },
   "header": {
-    "client": "客户专区"
+    "client": "客户专区",
+    "menu": "语言和法律声明",
+    "legal": "法律声明"
   },
   "hero": {
     "title": ["您的想法，", "变成专属软件。"]
@@ -18,14 +20,13 @@
   },
   "talk": {
     "ask": "联系我们",
+    "hint": "您的想法…",
+    "label": "写下您的想法",
+    "any": "用软件代替我的 Excel",
     "mail": "邮件",
     "message": "您好 Devmaster！我看了你们的“{demo}”演示。我的想法：",
     "thanks": "我们会尽快回复！",
     "subject": "我的软件想法"
-  },
-  "footer": {
-    "legal": "法律声明",
-    "languages": "语言"
   },
   "notFound": {
     "title": "#REF!",

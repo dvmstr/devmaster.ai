@@ -1,69 +1,57 @@
 {
   "trade": { "fr": "Plans", "en": "Floor plans", "zh": "图纸" },
+  "idea": {
+    "fr": "Les surfaces de tous mes plans",
+    "en": "Floor areas for all my plans",
+    "zh": "算出我所有图纸的面积"
+  },
+  "calls": {
+    "fr": "plan architecte géomètre surface surfaces métré mètres relevé relevés scanner cotes dessin dessinateur topographe BTP",
+    "en": "plan architect surveyor survey surface area areas drawing drawings scan scanner laser blueprint",
+    "zh": "平面图 面积 测绘 测量 扫描 制图 户型"
+  },
   "scheme": "light",
   "languages": ["fr"],
   "enter": [{ "goto": "/" }, { "click": ["Claire Montval", "css=main button, form button"] }],
-  "css": {
-    "all": "body.demo { padding-top: 0 !important } body.demo .rail { top: 0 !important }",
-    "phone": ".plan-vue { grid-template-columns: minmax(0, 1fr) !important }"
-  },
-  "screens": [
-    {
-      "id": "surfaces",
-      "title": { "fr": "Surfaces" },
-      "steps": [{ "goto": "/projets/1/fichiers/rhm/index.html" }, { "click": "css=polygon:has-text('AT1 RDC 0008')" }],
-      "doors": { "plan": "css=svg.plan" },
-      "css": {
-        "all": "@font-face { font-family: Inter; font-weight: 100 900; src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) } body { font-family: Inter, 'Liberation Sans', sans-serif !important } main > :not(h2, .niv), main > h2:not(:has(+ .niv [data-l*=ROUV_AT1])), main > .niv:not(:has([data-l*=ROUV_AT1_NIV_RDC])), .niv > .mute, .niv > div:first-child .mute, .niv > details:not([open]), .grid2 > div + div, .grid2 details { display: none !important } .grid2 { display: block !important } main > h2 { margin: 0 0 14px !important } td { white-space: nowrap } /* une forme SVG n’a pas de fond : seul le robot voit cette teinte */ polygon { background-color: #2e9e5b } polygon:hover:not(.sel) { fill-opacity: .35 !important } svg.plan text { font: 600 .95px Inter, sans-serif; transform: translate(.2px, -1.3px); pointer-events: auto } svg.plan text:nth-of-type(2) { transform: none }",
-        "wide": "main { padding: 56px 20px 0; zoom: 1.1 } main > h2 { font-size: 26px !important } .niv { display: grid; grid-template-columns: 1fr auto; gap: 14px 24px } .niv > div:first-child { grid-column: 1 / -1 }",
-        "phone": ".niv > div:first-child, td:nth-child(4), th:nth-child(4) { display: none !important } svg.plan text { font-size: 1.15px } td, th { padding-inline: 3px !important }"
-      }
-    },
-    {
-      "id": "plan",
-      "title": { "fr": "Plan" },
-      "steps": [{ "goto": "/projets/1" }, { "click": "css=.carte-plan:has-text('AT1 RDC')" }],
-      "css": {
-        "all": ".outils-vue, .pied-vue, .zoom, #etiquette-plan, .pourquoi, .resume, .commentaire, .derniere, .raison, .note-point { display: none !important }"
-      }
-    },
-    {
-      "id": "projet",
-      "goto": "/projets/1",
-      "title": { "fr": "Commande" },
-      "css": {
-        "all": ".tp-sous, .bento, .onglets, .barre-outils, .filtres, .bloc-batiment > header { display: none !important } .bloc-batiment, .grille-plans { display: contents !important } .mode-grille { display: grid; gap: 14px; margin-top: 28px }",
-        "wide": ".mode-grille { grid-template-columns: repeat(4, 1fr) }",
-        "phone": ".tp-actions a + a { display: none !important } .mode-grille { grid-template-columns: 1fr 1fr }"
-      }
-    },
-    {
-      "id": "scanner",
-      "title": { "fr": "Relevé 3D" },
-      "steps": [
-        { "goto": "/projets/1" },
-        { "click": "css=.carte-plan:has-text('BF RDC')" },
-        { "click": "css=[data-mode-vue=image]:has-text('3D')" }
-      ],
-      "css": {
-        "all": ".outils-vue, .pied-vue, .zoom, #etiquette-plan, .pourquoi, .resume, .commentaire, .derniere, .raison, .note-point { display: none !important }"
-      }
-    },
-    {
-      "id": "projets",
-      "goto": "/",
-      "title": { "fr": "Projets" },
-      "css": { "all": ".entete-page .btn { display: none !important }" }
-    },
-    {
-      "id": "equipe",
-      "goto": "/equipe",
-      "title": { "fr": "Équipe" },
-      "css": {
-        "all": "form, table .avatar, .grille ~ .carte :is(th, td):last-child { display: none !important } .grille.g2 { display: block !important }",
-        "phone": ":is(th, td):nth-child(n+4) { display: none !important }"
-      }
-    }
+  "start": [
+    { "goto": "/projets/1/fichiers/rhm/index.html" },
+    { "click": "css=.niv > details > summary" }
   ],
-  "path": ["surfaces", "plan", "projet", "scanner"]
+  "title": {
+    "fr": "Surfaces",
+    "en": "Floor areas",
+    "zh": "面积"
+  },
+  "tabs": {
+    "fr": ["Surfaces", "Plans", "Nomenclature", "Équipe"]
+  },
+  "css": {
+    "all": "body.demo { padding-top: 0 !important } body.demo .rail { top: 0 !important } @font-face { font-family: Inter; font-weight: 100 900; src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) } main:has(> .niv) { font-family: Inter, sans-serif } main:has(> .niv) > :not(.niv), main > .niv:not(:has([data-l*=ROUV_AT1_NIV_RDC])), .niv > .mute, .niv > div:first-child, .niv > details:not(:has(tr[data-l])), .grid2 > div + div, .grid2 details { display: none !important } .niv { border: 0 !important; padding: 0 !important; background: none !important; margin: 0 !important } .grid2 { display: block !important } .niv td { white-space: nowrap } polygon { background-color: #2e9e5b } .niv polygon:hover:not(.sel) { fill-opacity: .35 !important } svg.plan { border: 0 !important; background: none !important } svg.plan text { font: 600 .95px Inter, sans-serif; transform: translate(.2px, -1.3px); } svg.plan text:nth-of-type(2) { transform: none } .rail, .outils-vue > :not(.segment:has([data-mode-vue])), .outils-vue [data-mode-vue]:not([data-mode-vue=plan], [data-src$=\"_3D.png\"]), .entete-tel, .pied-vue, .vitre .zoom, .etiquette, .legende, .chargement, .panneau .panneau-tete, .panneau-defile > :not(.resume-plan-carte), .panneau > :not(.panneau-defile), .resume-plan-carte .jauge, .pt-chiffres > :nth-child(3), .g-h, .zones, .plan-svg path[data-calque*=Tableau], .plan-svg path[data-calque*=texte] { display: none !important } body:has(#plan) { padding: 0 !important; background: #fff !important } .plan-vue { display: block !important; position: fixed !important; inset: 0; background: #fff } .scene { position: absolute !important; inset: 0 !important; background: none !important } .visionneuse { position: absolute !important; inset: 0 !important; padding: 0 !important; background: none !important } .vitre { position: absolute !important; inset: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important } .outils-vue { position: absolute !important; inset: auto 0 22px !important; height: auto !important; justify-content: center; background: none !important; border: 0 !important; z-index: 5; padding: 0 !important } .panneau { position: absolute !important; inset: 0 auto auto 0 !important; width: auto !important; height: auto !important; background: none !important; border: 0 !important; z-index: 4 } .panneau-defile { overflow: visible !important; padding: 0 !important } .resume-plan-carte { background: none !important; box-shadow: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important } .hote > svg:not(.plan-svg) image { clip-path: polygon(0 13.5%, 25% 13.5%, 25% 4%, 100% 4%, 100% 100%, 0 100%); animation: balaye 1.3s both cubic-bezier(.4, 0, .3, 1); mask: linear-gradient(100deg, #000 42%, rgb(0 0 0 / .26) 58%) 0 0 / 240% 100% no-repeat } @keyframes balaye { from { mask-position: 100% 0 } to { mask-position: 0 0 } } .plan-svg { overflow: visible; transform-origin: 50% 50% } .plan-svg path[data-calque*=surface] { fill: #0071e3; fill-opacity: 0; stroke: #0071e3; stroke-width: 2.2px; vector-effect: non-scaling-stroke } .plan-svg path:is([data-calque*=mur], [data-calque*=porte]) { opacity: 0 } :has(> .outils-vue [data-mode-vue=plan]:focus) .plan-svg { animation: dresse 1.5s .3s both cubic-bezier(.6, 0, .2, 1) } :has(> .outils-vue [data-mode-vue=plan]:focus) path[data-calque*=surface] { animation: colore .9s 1.35s both } :has(> .outils-vue [data-mode-vue=plan]:focus) path:is([data-calque*=mur], [data-calque*=porte]) { animation: parait .8s 1.35s both } @keyframes colore { from { fill-opacity: 0 } to { fill-opacity: .16 } } @keyframes parait { from { opacity: 0 } to { opacity: 1 } } .segment:has([data-mode-vue]) { overflow: visible !important; flex: none !important; max-width: none !important; width: auto !important } .segment button { outline: none !important } .pt-chiffres { border: 0 !important; margin: 0 !important; padding: 0 !important } body:has(.bento) { padding: 0 !important; background: #fff !important } .scene-page:has(.bento) { margin: 0 !important; padding: 0 !important } :has(> .bento) > :not(.bento), .bento > :not(.accent, .large:has(.duel)), .bento .duel ~ .t-d, .bento .large > .t-l { display: none !important } .bento { position: fixed !important; inset: 0; margin: auto !important; display: grid !important; grid-template-columns: 1fr !important; align-content: center; gap: 30px !important } .bento .tuile { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; grid-column: auto !important } .duel-barre { height: 14px !important; border-radius: 99px } .duel-barre i { height: 100% !important; border-radius: 99px; transform-origin: 0 50%; animation: pousse 1.5s .2s both cubic-bezier(.3, 0, .3, 1) } .vite .duel-barre i { animation-duration: .25s } @keyframes pousse { from { transform: scaleX(0) } to { transform: scaleX(1) } } .niv > details > summary { position: fixed; right: 0; bottom: 0; opacity: 0; width: 28px; height: 22px; overflow: hidden } .niv tr.sel td { font-weight: 700 }",
+    "phone": "main:has(> .niv) { max-width: none !important; margin: 0 !important; padding: 12px 10px 0 !important } svg.plan { height: 164px !important } .niv { display: flex !important; flex-direction: column-reverse; gap: 8px } body:has(.niv) { padding: 0 !important } .niv :is(td, th):nth-child(4) { display: none !important } svg.plan text { font-size: 1.15px } .niv table { font-size: 12.5px } .niv :is(td, th) { padding: 1px 2px !important; line-height: 21px; white-space: nowrap; border-color: #eceef0 } .niv .tag { line-height: 17px; font-size: 11px; padding: 0 7px } .grid2, .grid2 > div { line-height: 0 } .niv td:first-child, .niv th:first-child { padding-left: 2px !important } #vitre-plan { inset: 84px 0 72px !important } .visionneuse { height: auto !important; min-height: 0 !important } @keyframes dresse { from { transform: matrix(0.7480, -0.3007, 0.5239, 0.4298, 2.96, 28.09) } to { transform: matrix(1, 0, 0, 1, 0, 0) } } .plan-svg { transform: matrix(0.7480, -0.3007, 0.5239, 0.4298, 2.96, 28.09) } .outils-vue { display: flex !important; inset: auto 0 16px !important; overflow: visible !important } .segment button { font-size: 15px !important; padding: 9px 16px !important } .outils-vue > a.icone { display: none !important } .panneau { display: block !important; padding: 18px 0 0 20px !important } .pt-chiffres { gap: 26px !important; display: flex !important } .pt-chiffres b { font-size: 26px !important; display: block } .pt-chiffres span { font-size: 13px !important } .bento { width: auto !important; inset: 0 24px !important; gap: 26px !important } .accent .t-l { font-size: 17px !important } .accent .t-v { font-size: 92px !important; line-height: 1.05 !important; letter-spacing: -.04em; height: auto !important; white-space: nowrap } .accent .t-v small { font-size: 28px !important; letter-spacing: -.02em } .accent .t-d { font-size: 17px !important } .duel { gap: 18px !important } .duel * { font-size: 15px !important }",
+    "wide": "main:has(> .niv) { max-width: none !important; margin: 0 !important; padding: 86px 44px 0 !important } .niv { display: grid; grid-template-columns: 1fr 484px; gap: 28px; align-items: center } .niv table { font-size: 14.5px } .niv :is(td, th) { white-space: nowrap; padding: 9px 6px !important } #vitre-plan { inset: 40px 0 100px 200px !important } @keyframes dresse { from { transform: matrix(0.8145, -0.3274, 0.5704, 0.4680, 6.35, 60.34) } to { transform: matrix(1, 0, 0, 1, 0, 0) } } .plan-svg { transform: matrix(0.8145, -0.3274, 0.5704, 0.4680, 6.35, 60.34) } .outils-vue { gap: 14px !important } .segment button { font-size: 15px !important; padding: 9px 18px !important } .panneau { padding: 40px 0 0 48px !important } .pt-chiffres { gap: 40px !important; display: flex !important } .pt-chiffres b { font-size: 34px !important; display: block } .pt-chiffres span { font-size: 15px !important } .bento { width: 800px !important } .accent .t-l { font-size: 20px !important } .accent .t-v { font-size: 116px !important; line-height: 1.05 !important; letter-spacing: -.04em; height: auto !important } .accent .t-v small { font-size: 44px !important; letter-spacing: -.02em } .accent .t-d { font-size: 20px !important } .duel { gap: 24px !important; font-size: 18px !important } .duel * { font-size: 18px !important }"
+  },
+  "film": {
+    "phone": [
+      { "hold": 400 },
+      { "tap": ["css=.niv polygon:has-text('0003')", "css=.niv polygon"], "stay": true, "zoom": 0, "hold": 300 },
+      { "tap": ["css=.niv polygon[fill='#d6402f']", "css=.niv polygon:last-of-type"], "stay": true, "zoom": 0, "hold": 1200 },
+      { "go": "/projets/1/plans/rhm-7ddba794b8", "hold": 1 },
+      { "type": "5", "hold": 1050 },
+      { "tap": "css=[data-mode-vue=plan]", "zoom": 0, "hold": 2350 },
+      { "go": "/projets/1", "hold": 1 },
+      { "look": "css=.bento", "zoom": 1.05, "ms": 2600, "hold": 2150 }
+    ],
+    "wide": [
+      { "hold": 350 },
+      { "tap": ["css=.niv polygon:has-text('0003')", "css=.niv polygon"], "stay": true, "zoom": 0, "hold": 300 },
+      { "look": "css=.niv details", "zoom": 1.28, "spot": [0.112, 0.608], "ms": 1300, "hold": 1 },
+      { "tap": ["css=.niv polygon[fill='#d6402f']", "css=.niv polygon:last-of-type"], "stay": true, "zoom": 0, "hold": 750 },
+      { "look": null, "ms": 750, "hold": 550 },
+      { "go": "/projets/1/plans/rhm-7ddba794b8", "hold": 1 },
+      { "type": "5", "hold": 1050 },
+      { "tap": "css=[data-mode-vue=plan]", "zoom": 0, "hold": 2350 },
+      { "go": "/projets/1", "hold": 1 },
+      { "look": "css=.bento", "zoom": 1.14, "ms": 2600, "hold": 2150 }
+    ]
+  }
 }

@@ -1,11 +1,12 @@
 /**
- * Avant chaque construction du site : la liste des démos à montrer, dans l'ordre du portail, et leurs photos, telles que le robot
- * (vitrine/) les y a laissées. Si le portail ne répond pas, ou pas en entier, on reprend ce que le site en ligne montre déjà
+ * Avant chaque construction du site : la liste des démos à montrer, dans l'ordre du portail, et leurs films, tels que le robot
+ * (vitrine/) les y a laissés. Si le portail ne répond pas, ou pas en entier, on reprend ce que le site en ligne montre déjà
  * (devmaster.ai/vitrine). En production, si même cela manque, la construction échoue : Netlify garde alors le site en ligne, au
  * lieu de publier de vieilles photos. Ailleurs (aperçus, essais), celles du dépôt (public/vitrine) font l'affaire.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
+import { files } from "../vitrine/files.mjs";
 
 const OUT = path.resolve(import.meta.dirname, "../public/vitrine");
 const PORTAL = process.env.PORTAL ?? "https://portal.devmaster.ai";
@@ -18,7 +19,7 @@ async function get(url, tries = 3) {
     const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     // Une adresse inconnue du site répond parfois une page.
-    if (/\.(json|avif|webp)$/.test(url) && /html/.test(r.headers.get("content-type") ?? "")) throw new Error(`absente ${url}`);
+    if (/\.(json|avif|webp|mp4)$/.test(url) && /html/.test(r.headers.get("content-type") ?? "")) throw new Error(`absente ${url}`);
     return Buffer.from(await r.arrayBuffer());
   } catch (e) {
     if (tries <= 1 || /^(4\d\d|absente)/.test(e.message)) throw e;
@@ -36,14 +37,11 @@ async function each(list, go) {
   await Promise.all(Array.from({ length: 12 }, worker));
   if (error) throw error;
 }
-/** Les images dont parle une fiche. */
-const images = (sheet) => sheet.screens.flatMap((s) => [s.phone, s.wide]).filter(Boolean).flatMap((shot) => [shot.src, shot.bar?.src]).filter(Boolean).flatMap((name) => [`${name}.avif`, `${name}.webp`]);
-
 /** Prend une démo quelque part. Tout ou rien : elle n'est remplacée que si l'on a tout reçu. */
 async function take(slug, languages, sheetAt, imageAt) {
   const sheets = await Promise.all(languages.map(async (lang) => [lang, await get(sheetAt(lang))]));
   let fresh = 0;
-  await each(new Set(sheets.flatMap(([, sheet]) => images(JSON.parse(sheet)))), async (name) => {
+  await each(new Set(sheets.flatMap(([, sheet]) => files(JSON.parse(sheet)))), async (name) => {
     if (await exists(`img/${name}`)) return;
     await fs.writeFile(path.join(OUT, "img", `${name}.part`), await get(imageAt(name)));
     await fs.rename(path.join(OUT, "img", `${name}.part`), path.join(OUT, "img", name));
@@ -81,8 +79,8 @@ async function photos() {
     for (const lang of LANGUAGES) if (await exists(`${slug}/${lang}.json`)) languages.push(lang);
     // Pas encore photographiée : elle viendra, dans l'heure.
     if (!languages.length) continue;
-    const { trade } = JSON.parse(await fs.readFile(path.join(OUT, slug, `${languages[0]}.json`), "utf8"));
-    cards.push({ slug, trade: trade ?? industry, name, summary, languages });
+    const { trade, idea, calls } = JSON.parse(await fs.readFile(path.join(OUT, slug, `${languages[0]}.json`), "utf8"));
+    cards.push({ slug, trade: trade ?? industry, idea, calls, name, summary, languages });
     console.log(`[photos] ${slug} : ${from}`);
   }
   if (!cards.length) throw new Error("aucune démo n'a de photos");
@@ -91,7 +89,7 @@ async function photos() {
   const used = new Set(["index.json", "img", ...cards.map((c) => c.slug)]);
   for (const entry of await fs.readdir(OUT)) if (!used.has(entry)) await fs.rm(path.join(OUT, entry), { recursive: true });
   const kept = new Set();
-  for (const { slug, languages } of cards) for (const lang of languages) for (const i of images(JSON.parse(await fs.readFile(path.join(OUT, slug, `${lang}.json`), "utf8")))) kept.add(i);
+  for (const { slug, languages } of cards) for (const lang of languages) for (const i of files(JSON.parse(await fs.readFile(path.join(OUT, slug, `${lang}.json`), "utf8")))) kept.add(i);
   for (const name of await fs.readdir(path.join(OUT, "img"))) if (!kept.has(name)) await fs.rm(path.join(OUT, "img", name));
 }
 

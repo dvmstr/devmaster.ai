@@ -6,7 +6,9 @@
     "ogDescription": "A spreadsheet becomes a real app, before your eyes."
   },
   "header": {
-    "client": "Client area"
+    "client": "Client area",
+    "menu": "Language and legal notice",
+    "legal": "Legal notice"
   },
   "hero": {
     "title": ["Your ideas become", "custom software."]
@@ -18,14 +20,13 @@
   },
   "talk": {
     "ask": "Contact us",
+    "hint": "Your idea…",
+    "label": "Tell us your idea",
+    "any": "An app instead of my spreadsheet",
     "mail": "Email",
     "message": "Hello Devmaster! I saw your “{demo}” demo. My idea: ",
     "thanks": "We’ll reply soon!",
     "subject": "My software idea"
-  },
-  "footer": {
-    "legal": "Legal notice",
-    "languages": "Language"
   },
   "notFound": {
     "title": "#REF!",

@@ -2,159 +2,51 @@
   "service": "campus",
   "webgl": true,
   "scheme": "dark",
-  "trade": {
-    "fr": "Immobilier",
-    "en": "Property",
-    "zh": "不动产"
+  "still": true,
+  "trade": { "fr": "Immobilier", "en": "Property", "zh": "不动产" },
+  "idea": {
+    "fr": "Tous mes bâtiments en 3D",
+    "en": "All my buildings in 3D",
+    "zh": "把我所有的楼做成3D"
   },
-  "enter": [
-    {
-      "goto": "/connexion"
-    },
-    {
-      "click": "Se connecter",
-      "wait": 1500
-    }
-  ],
-  "still": [
-    "campus",
-    "batiment",
-    "etage",
-    "echeances"
-  ],
+  "calls": {
+    "fr": "immeuble immeubles bâtiment bâtiments patrimoine foncier syndic copropriété bailleur bailleurs locaux amiante diagnostic campus maquette",
+    "en": "building buildings estate landlord premises facility facilities tenants asbestos campus portfolio",
+    "zh": "楼宇 大楼 物业 房产 建筑 园区 资产 石棉"
+  },
+  "languages": ["fr"],
+  "enter": [{ "goto": "/connexion" }, { "click": "Se connecter", "wait": 1500 }],
+  "start": {
+    "phone": "/patrimoine?l=diagnostics",
+    "wide": "/patrimoine"
+  },
+  "quiet": ["obligation"],
   "css": {
-    "all": "* { backdrop-filter: none !important } :where(.verre) { background: var(--verre) !important } body > header, body > div [data-zone-controle], body > div .z-20, .nvx-nom, body > section > button, body > section nav:not([aria-label*='tages']), body > section label, body > nav a:is([href^='/a-faire'], [href^='/base']) { display: none !important } body > section { position: absolute !important }",
-    "wide": "body > nav { bottom: 84px !important } body > section { top: 12px !important; bottom: 84px !important }",
-    "phone": "body > nav { max-width: 250px !important } body > section { inset: 0 0 auto !important; height: auto !important; padding-top: 14px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important } section div:has(> nav[aria-label*='tages']) { margin-bottom: 400px }"
+    "all": "body > header > :is(:first-child, :last-child), nav[aria-label=Espaces], nav[aria-label=Métiers] > :is(span, a[href*=stationnement]), main label, main [role=group], section[role=region] label, section[role=region] [role=group], body > div [data-zone-controle] { display: none !important } .grid > :has(> [data-vitrine=gone]), section[role=region] a::after { display: none !important } section[role=region] :is(td, a) > .grid > span, section[role=region] a.card .grid > span { width: fit-content; max-width: 100%; border: 1px solid; border-radius: 8px; padding: 3px 9px } section[role=region] .grid > span > :last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } :has(> [style*=etat-alerte]) { background: color-mix(in srgb, var(--etat-alerte) 20%, transparent); border-color: color-mix(in srgb, var(--etat-alerte) 45%, transparent) !important } :has(> [style*=etat-action]) { background: color-mix(in srgb, var(--etat-action) 18%, transparent); border-color: color-mix(in srgb, var(--etat-action) 42%, transparent) !important } :has(> [style*=etat-surveiller]) { background: color-mix(in srgb, var(--etat-surveiller) 16%, transparent); border-color: color-mix(in srgb, var(--etat-surveiller) 38%, transparent) !important } :has(> [style*=etat-conforme]) { background: color-mix(in srgb, var(--etat-conforme) 16%, transparent); border-color: color-mix(in srgb, var(--etat-conforme) 36%, transparent) !important } section[role=region] .grid > span > span > .text-muted { display: none } body > section:not([role]) { background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; pointer-events: none } body > section:not([role]) > button { display: none !important } body > section:not([role]) > div { padding: 0 !important; overflow: visible !important } body > section:not([role]) > div > div > :not(h1, h1 + p, :has(> nav[aria-label='Étages']), :has(> h1), .text-ink:is(p), .rounded-xl:has(> div.text-ink, > .min-w-0 > div.text-ink)), body > section:not([role]) :has(> h1) > p + p, body > section:not([role]) > .attente, .nvx-nom { display: none !important } body > section:not([role]) h1 { font-size: 30px !important; letter-spacing: -0.02em } body > section:not([role]) h1 + p { font-size: 15px !important } body > section:not([role]) > div > div > .rounded-xl { background: none !important; box-shadow: none !important; padding: 0 !important; margin-top: 10px !important } :has(> .nvx-carte) > div > span { display: none !important } .nvx-carte ~ [class*=max-w-] { display: none !important } .nvx-marqueur { opacity: 0 !important } :has(> .nvx-carte)::after { content: \"\"; position: absolute; inset: 0; z-index: 1; pointer-events: none }",
+    "phone": "section[role=region] ul { margin: 0 -2px !important } section[role=region] li { margin: 0 !important } section[role=region] a.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 9px 4px !important; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none } section[role=region] a.card > span { margin: 0 !important; padding: 0 !important; border: 0 !important } section[role=region] a.card > :nth-child(2) { display: none } section[role=region] a.card > :nth-child(3) { grid-area: 1 / 2 } section[role=region] a.card > :nth-child(4) { grid-area: 2 / 1 / 3 / 3 } section[role=region] header { margin-bottom: 8px !important } section[role=region] a.card .grid > span { max-width: 296px !important; font-size: 12px; padding-inline: 8px } body > section:not([role]) { inset: 16px 16px auto !important; height: auto !important } :has(> .nvx-carte) { inset: 0 -40px auto 0 !important; height: 690px !important } body > section:not([role]) h1 { font-size: 23px !important } body:not(:has(> section[role=region])) > header { display: none !important } body > section:not([role]) p { margin-top: 5px !important } body > section:not([role])::before { content: \"\"; position: absolute; inset: -16px -16px -34px; background: linear-gradient(rgb(17 17 16 / .94) 72%, rgb(17 17 16 / 0)); z-index: -1 } nav[aria-label=Vue] span[class*=sr-only] { position: relative !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; clip: auto !important; clip-path: none !important; font-size: 14px } nav[aria-label=Vue] a { height: 34px !important; padding-inline: 14px !important } body > header > div { justify-content: center } body > header > div > div:last-child { display: none !important } :has(> .nvx-carte)::after { background: radial-gradient(ellipse 265px 260px at 188px 272px, #0000 58%, #111110 100%) } body > section :has(> nav[aria-label='Étages']) { position: fixed; left: 112px; top: 164px; width: 100px; height: 46px; margin: 0 !important; opacity: 0; overflow: hidden } nav[aria-label='Étages'] a { display: none } nav[aria-label='Étages'] a[href*='/n/3'] { display: block; position: absolute; inset: 0; width: 100px; height: 46px; pointer-events: auto }",
+    "wide": "section[role=region] td a { display: grid !important; grid-template-columns: 252px minmax(0, 1fr); align-items: baseline } section[role=region] td { padding-block: 8px !important; vertical-align: middle !important } section[role=region] td a > * { margin: 0 !important; white-space: nowrap } section[role=region] table { table-layout: fixed; width: 100% } section[role=region] th:first-child { width: 412px } section[role=region] header { margin-bottom: 20px !important } section[role=region] :is(td, th):last-child { width: 456px !important } body > section:not([role]) { inset: 92px auto auto 44px !important; width: 460px !important; height: auto !important } :has(> .nvx-carte) { left: -300px !important } body > section:not([role]) :is(h1, p, div) { text-shadow: 0 1px 12px rgb(17 17 16 / .95), 0 0 3px rgb(17 17 16 / .8) } body > section:not([role]):has(h1 + p + p:not(.text-ink)) { left: 346px !important; top: 96px !important; text-align: center } :has(> .nvx-carte)::after { background: radial-gradient(ellipse 660px 440px at 876px 385px, #0000 60%, #111110 100%) } section[role=region] td .grid { grid-template-columns: minmax(0, 1fr); justify-items: start }"
   },
-  "screens": [
-    {
-      "id": "campus",
-      "steps": [
-        {
-          "click": "css=button[data-nord='non']",
-          "wait": 1
-        },
-        {
-          "drag": [
-            780,
-            480,
-            855,
-            452
-          ],
-          "button": "right",
-          "only": "wide",
-          "wait": 1
-        },
-        {
-          "drag": [
-            131,
-            330,
-            206,
-            318
-          ],
-          "button": "right",
-          "only": "phone",
-          "wait": 1
-        },
-        {
-          "press": "=",
-          "wait": 1
-        },
-        {
-          "press": "=",
-          "only": "phone",
-          "wait": 1
-        },
-        {
-          "press": "ArrowDown",
-          "wait": 1
-        },
-        {
-          "press": "ArrowLeft",
-          "wait": 8000
-        }
-      ],
-      "css": {
-        "all": "section div:has(> h1) ~ :not(:has(> a[href^='/b/'])), section h1 ~ p + p { display: none !important } section a { padding-block: 0 !important }",
-        "wide": "body > section { width: 468px !important } section div:has(> a) { margin-top: 20px } section a { height: 34px } section a > :first-child { margin-right: 18px; scale: .86 } section a > :nth-child(2) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px } section a > :nth-child(2) > :last-child { flex: none } section a > :last-child { min-width: 58px } canvas { mask-image: linear-gradient(#0000 5%, #000 34%) }",
-        "phone": "body > section { background: linear-gradient(#0e0e0d 90%, #0e0e0d00) !important } body > section > div { padding-bottom: 14px !important } section h1 ~ p, section a:nth-child(n+6), section a > :nth-child(2) > :last-child { display: none !important } section div:has(> a) { margin-top: 8px } section a { height: 29px } section a > :first-child { margin-right: 8px; scale: .82 } canvas { mask-image: linear-gradient(#0000 180px, #000 225px) }"
-      }
-    },
-    {
-      "id": "batiment",
-      "goto": "/b/B03",
-      "wait": 9000,
-      "css": {
-        "all": "section h1 ~ div:has(a[href^='/a-faire']), section h1 ~ div:last-child { display: none !important }",
-        "wide": "canvas { mask-image: linear-gradient(#0000, #000 22%) }",
-        "phone": "body > section { background: linear-gradient(#0000 500px, #0e0e0d 560px) !important } canvas { mask-image: linear-gradient(#0000 40px, #000 190px) }"
-      }
-    },
-    {
-      "id": "etage",
-      "title": {
-        "fr": "Étage R+3"
-      },
-      "steps": [
-        {
-          "goto": "/b/B03/n/3",
-          "wait": 2000
-        },
-        {
-          "click": "css=button[data-nord='non']:not([aria-label*='340°'])",
-          "wait": 1
-        },
-        {
-          "drag": [
-            771,
-            500,
-            872,
-            420
-          ],
-          "button": "right",
-          "only": "wide",
-          "wait": 6000
-        },
-        {
-          "drag": [
-            130,
-            350,
-            231,
-            270
-          ],
-          "button": "right",
-          "only": "phone",
-          "wait": 1
-        },
-        {
-          "press": "=",
-          "only": "phone",
-          "wait": 6000
-        }
-      ],
-      "css": {
-        "all": "section h1 ~ p ~ :not(:has(a[href^='/l/'], nav)) { display: none !important } section h1 ~ :last-child { margin-top: 14px }",
-        "wide": "canvas { mask-image: linear-gradient(#0000, #000 22%) }",
-        "phone": "body > section { background: linear-gradient(#0000 500px, #0e0e0d 560px) !important } canvas { mask-image: linear-gradient(#0000 40px, #000 190px) }"
-      }
-    },
-    {
-      "id": "echeances",
-      "goto": "/obligations",
-      "css": {
-        "all": "section a[href^='/api'], section [aria-label='Année des échéances'], section [aria-label='Regrouper'] { display: none !important }",
-        "phone": "section [role=group] { display: none !important }"
-      }
-    },
-    {
-      "id": "pilotage",
-      "goto": "/pilotage"
-    }
-  ],
-  "path": [
-    "campus",
-    "batiment",
-    "etage"
-  ]
+  "film": {
+    "phone": [
+      { "hold": 350 },
+      { "tap": "css=nav[aria-label=Vue] a:first-child", "open": true, "zoom": 0, "hold": 100 },
+      { "drag": [322, 404, 60, 398], "button": "right", "ms": 1700, "hold": 1 },
+      { "tap": ["css=.nvx-marqueur:has(.nvx-num:text-is('3'))", "css=.nvx-marqueur"], "zoom": 0, "ms": 640, "hold": 1400 },
+      { "tap": "css=nav[aria-label='Étages'] a[href*='/n/3']", "zoom": 0, "ms": 640, "hold": 1150 },
+      { "tap": "css=body:has(a[aria-current=page][href*='/n/3']) .nvx-carte", "spot": [0.447, 0.578], "zoom": 0, "ms": 640, "hold": 700 },
+      { "look": "css=.nvx-carte", "zoom": 1.1, "spot": [0.45, 0.45], "ms": 1700, "hold": 1500 }
+    ],
+    "wide": [
+      { "hold": 300 },
+      { "tap": "css=nav[aria-label=Vue] a:first-child", "open": true, "zoom": 0, "hold": 1 },
+      { "look": "css=.nvx-carte", "zoom": 1.25, "spot": [0.5, 0.507], "ms": 1500, "hold": 1 },
+      { "drag": [850, 590, 420, 570], "button": "right", "ms": 1600, "hold": 1 },
+      { "look": null, "ms": 900, "hold": 1 },
+      { "tap": ["css=.nvx-marqueur:has(.nvx-num:text-is('3'))", "css=.nvx-marqueur"], "zoom": 0, "hold": 1150 },
+      { "tap": "css=nav[aria-label=Métiers] a[href*=diagnostics]", "zoom": 0, "hold": 600 },
+      { "tap": ["css=a[data-planchers][href*='/n/3']", "css=a[data-planchers]"], "spot": [0.5, 0.22], "zoom": 0, "hold": 850 },
+      { "tap": "css=body:has(a[aria-current=page][href*='/n/3']) .nvx-carte", "spot": [0.478, 0.565], "zoom": 0, "hold": 200 },
+      { "look": "css=.nvx-carte", "zoom": 1.5, "spot": [0.333, 0.43], "ms": 1500, "hold": 1900 }
+    ]
+  }
 }

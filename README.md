@@ -7,60 +7,66 @@ Site de **Devmaster** (logiciels sur mesure pour les PME), en anglais (`/`), fra
 | | |
 |---|---|
 | Outil | [Astro 7](https://astro.build) : chaque page est générée en HTML complet au moment de la publication |
-| Page | tout tient dans **un écran**, sur ordinateur comme sur téléphone ; à part, seulement les mentions légales et la 404 |
-| Démos | nos **vraies** démos, photographiées par un robot (`vitrine/`) ; la liste et l'ordre viennent du portail |
+| Page | exactement **un écran**, où rien ne défile, sur ordinateur comme sur téléphone ; à part, seulement les mentions légales et la 404 |
+| Démos | nos **vraies** démos, filmées par un robot (`vitrine/`) ; la liste et l'ordre viennent du portail |
 | Contenu | fichiers JSON par langue dans `src/content/` |
 | Hébergement | Netlify (statique) : chaque push sur `main` publie le site ; chaque pull request a son aperçu |
 | Sécurité | politique de contenu (CSP) par empreintes générée par Astro + en-têtes dans `public/_headers` |
 
 ## L'idée
 
-**Un Excel devient l'une de nos vraies applis.** Nos clients commencent presque tous par un Excel. La page s'ouvre sur l'un
-d'eux ; le nom « **Devmaster** » passe dessus, de bas en haut, et laisse derrière lui le logiciel qu'il est devenu, avec les
-mêmes données, au même endroit. Un film se joue ensuite tout seul : un doigt ouvre deux ou trois écrans, puis vient une autre
-démo, un autre métier, son Excel, son appli.
+**Une idée s'écrit, un logiciel arrive.** Tout en bas, une barre, comme celle d'une IA. Une idée s'y écrit toute seule : « Un
+planning pour mes hôtels ». La lumière en part, avec le nom « **Devmaster** », et passe sur un Excel, comme en ont presque tous
+nos clients. Chacune de ses cases s'en détache, change d'allure et va se poser à sa place dans le logiciel qu'il devient : l'une
+de nos **vraies** démos. Alors son film se joue, une douzaine de secondes : l'appli en train de servir. Puis une autre idée, un
+autre métier.
 
-- **On peut toucher** : le menu de l'appli ouvre ses écrans, et l'appli défile dans sa fenêtre. Le film s'arrête aussitôt.
-- **Les métiers** sont en dessous, comme les modes d'un appareil photo : on les touche, on les fait glisser, on balaie la fenêtre.
-- **Le nom se tire** : l'Excel de l'écran qu'on regarde revient sous le doigt ; on lâche, il remonte.
-- **Un seul bouton**, « Contactez-nous », qui se partage en deux : WhatsApp ou e-mail, le message déjà commencé. En Chine,
-  WhatsApp est bloqué : la page chinoise propose l'e-mail d'abord.
+- **Le visiteur regarde.** Il peut choisir un métier (la rangée, comme les modes d'un appareil photo, ou un balayage), arrêter
+  le film d'un toucher, ou tirer le nom : l'Excel revient sous le doigt.
+- **La barre est à lui.** Ce qu'il écrit fait venir la démo qui lui ressemble (« camping » amène l'hôtel). Il envoie : son message
+  s'envole en bulle, et la barre se partage en deux, WhatsApp ou e-mail, le message déjà écrit. En Chine, WhatsApp est bloqué :
+  la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé.
+- **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, la connexion au portail.
 
-**L'astuce qui rend tout automatique : l'Excel n'est pas dessiné, il est calculé.** Le robot note chaque mot d'un écran et sa
-place ; `src/scripts/excel.ts` range ces mots dans des cases, avec les couleurs qu'on y mettrait à la main. N'importe quelle
-démo a donc son « avant », y compris celles qui n'existent pas encore. Les onglets du bas sont le menu de l'appli.
+**L'astuce qui rend tout automatique : personne ne dessine rien.** Le film est tourné par un robot dans la vraie démo, et l'Excel
+est *calculé* : le robot note chaque mot de la première image et sa place ; `src/scripts/excel.ts` range ces mots dans des cases,
+et sait donc ce que chacune devient. N'importe quelle démo a son « avant » et son film, y compris celles qui n'existent pas encore.
 
 ## La vitrine : comment une démo arrive sur la page
 
 ```
-une démo s'allume ou change ──► le robot (serveur des démos) la photographie ──► portail ──► Netlify reconstruit le site
+une démo s'allume ou change ──► le robot (serveur des démos) la filme ──► portail ──► Netlify reconstruit le site
 ```
 
 1. **Dans le portail**, l'interrupteur « devmaster.ai » d'une démo la met sur la page, à la place que lui donne le catalogue.
-   Éteinte ou archivée, elle quitte le site, et ses photos ne sont plus publiques.
-2. **Le robot** passe chaque nuit, une fois les démos remises à zéro : il photographie celles dont l'app, le guide ou le code du
-   robot a changé, et celles dont les photos ont une semaine (leurs plannings commencent « aujourd'hui »). Il passe aussi chaque
-   heure, mais seulement pour une démo qu'on vient d'allumer. Le serveur des démos le lance, avec le code de `main` ;
-   `vitrine/send.mjs` envoie les photos au portail, qui relance Netlify.
+   Éteinte ou archivée, elle quitte le site, et ses images ne sont plus publiques.
+2. **Le robot** passe chaque nuit, une fois les démos remises à zéro : il filme celles dont l'app, le guide ou le code du robot a
+   changé, et celles dont le film a une semaine (leurs plannings commencent « aujourd'hui »). Il passe aussi chaque heure, mais
+   seulement pour une démo qu'on vient d'allumer. Le serveur des démos le lance, avec le code de `main` ; `vitrine/send.mjs` envoie
+   les films au portail, qui relance Netlify.
 3. **À chaque construction**, `scripts/photos.mjs` les télécharge : du portail, sinon du site en ligne. Si ni l'un ni l'autre ne
-   les a, la construction échoue et Netlify garde le site tel qu'il est. Les photos du dépôt (`public/vitrine/`) servent aux
-   aperçus et aux essais. Le site ne dépend jamais d'une démo en marche.
+   les a, la construction échoue et Netlify garde le site tel qu'il est. Ceux du dépôt (`public/vitrine/`) servent aux aperçus et
+   aux essais. Le site ne dépend jamais d'une démo en marche.
 
-**Au moindre doute, rien ne change.** Page d'erreur, image absente, écran disparu, moitié des mots envolée : la démo garde ses
-photos d'avant, les autres continuent, et l'équipe reçoit un e-mail. Au bout de trois semaines, le robot prend quand même ce
-qu'il y a. Il regarde les démos, il n'y écrit jamais.
+**Au moindre doute, rien ne change.** Page d'erreur, image absente, bouton disparu, moitié des mots envolée : la démo garde son
+film d'avant, les autres continuent, et l'équipe reçoit un e-mail. Au bout de trois semaines, le robot prend quand même ce qu'il y
+a. **Il regarde, il n'écrit jamais** : pendant le tournage, toute requête qui écrirait dans la démo reste en suspens.
 
-Les visiteurs ne voient que des **photos** et les mots écrits dessus : ni code, ni accès, ni appel à la démo. Et ce sont des
-démos : noms et données inventés, jamais ceux d'un client.
+Les visiteurs ne voient qu'une **vidéo** et quelques mots : ni code, ni accès, ni appel à la démo. Et ce sont des démos : noms et
+données inventés, jamais ceux d'un client.
 
-**Le guide d'une démo**, `vitrine/demos/<nom>.json`, dit par où entrer, quels écrans montrer et quoi cacher pour simplifier. Sans
-guide, le robot se débrouille : il entre par le premier compte, ouvre le menu, garde les écrans les plus riches. Avec un guide,
-c'est plus beau. En régler un :
+**Comment il filme** (`vitrine/film.mjs`). Le temps de la page n'avance que d'une image à la fois, quand on le lui demande : le
+serveur peut être lent, le film a ses soixante images par seconde. Les chargements ne se voient pas. La main et la caméra ne sont
+pas dans la vidéo : le robot note leur chemin, et la page les rejoue par-dessus (`src/scripts/track.ts`). La vidéo ne bouge donc
+que là où l'appli bouge : nette de près, et légère (environ un mégaoctet).
+
+**Le guide d'une démo**, `vitrine/demos/<nom>.json`, est son scénario. Sans guide, le robot se débrouille : il entre par le premier
+compte, et ouvre les écrans les plus riches du menu. Avec un guide, c'est bien plus beau. En régler un :
 
 ```bash
 npm ci --prefix vitrine && (cd vitrine && PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright-core install --only-shell chromium)   # une fois
-EFFORT=0 OUT=/tmp/essai node vitrine/robot.mjs escale    # photographie une démo, vite fait
-node vitrine/apercu.mjs /tmp/essai escale                # une planche : chaque écran à côté de son Excel
+EFFORT=0 FORMAT=phone OUT=/tmp/essai STATE=/tmp/essai/etat.json node vitrine/robot.mjs escale    # vite fait, un seul format
+node vitrine/apercu.mjs /tmp/essai escale      # une planche : son Excel, puis le film, image par image
 ```
 
 **Ce dépôt est public** : ni secret, ni nom de client, ni rien qui décrive l'intérieur du serveur. Ce qui lance le robot, et les
@@ -69,14 +75,30 @@ adresses internes, restent sur le serveur des démos (documentés là-bas).
 | Dans un guide | |
 |---|---|
 | `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail |
+| `idea` | l'idée qui s'écrit dans la barre avant cette démo, en trois langues : ce qu'un patron demanderait, 32 caractères au plus |
+| `calls` | les mots qui la font venir quand un visiteur les écrit, en trois langues, séparés par des espaces |
 | `enter` | les étapes pour entrer (`goto`, `click`, `fill`, `press`, `drag`, `scroll`, `wait` ; `maybe` : tant pis si elle rate), ou un jeu par langue |
-| `click` | un texte, ou un sélecteur `css=…`, ou une liste (le premier qui existe). Viser une **place** (« la première réservation ») plutôt qu'un nom : ceux des démos changent avec les jours |
-| `screens` | les écrans : `goto` (ou `steps`), ou bien `from` + `click` pour celui qu'on ouvre depuis un autre ; `doors` : des portes de plus, `{ "<écran>": "css=…" }`, là où l'app ferait plusieurs étapes ; `title` si celui de la page fait un mauvais nom de fichier. Le premier est celui que l'Excel devient : le plus dense, le plus spectaculaire |
-| `path` | ce que le film enchaîne, éventuellement `{ "phone": […], "wide": […] }` |
-| `css` | `all`, `phone`, `wide`, pour la démo ou pour un écran : **cacher** ce qui encombre, jamais falsifier |
-| `quiet` | des mots à taire : la phrase qui les contient disparaît (le nom d'un logiciel tiers, par exemple) |
+| `start` | où commence le film : une adresse, ou des étapes, ou `{ "phone": …, "wide": … }`. **La première image est celle que l'Excel devient** : la plus dense, la plus colorée |
+| `film` | ce qu'on y fait, une liste d'étapes, ou une par format (ci-dessous) |
+| `title`, `tabs` | le nom du fichier Excel et ses onglets, si le titre et le menu de l'app font mal l'affaire |
+| `css` | `all`, `phone`, `wide` : **cacher** ce qui encombre, mettre en scène, jamais falsifier |
+| `quiet` | des mots à taire : ce qui les contient disparaît (le nom d'un logiciel tiers, par exemple) |
+| `reads` | les adresses, en expressions régulières, des requêtes POST qui ne font que lire ; toutes les autres restent en suspens |
 | `languages`, `scheme`, `service`, `webgl` | les langues de la démo ; clair ou sombre (sombre par défaut) ; lequel de ses conteneurs ; une carte 3D |
-| `still` | pour une démo qui ne se remet pas à zéro chaque nuit : ses écrans où l'on peut écrire. Des mots nouveaux sans nouvelle version viennent d'un visiteur : ils ne finissent pas sur la page |
+| `still` | `true` pour une démo qui ne se remet pas à zéro chaque nuit. Des mots nouveaux sans nouvelle version viennent d'un visiteur : ils ne finissent pas sur la page |
+
+| Une étape du film | |
+|---|---|
+| `tap` | toucher : un sélecteur `css=…`, un texte, ou une liste (le premier qui existe). `open` : l'écran suivant s'ouvre depuis ce qu'on touche ; `stay` : on reste sur le même ; sinon il se fond. `zoom` : de combien la caméra s'approche (0 : elle ne bouge pas) ; `spot` : où, dans l'élément |
+| `x`, `y` | faire défiler, avec l'élan d'un doigt : de tant de pixels, ou jusqu'à un `css=…` ; `in` : quoi |
+| `type` | écrire, dans le champ qu'on vient de toucher ; un texte, ou un par langue |
+| `look` | la caméra seule : vers quoi, et `zoom` ; `null` : elle reprend de la hauteur |
+| `drag` | `[x, y, X, Y]`, ou deux `css=…`, avec ou sans `button` : tourner autour d'une maquette, déplacer quelque chose |
+| `hover`, `go` | survoler ; changer d'écran sans rien toucher |
+| `hold` | combien de temps on regarde ensuite, en millisecondes. `maybe` : tant pis si l'étape rate |
+
+Viser une **place** (« la première réservation ») plutôt qu'un nom : ceux des démos changent avec les jours, et le film se retourne
+tout seul.
 
 ## L'allure
 
@@ -93,6 +115,7 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 - **L'offre exacte** : une première version, essayée avant de signer le devis. L'audit est payant : ne jamais écrire
   « gratuit ».
 - `excel` : les noms de fichier (`{t}` : le titre de l'écran, `{y}` : l'année) et ce qui traîne autour du tableau.
+- `talk` : la barre, son bouton, et ce qu'elle répond.
 
 ## Commandes
 
@@ -100,7 +123,7 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 npm install
 npm run dev      # http://localhost:4321, rechargement instantané
 npm run check    # vérification des types + build complet (à lancer avant de publier)
-npm run build    # les photos des démos, puis le site dans dist/
+npm run build    # les films des démos, puis le site dans dist/
 npm run preview  # sert dist/ en local
 ```
 
@@ -112,28 +135,35 @@ Node 22.12 ou plus récent (24 recommandé, voir `.nvmrc`).
 src/
   content/                    textes (JSON par langue) — schéma dans src/content.config.ts
   pages/[...locale]/          accueil (index.astro) et mentions légales, en / fr / zh
-  scripts/home.ts             l'accueil : l'arrivée, le film, les gestes, le nom qu'on tire
-  scripts/frame.ts            la fenêtre : les écrans d'une démo, leurs portes, le passage d'une démo à l'autre
-  scripts/excel.ts            calcule et dessine l'Excel d'avant, à partir d'un écran
-  scripts/pass.ts             le passage : le nom, et le bord de l'Excel qui le suit
-  scripts/contact.ts          le bouton qui se partage en deux
+  scripts/home.ts             l'accueil : la boucle (une démo, un film, une démo…), les gestes
+  scripts/bar.ts              la barre : l'idée qui s'écrit, celle du visiteur, WhatsApp ou e-mail
+  scripts/excel.ts            calcule et dessine l'Excel d'avant, et dit ce que chaque case devient
+  scripts/pass.ts             le passage de la lumière, sur la page ou dans la fenêtre ; le nom qu'on tire
+  scripts/morph.ts            les cases en vol, de l'Excel à l'appli
+  scripts/frame.ts            la fenêtre : la première image, puis le film
+  scripts/track.ts            le chemin de la caméra et de la main
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
   lib/                        langues (i18n.ts), coordonnées (site.ts)
-  styles/                     base commune (global.css), la fenêtre (frame.css)
-public/vitrine/               les photos des démos, dernières connues : index.json, <démo>/<langue>.json, img/
-vitrine/                      le robot : robot.mjs, survey.js (ce qu'il relève), send.mjs, apercu.mjs, demos/ (les guides)
+  styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css)
+public/vitrine/               les films des démos, derniers connus : index.json, <démo>/<langue>.json, img/
+vitrine/                      le robot : robot.mjs, film.mjs (il tourne), survey.js (il lit), send.mjs, apercu.mjs, demos/ (les guides)
 scripts/                      photos.mjs (avant chaque build), icônes, images de partage (og/)
 ```
 
 ## Choix techniques à connaître
 
-- **L'Excel n'est qu'un cache** posé sur la page, dont le bord suit le nom ; dessous, la page est déjà la vraie. Tout le passage
-  tient à une valeur, la hauteur du bord (`Pass.at`) : on peut tirer le nom dans les deux sens et le lâcher n'importe quand.
-- **Sans JavaScript**, avec « réduire les animations », ou au retour d'une autre page, on voit tout de suite l'appli.
-- **Deux formats** : les photos « téléphone » (402 px de large, jusqu'à 1500 de haut, la barre d'onglets prise à part) et
-  « ordinateur » (1280 × 800), choisi à partir de 900 px de large.
+- **L'Excel n'est qu'un cache** posé sur l'appli, dont le bord suit la lumière. Tout le passage tient à une valeur, la hauteur du
+  bord (`Pass.at`), et à un ressort par case (`Morph`) : on peut tirer le nom dans les deux sens et le lâcher n'importe quand.
+- **Une seule boucle** (`live`, dans `home.ts`) enchaîne films et démos. Ce que fait le visiteur n'y change que deux choses : la
+  démo qui vient, et le moment où elle vient.
+- **Sans JavaScript**, avec « réduire les animations », ou au retour d'une autre page, on voit tout de suite l'appli ; sans
+  animations, son film ne se joue pas.
+- **Les vidéos** sont prises en entier, puis lues depuis la mémoire : elles ne s'arrêtent jamais en route. Un iPhone en économie
+  d'énergie refuse de les lancer seul : elles partent au premier toucher, et les démos s'enchaînent en attendant.
+- **Deux formats** : « téléphone » (376 × 450) et « ordinateur » (1152 × 720), choisi à partir de 900 px de large. La fenêtre a
+  les mêmes proportions ; les changer, c'est changer `FORMATS` dans `vitrine/robot.mjs` **et** la page.
 - **iPhone** : rien n'est `position: fixed`. Safari coupe ces éléments au-dessus de sa barre d'adresse et peint lui-même le
-  reste d'une couleur unie ; un contenu ordinaire continue sous la barre.
+  reste d'une couleur unie. La page fait `100svh`, la hauteur visible quand sa barre est dépliée, et ne défile pas.
 - **Langue** : à la racine, Netlify suit la langue du navigateur (`public/_redirects`) ; les liens du site vers l'anglais
   ajoutent `?lang=en`. Vraies pages par langue (`lang`, titre, description, `hreflang`, `sitemap-index.xml`, données
   structurées, image de partage). Mentions légales en `noindex`. Une démo s'affiche dans la langue de la page si elle l'a.
@@ -149,5 +179,5 @@ scripts/                      photos.mjs (avant chaque build), icônes, images d
 
 - Icônes (favicon, apple-touch-icon, 192/512) : `node scripts/make-icons.mjs` à partir de
   `src/assets/brand/logo-source.png`.
-- Images de partage `public/og/<langue>.jpg` (1200×630) : `scripts/og/make-og.mjs` photographie la page, le nom tiré à
+- Images de partage `public/og/<langue>.jpg` (1200×630) : `scripts/og/make-og.mjs` photographie la page, la lumière à
   mi-hauteur. À relancer si l'allure change.

@@ -12,16 +12,19 @@ const site = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/site" }),
   schema: z.object({
     meta: z.object({ title: text, description: text, ogTitle: text, ogDescription: text }),
-    header: z.object({ client: text }),
+    /** Le portail, à droite ; à gauche, le menu : les langues, et les mentions légales. */
+    header: z.object({ client: text, menu: text, legal: text }),
     /** Le titre, en deux lignes au téléphone. */
     hero: z.object({ title: z.tuple([text, text]) }),
     /** Le nom de la rangée de métiers, pour qui ne la voit pas. */
     demos: text,
     /** L'Excel d'avant : ses noms de fichier ({t} : le titre de l'écran, {y} : l'année), et ce qui traîne autour du tableau. */
     excel: z.object({ files: z.array(text).min(1), notes: z.array(text).length(4) }),
-    /** Le contact. `message` : ce qui est déjà écrit quand WhatsApp ou l'e-mail s'ouvre ({demo} : le métier qu'on regardait). */
-    talk: z.object({ ask: text, mail: text, message: z.string().min(1), thanks: text, subject: text }),
-    footer: z.object({ legal: text, languages: text }),
+    /**
+     * La barre. `ask` : son bouton ; `hint` : ce qu'elle attend ; `any` : l'idée d'une démo qui n'en a pas dans son guide ;
+     * `message` : ce qui est déjà écrit pour qui n'a rien écrit ({demo} : le métier qu'on regardait).
+     */
+    talk: z.object({ ask: text, hint: text, label: text, any: text, mail: text, message: z.string().min(1), thanks: text, subject: text }),
     notFound: z.object({ title: text, text, back: text }),
   }),
 });

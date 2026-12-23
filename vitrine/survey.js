@@ -157,8 +157,17 @@ export function survey(high) {
     links.push({ ...r, text: (e.innerText || e.ariaLabel || "").replace(/\s+/g, " ").trim().slice(0, 60), href: e.href || "", pinned: !!pinned(e) });
   }
 
-  // Une grande image qui n'est pas arrivée laisse un trou dans la photo.
+  // Le menu de l'appli : les onglets du tableur. Sans le nombre qui attend à côté de chacun, ni le logo (la même adresse que
+  // l'accueil, qui le remplace).
+  const menu = new Map();
+  for (const e of document.querySelectorAll("nav a, nav button, aside a, [role=navigation] a, [role=tablist] [role=tab]")) {
+    const text = e.innerText.replace(/\s+/g, " ").replace(/\s*\d+\+?$/, "").trim();
+    if (seen(e) && e.checkVisibility() && /\p{L}{2}/u.test(text) && text.length < 26) menu.set(e.href ?? text, text);
+  }
+  const tabs = [...new Set(menu.values())].slice(0, 8);
+
+  // Une grande image qui n'est pas arrivée laisse un trou dans l'image.
   const missing = [...document.images].some((i) => i.complete && !i.naturalWidth && i.currentSrc && seen(i) && i.width > 60 && i.height > 60 && visible(i, i.getBoundingClientRect()));
   const heading = [...document.querySelectorAll("h1, h2")].find((e) => seen(e) && e.getBoundingClientRect().width)?.innerText;
-  return { title: (heading || document.title).replace(/\s+/g, " ").trim(), headed: !!heading, missing, words, blocks, cols, rows, links };
+  return { title: (heading || document.title).replace(/\s+/g, " ").trim(), headed: !!heading, missing, words, blocks, cols, rows, links, tabs };
 }

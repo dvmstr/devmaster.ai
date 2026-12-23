@@ -21,6 +21,8 @@ export default defineConfig({
         "img-src 'self' data:",
         "font-src 'self'",
         "connect-src 'self'",
+        // Les films des démos : pris en entier, puis lus depuis la mémoire.
+        "media-src 'self' blob:",
         "base-uri 'self'",
         "form-action 'none'",
         "object-src 'none'",

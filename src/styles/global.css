@@ -22,7 +22,7 @@
     /* Tout suit le corps du texte, lui-même tiré de la hauteur : de 1280 à 2560, la même image, plus ou moins grande. */
     --text: clamp(17px, min(2.35vw, 2.7svh), 30px);
     /* Sur ordinateur, la phrase est un peu moins large que l'appli qu'elle surmonte. */
-    --title: clamp(34px, min(3.6vw, 5.95svh), 92px);
+    --title: clamp(33px, min(3.35vw, 5.5svh), 84px);
     --small: clamp(14px, var(--text) * 0.6, 18px);
     --tight: -0.038em;
   }
@@ -36,7 +36,7 @@
   }
   @media (min-width: 700px) {
     :root {
-      --title: clamp(35px, min(3.75vw, 6.15svh), 95px);
+      --title: clamp(34px, min(3.5vw, 5.7svh), 87px);
     }
   }
 }
