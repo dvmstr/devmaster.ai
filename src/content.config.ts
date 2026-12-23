@@ -24,8 +24,7 @@ const site = defineCollection({
      * La barre. `ask` : son bouton ; `hint` : ce qu'elle attend ; `any` : l'idée d'une démo qui n'en a pas dans son guide ;
      * `message` : ce qui est déjà écrit pour qui n'a rien écrit ({demo} : le métier qu'on regardait).
      */
-    // Le bouton : son mot, et la suite, qui se replie quand on écrit.
-    talk: z.object({ ask: z.tuple([text, z.string().min(1)]), hint: text, label: text, any: text, mail: text, message: z.string().min(1), thanks: text, subject: text }),
+    talk: z.object({ ask: text, hint: text, label: text, any: text, mail: text, message: z.string().min(1), thanks: text, subject: text }),
     notFound: z.object({ title: text, text, back: text }),
   }),
 });

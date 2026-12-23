@@ -1,0 +1,26 @@
+---
+/**
+ * Le logo : son dessin, puis « devmaster » dans sa police, Exo 2 maigre. Les proportions sont celles du logo officiel ; tout suit
+ * la taille du texte autour. Le dessin est dans la page : il est là dès la première image.
+ */
+import { readFileSync } from "node:fs";
+const drawing = `data:image/webp;base64,${readFileSync("src/assets/brand/logo.webp", "base64")}`;
+---
+
+<span class="logo"><img src={drawing} alt="" draggable="false" />devmaster</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: baseline;
+    color: #fff;
+    font-weight: 300;
+    white-space: nowrap;
+  }
+  img {
+    align-self: center;
+    height: 0.725em;
+    margin-right: 0.31em;
+    translate: 0 0.05em;
+  }
+</style>

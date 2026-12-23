@@ -1,54 +1,51 @@
 /* Base commune aux trois pages (accueil, mentions légales, 404). Le reste vit dans chaque page. */
 :root {
-  /* L'identité : du noir, du blanc, un gris, et une seule note vive, le cyan. */
+  /* L'identité : du noir, du blanc, un gris, et une seule lumière, le cyan. */
   --paper: #000;
-  --ink: #f5f7f8;
-  --soft: #7f8b90;
+  --ink: #f7fafb;
+  --soft: #8b979c;
   --cyan: #22d3ee;
+  /* La même lumière, pour ce qui est fin : un trait, un curseur, un mot. */
+  --ice: #8fe5f4;
+  /* La matière du logo : un bleu profond, éclairé d'en bas à gauche et d'en haut à droite. */
+  --teal:
+    radial-gradient(90% 175% at 14% 128%, #0ab0d0, rgb(10 176 208 / 0.62) 28%, rgb(10 176 208 / 0.24) 56%, rgb(10 176 208 / 0) 88%),
+    radial-gradient(95% 210% at 116% -52%, #bfe4ea, rgb(160 212 221 / 0.62) 30%, rgb(140 200 211 / 0.24) 58%, rgb(140 200 211 / 0) 90%),
+    linear-gradient(90deg, #055f6e, #0d6777 55%, #176575);
+
+  /* Le trait le plus fin que l'écran sache faire. */
+  --hair: 1px;
 
   /* Les phrases suivent la largeur, sans jamais sortir de la hauteur. */
-  --title: clamp(min(25px, 8.6vw), min(8.2vw, 4.7svh), 40px);
+  --title: clamp(23px, min(8.1vw, 4.7svh), 38px);
   --text: clamp(15px, 4.5vw, 20px);
   --small: 14px;
-  --tight: -0.034em;
-  --close: -0.018em;
-  /* Mac/iPhone : police système (San Francisco). Ailleurs : Inter. Idéogrammes : police chinoise du système. */
-  --font:
-    -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "Noto Sans SC", sans-serif;
+  /* Exo 2, la police du logo. Idéogrammes : police chinoise du système. */
+  --font: var(--font-exo), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+@media (min-resolution: 2dppx) {
+  :root {
+    --hair: 0.5px;
+  }
+}
+@media (min-resolution: 3dppx) {
+  :root {
+    --hair: 0.667px;
+  }
 }
 @media (min-width: 700px) {
   :root {
     /* Tout suit le corps du texte, lui-même tiré de la hauteur : de 1280 à 2560, la même image, plus ou moins grande. */
     --text: clamp(17px, min(2.35vw, 2.7svh), 30px);
     /* Sur ordinateur, la phrase est un peu moins large que l'appli qu'elle surmonte. */
-    --title: clamp(33px, min(3.35vw, 5.5svh), 84px);
+    --title: clamp(30px, min(3.1vw, 5.1svh), 80px);
     --small: clamp(14px, var(--text) * 0.6, 18px);
-    --tight: -0.038em;
   }
 }
-/* San Francisco règle déjà ses approches selon le corps : on n'y ajoute presque rien. Plus étroite qu'Inter, elle monte un peu. */
-@supports (font: -apple-system-body) {
-  :root {
-    --title: clamp(min(26px, 8.9vw), min(8.5vw, 4.8svh), 41px);
-    --tight: -0.012em;
-    --close: 0em;
-  }
-  @media (min-width: 700px) {
-    :root {
-      --title: clamp(34px, min(3.5vw, 5.7svh), 87px);
-    }
-  }
-}
-/* En chinois, la phrase est courte : elle tient sur une ligne au téléphone, et se montre en grand ailleurs. */
-:root:lang(zh) {
-  --title: clamp(27px, min(9vw, 5.2svh), 44px);
-  --tight: 0em;
-  --close: 0em;
-}
+/* En chinois, la phrase est courte : sur ordinateur, elle se montre un peu plus grande. */
 @media (min-width: 700px) {
   :root:lang(zh) {
-    --title: clamp(36px, min(4.2vw, 6.6svh), 70px);
+    --title: clamp(33px, min(3.6vw, 5.8svh), 66px);
   }
 }
 @media (max-width: 350px) {
@@ -78,8 +75,7 @@ html {
 
 body {
   color: var(--ink);
-  font: 400 17px/1.47 var(--font);
-  letter-spacing: var(--close);
+  font: 400 17px/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -98,7 +94,7 @@ input {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 1.5px solid var(--ice);
   outline-offset: 3px;
 }
 

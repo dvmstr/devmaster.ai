@@ -19,8 +19,8 @@ for (const [locale, url] of [["en", "/?lang=en"], ["fr", "/fr/"], ["zh", "/zh/"]
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(`h1, #trades, .login, #menu { visibility: hidden !important }
       #app { position: absolute !important; inset: 84px auto auto 50% !important; width: 1060px !important; height: 546px !important; max-height: none !important; margin: 0 0 0 -530px !important }
-      #bar { position: absolute !important; bottom: 26px; --tall: 74px !important; --text-size: 25px !important; width: 640px !important }
-      #brand { padding: 0 38px !important; font-size: 29px !important; line-height: 76px !important }`);
+      #bar { position: absolute !important; bottom: 32px; --tall: 66px !important; --in: 7px !important; --text-size: 25px !important; width: 620px !important }
+      #brand { padding: 0 32px !important; font-size: 36px !important; line-height: 80px !important }`);
     document.adoptedStyleSheets = [sheet];
   });
   await page.goto(base + url, { waitUntil: "networkidle" });

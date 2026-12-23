@@ -1,32 +1,25 @@
 /*
- * La barre (src/scripts/bar.ts). Au repos : ce qu'elle attend, et un bouton qui dit « Contactez-nous ». Quand on écrit, au
- * téléphone, il se replie en « Contact ». À l'envoi, elle se remplit de lumière et se partage en deux, comme deux gouttes.
+ * La barre (src/scripts/bar.ts). Fine, presque rien : un filet de lumière, ce qu'elle attend, et un bouton taillé dans la matière
+ * du logo, qui dit « Contact ». À l'envoi, cette matière la remplit, puis se partage en deux, comme deux gouttes.
  */
 #bar {
-  --tall: 58px;
+  --tall: 46px;
+  --in: 5px;
   --round: calc(var(--tall) / 2);
+  /* Sous 16 px, l'iPhone agrandit la page dès qu'on touche la barre. */
+  --text-size: 16px;
   position: relative;
   z-index: 7;
   flex: none;
-  width: min(100% - 32px, 440px);
+  width: max(min(100vw - 32px, 300px), min(var(--col), 520px));
   height: var(--tall);
   text-align: left;
-}
-@media (min-width: 700px) {
-  #bar {
-    width: min(100% - 32px, 560px);
-  }
 }
 @media (min-width: 900px) and (min-height: 520px) {
   #bar {
     --tall: var(--bar);
-    --text-size: clamp(17px, var(--bar) * 0.3, 22px);
-    width: min(var(--wide), max(600px, var(--wide) * 0.6));
-  }
-}
-@media (max-height: 519px) and (min-aspect-ratio: 13/10) {
-  #bar {
-    --tall: 48px;
+    --text-size: clamp(16px, var(--bar) * 0.33, 21px);
+    width: min(var(--wide), max(540px, var(--wide) * 0.56));
   }
 }
 /* Elle grandit vers le haut avec ce qu'on écrit : la page, elle, ne bouge pas. */
@@ -35,28 +28,25 @@
   inset: auto 0 0;
   min-height: 100%;
   isolation: isolate;
-  transition:
-    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
-    opacity 0.2s;
+  transition: opacity 0.2s;
 }
 .glass {
-  position: relative;
   display: flex;
   align-items: flex-end;
   min-height: var(--tall);
-  margin: 0;
-  padding: 7px;
+  padding: var(--in);
   border-radius: var(--round);
+  background: #070a0b;
 }
 /* Plus d'une ligne : la phrase prend toute la largeur, et le bouton passe dessous. */
 .tall .glass {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
-.tall #idea {
+.tall .field {
   flex-basis: 100%;
 }
-/* La lumière tourne autour d'elle : un filet net, et son halo. */
+/* Un trait à peine visible ; une lumière y passe, et l'éclaire un instant. */
 .edge,
 .aura {
   position: absolute;
@@ -65,15 +55,19 @@
   overflow: hidden;
   border-radius: var(--round);
 }
-.edge::after {
-  content: "";
-  position: absolute;
-  inset: 1.5px;
-  border-radius: calc(var(--round) - 1.5px);
-  background: #0b0f11;
-}
+/* Le trait : tout le rectangle, moins ce qu'il entoure. */
 .edge {
-  background: rgb(255 255 255 / 0.15);
+  z-index: 1;
+  padding: var(--hair);
+  background: rgb(255 255 255 / 0.2);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 .edge::before,
 .aura::before {
@@ -83,20 +77,19 @@
   left: 50%;
   width: 104%;
   aspect-ratio: 1;
-  background: conic-gradient(#22d3ee00 0%, #22d3ee 13%, #f0feff 19%, #22d3ee 25%, #22d3ee00 40%, #0ea5e900 50%, #0ea5e9 66%, #67e8f9 72%, #0ea5e9 78%, #0ea5e900 92%);
+  background: conic-gradient(#22d3ee00 58%, #22d3ee 80%, #effdff 86%, #22d3ee 89%, #22d3ee00 94%);
   transform: translate(-50%, -50%);
-  transition: opacity 0.6s;
 }
 .aura {
-  inset: -3px;
-  filter: blur(13px);
-  opacity: 0.42;
+  inset: -1px;
+  filter: blur(10px);
+  opacity: 0.16;
   transition: opacity 0.6s;
 }
 @media (prefers-reduced-motion: no-preference) {
   .edge::before,
   .aura::before {
-    animation: turn 7s linear infinite;
+    animation: turn 9s linear infinite;
   }
 }
 @keyframes turn {
@@ -106,31 +99,33 @@
 }
 .on .aura,
 .telling .aura {
-  opacity: 0.95;
+  opacity: 0.38;
 }
 
-#idea,
-#tell {
+.field {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
+}
+#idea,
+#tell {
+  width: 100%;
   margin: 0;
-  padding: calc((var(--tall) - 14px - 1.35em) / 2) 10px calc((var(--tall) - 14px - 1.35em) / 2) calc(var(--round) * 0.56);
+  padding: calc((var(--tall) - 2 * var(--in) - 1.35em) / 2) 10px calc((var(--tall) - 2 * var(--in) - 1.35em) / 2) calc(var(--round) * 0.68);
   border: 0;
   outline: 0;
   background: none;
   color: var(--ink);
   font-family: inherit;
-  /* Sous 16 px, l'iPhone agrandit la page dès qu'on touche la barre. */
-  font-size: var(--text-size, 17px);
-  font-weight: 450;
+  font-size: var(--text-size);
+  font-weight: 400;
   line-height: 1.35;
-  letter-spacing: inherit;
 }
 #idea {
   display: block;
   resize: none;
   scrollbar-width: none;
-  caret-color: var(--cyan);
+  caret-color: var(--ice);
   user-select: text;
   -webkit-user-select: text;
 }
@@ -150,31 +145,25 @@
 }
 #tell {
   position: absolute;
-  inset: auto calc(var(--pill) + 9px) 7px 7px;
+  inset: auto 0 0;
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(-14px);
+  transform: translateY(-12px);
   transition:
     opacity 0.28s,
     transform 0.4s cubic-bezier(0.3, 0, 0.2, 1);
   pointer-events: none;
 }
-@media (max-width: 599px) {
-  #tell {
-    right: calc(var(--short) + 9px);
-  }
-}
 /* Le curseur qui suit ce qui s'écrit. */
 #tell::after {
   content: "";
   display: inline-block;
-  width: 2px;
-  height: 1.12em;
+  width: 1px;
+  height: 1.15em;
   margin-left: 2px;
-  border-radius: 1px;
-  background: var(--cyan);
-  vertical-align: -0.2em;
+  background: var(--ice);
+  vertical-align: -0.22em;
 }
 #tell.thanks::after {
   display: none;
@@ -189,117 +178,76 @@
   transition: none;
 }
 
-/* ---------- Son bouton : il dit toujours « Contact » ---------- */
+/* ---------- Son bouton ---------- */
 #ask {
-  --pad: 18px;
   position: relative;
   flex: none;
-  display: flex;
-  align-items: center;
-  width: var(--pill, auto);
-  height: calc(var(--tall) - 14px);
-  padding: 0 var(--pad);
+  height: calc(var(--tall) - 2 * var(--in));
+  padding: 0 1.2em;
   border: 0;
   border-radius: 99px;
-  background: var(--cyan);
-  color: #001418;
-  font-size: calc(var(--text-size, 17px) - 1px);
-  font-weight: 600;
+  background: var(--teal);
+  /* L'arête du haut prend la lumière. */
+  box-shadow: inset 0 var(--hair) 0 rgb(255 255 255 / 0.34);
+  color: #fff;
+  font-size: calc(var(--text-size) - 1px);
+  font-weight: 450;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  overflow: hidden;
   cursor: pointer;
   transition:
-    width 0.42s cubic-bezier(0.3, 1.18, 0.4, 1),
-    background-color 0.25s,
-    transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+    filter 0.3s,
+    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-#ask svg {
-  flex: none;
-  width: 18px;
-}
-#ask .call {
-  margin-right: 8px;
-  fill: currentColor;
-}
-#ask b {
-  font-weight: inherit;
-}
-#ask :is(.call, span, b) {
+#ask span {
   transition: opacity 0.25s 0.12s;
 }
-/* Au téléphone, quand on écrit, il se replie sur son premier mot : la phrase a la place. */
-@media (max-width: 599px) {
-  :is(.on, .full, .telling) #ask {
-    width: var(--short);
-  }
-  :is(.on, .full, .telling) #ask b {
-    opacity: 0;
-    transition: opacity 0.12s;
+@media (hover: hover) {
+  #ask:hover {
+    filter: brightness(1.16);
   }
 }
-/* Un petit téléphone : tout est un peu plus serré. */
-@media (max-width: 389px) {
-  #bar {
-    --text-size: 16px;
-  }
-  #ask {
-    --pad: 14px;
-    font-size: 15px;
-  }
-  #ask .call {
-    width: 16px;
-    margin-right: 6px;
-  }
+#ask:active,
+.go #ask {
+  transform: scale(0.94);
 }
 /* C'est parti : une coche. */
-#ask .done {
+#ask svg {
   position: absolute;
   inset: 0;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   margin: auto;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.6;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
-  transform: translateY(12px) scale(0.6);
+  transform: translateY(8px);
   transition:
     opacity 0.22s 0.12s,
     transform 0.45s cubic-bezier(0.3, 1.4, 0.4, 1);
 }
 .sent #ask {
-  width: calc(var(--tall) - 14px);
-  background: rgb(34 211 238 / 0.2);
-  color: var(--cyan);
   pointer-events: none;
 }
-.sent #ask :is(.call, span) {
+.sent #ask span {
   opacity: 0;
   transition: opacity 0.12s;
 }
-.sent #ask .done {
+.sent #ask svg {
   opacity: 1;
   transform: none;
 }
-@media (hover: hover) {
-  #ask:hover {
-    background: #6ee7f9;
-  }
-}
-#ask:active,
-.go #ask {
-  transform: scale(0.88);
-}
 /* L'idée part : un éclat, d'où monte la lumière. */
 .go .aura {
-  animation: flash 0.7s ease-out;
+  animation: flash 0.8s ease-out;
 }
 @keyframes flash {
   20% {
     opacity: 1;
-    filter: blur(22px) brightness(1.7);
+    filter: blur(15px) brightness(1.6);
   }
 }
 
@@ -310,18 +258,19 @@
   bottom: calc(100% + 14px);
   max-width: 88%;
   max-height: 38svh;
-  padding: 11px 17px 12px;
+  padding: 10px 17px 11px;
   overflow-y: auto;
-  border-radius: 23px 23px 7px 23px;
-  background: linear-gradient(#5be4f7, var(--cyan));
-  color: #001418;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.32;
+  border-radius: 21px 21px 6px 21px;
+  background: var(--teal);
+  box-shadow: inset 0 var(--hair) 0 rgb(255 255 255 / 0.3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   opacity: 0;
-  transform: translateY(66px) scale(0.94);
+  transform: translateY(58px) scale(0.94);
   transform-origin: 100% 100%;
   transition:
     opacity 0.2s,
@@ -359,9 +308,9 @@
   position: absolute;
   inset: 0;
   display: flex;
-  color: #001418;
-  font-size: 18px;
-  font-weight: 600;
+  color: #fff;
+  font-size: calc(var(--text-size) + 0.5px);
+  font-weight: 450;
 }
 .open .shell {
   opacity: 0;
@@ -375,17 +324,17 @@
   flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
   border-radius: var(--round);
   white-space: nowrap;
 }
 #ways svg {
   flex: none;
-  width: 21px;
+  width: 18px;
   fill: currentColor;
 }
-/* La lumière part du bouton et remplit la barre ; les deux moitiés, bord à bord, s'arrondissent, puis se séparent. */
+/* La matière part du bouton et remplit la barre ; les deux moitiés, bord à bord, s'arrondissent, puis se séparent. */
 #ways {
   clip-path: circle(160% at calc(100% - var(--round)) 50%);
   transition: clip-path 0.42s cubic-bezier(0.35, 0, 0.25, 1);
@@ -403,14 +352,18 @@
   z-index: -1;
   inset: 0 4px 0 0;
   border-radius: var(--round);
-  background: var(--cyan);
+  /* Un seul morceau, dont chacun montre sa moitié. */
+  background: var(--teal);
+  background-size: 200% 100%;
+  box-shadow: inset 0 var(--hair) 0 rgb(255 255 255 / 0.32);
   transition:
     inset 0.6s 0.2s cubic-bezier(0.3, 1.9, 0.5, 1),
     border-radius 0.36s 0.12s cubic-bezier(0.5, 0, 0.3, 1),
-    background-color 0.25s;
+    filter 0.3s;
 }
 #ways a:last-of-type::before {
   inset: 0 0 0 4px;
+  background-position: 100% 0;
 }
 #bar:not(.open) #ways a::before {
   inset: 0 -1px 0 0;
@@ -428,16 +381,16 @@
 }
 #bar:not(.open) #ways a > * {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition: none;
 }
 @media (hover: hover) {
   #ways a:hover::before {
-    background: #6ee7f9;
+    filter: brightness(1.16);
   }
 }
 #ways a:active > * {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 .hand #ways a:focus-visible {
   outline: none;
@@ -449,7 +402,7 @@
     flex-basis 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 .told #chat {
-  flex: 0 0 66px;
+  flex: 0 0 58px;
   gap: 0;
 }
 .told #mail {

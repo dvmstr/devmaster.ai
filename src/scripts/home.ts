@@ -238,6 +238,8 @@ async function arrive() {
   else {
     const rest = hasten();
     const cells = hang(0, demo, false);
+    // Un instant pour la police : le logo et la barre n'ont pas à changer d'allure sous les yeux.
+    await Promise.race([document.fonts?.ready, wait(400)]);
     const told = bar.tell(data.demos[0]!.idea, () => hurried);
     root.classList.add("ready");
     // Les cases ont besoin de la première image pour savoir ce qu'elles deviennent.
