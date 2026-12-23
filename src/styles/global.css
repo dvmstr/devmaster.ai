@@ -1,14 +1,60 @@
-/* Base commune aux trois pages (accueil, mentions légales, 404). Le reste vit dans chaque composant. */
+/* Base commune aux trois pages (accueil, mentions légales, 404). Le reste vit dans chaque page. */
 :root {
-  --ink: #f5f5f7;
-  --muted: #a1a1a6;
-  --line: rgb(255 255 255 / 0.12);
-  --accent: #22d3ee;
+  /* L'identité : du noir, du blanc, un gris, et une seule note vive, le cyan. */
+  --paper: #000;
+  --ink: #f5f7f8;
+  --soft: #7f8b90;
+  --cyan: #22d3ee;
+
+  /* Les phrases suivent la largeur, sans jamais sortir de la hauteur. */
+  --title: clamp(min(25px, 8.6vw), min(8.2vw, 4.7svh), 40px);
+  --text: clamp(15px, 4.5vw, 20px);
+  --small: 14px;
+  --tight: -0.034em;
+  --close: -0.018em;
   /* Mac/iPhone : police système (San Francisco). Ailleurs : Inter. Idéogrammes : police chinoise du système. */
   --font:
     -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     "Noto Sans SC", sans-serif;
-  color-scheme: dark;
+}
+@media (min-width: 700px) {
+  :root {
+    /* Tout suit le corps du texte, lui-même tiré de la hauteur : de 1280 à 2560, la même image, plus ou moins grande. */
+    --text: clamp(17px, min(2.35vw, 2.7svh), 30px);
+    /* Sur ordinateur, la phrase est un peu moins large que l'appli qu'elle surmonte. */
+    --title: clamp(33px, min(3.35vw, 5.5svh), 84px);
+    --small: clamp(14px, var(--text) * 0.6, 18px);
+    --tight: -0.038em;
+  }
+}
+/* San Francisco règle déjà ses approches selon le corps : on n'y ajoute presque rien. Plus étroite qu'Inter, elle monte un peu. */
+@supports (font: -apple-system-body) {
+  :root {
+    --title: clamp(min(26px, 8.9vw), min(8.5vw, 4.8svh), 41px);
+    --tight: -0.012em;
+    --close: 0em;
+  }
+  @media (min-width: 700px) {
+    :root {
+      --title: clamp(34px, min(3.5vw, 5.7svh), 87px);
+    }
+  }
+}
+/* En chinois, la phrase est courte : elle tient sur une ligne au téléphone, et se montre en grand ailleurs. */
+:root:lang(zh) {
+  --title: clamp(27px, min(9vw, 5.2svh), 44px);
+  --tight: 0em;
+  --close: 0em;
+}
+@media (min-width: 700px) {
+  :root:lang(zh) {
+    --title: clamp(36px, min(4.2vw, 6.6svh), 70px);
+  }
+}
+@media (max-width: 350px) {
+  :root {
+    --small: 13px;
+  }
 }
 
 *,
@@ -18,15 +64,22 @@
   margin: 0;
 }
 
+/* Sur les deux : Safari prend cette couleur pour ce qu'il peint autour de sa barre. */
+html,
+body {
+  background: var(--paper);
+}
+
 html {
-  background: #000;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: #000;
   color: var(--ink);
   font: 400 17px/1.47 var(--font);
+  letter-spacing: var(--close);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -38,23 +91,23 @@ a {
 }
 
 button,
-textarea {
+input {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--cyan);
   outline-offset: 3px;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/*
+ * Sur les liens d'aperçu, Netlify pose un outil de 48 px en bas de la page. Notre CSP en bloque le contenu : il n'en
+ * resterait qu'une bande blanche sur les boutons. Il n'existe pas en production.
+ */
+[data-netlify-deploy-id] {
+  display: none !important;
 }
 
 /* D'une langue à l'autre, la page se fond au lieu de clignoter. */

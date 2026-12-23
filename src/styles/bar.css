@@ -1,0 +1,465 @@
+/*
+ * La barre (src/scripts/bar.ts). Au repos : ce qu'elle attend, et un bouton qui dit « Contactez-nous ». Quand on écrit, au
+ * téléphone, il se replie en « Contact ». À l'envoi, elle se remplit de lumière et se partage en deux, comme deux gouttes.
+ */
+#bar {
+  --tall: 58px;
+  --round: calc(var(--tall) / 2);
+  position: relative;
+  z-index: 7;
+  flex: none;
+  width: min(100% - 32px, 440px);
+  height: var(--tall);
+  text-align: left;
+}
+@media (min-width: 700px) {
+  #bar {
+    width: min(100% - 32px, 560px);
+  }
+}
+@media (min-width: 900px) and (min-height: 520px) {
+  #bar {
+    --tall: var(--bar);
+    --text-size: clamp(17px, var(--bar) * 0.3, 22px);
+    width: min(var(--wide), max(600px, var(--wide) * 0.6));
+  }
+}
+@media (max-height: 519px) and (min-aspect-ratio: 13/10) {
+  #bar {
+    --tall: 48px;
+  }
+}
+/* Elle grandit vers le haut avec ce qu'on écrit : la page, elle, ne bouge pas. */
+.shell {
+  position: absolute;
+  inset: auto 0 0;
+  min-height: 100%;
+  isolation: isolate;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.2s;
+}
+.glass {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--tall);
+  margin: 0;
+  padding: 7px;
+  border-radius: var(--round);
+}
+/* Plus d'une ligne : la phrase prend toute la largeur, et le bouton passe dessous. */
+.tall .glass {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.tall #idea {
+  flex-basis: 100%;
+}
+/* La lumière tourne autour d'elle : un filet net, et son halo. */
+.edge,
+.aura {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+}
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  border-radius: calc(var(--round) - 1.5px);
+  background: #0b0f11;
+}
+.edge {
+  background: rgb(255 255 255 / 0.15);
+}
+.edge::before,
+.aura::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 104%;
+  aspect-ratio: 1;
+  background: conic-gradient(#22d3ee00 0%, #22d3ee 13%, #f0feff 19%, #22d3ee 25%, #22d3ee00 40%, #0ea5e900 50%, #0ea5e9 66%, #67e8f9 72%, #0ea5e9 78%, #0ea5e900 92%);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.6s;
+}
+.aura {
+  inset: -3px;
+  filter: blur(13px);
+  opacity: 0.42;
+  transition: opacity 0.6s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edge::before,
+  .aura::before {
+    animation: turn 7s linear infinite;
+  }
+}
+@keyframes turn {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+.on .aura,
+.telling .aura {
+  opacity: 0.95;
+}
+
+#idea,
+#tell {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: calc((var(--tall) - 14px - 1.35em) / 2) 10px calc((var(--tall) - 14px - 1.35em) / 2) calc(var(--round) * 0.56);
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  /* Sous 16 px, l'iPhone agrandit la page dès qu'on touche la barre. */
+  font-size: var(--text-size, 17px);
+  font-weight: 450;
+  line-height: 1.35;
+  letter-spacing: inherit;
+}
+#idea {
+  display: block;
+  resize: none;
+  scrollbar-width: none;
+  caret-color: var(--cyan);
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* Laissée là, sa phrase tient sur une ligne, et s'efface au bord. */
+.full:not(.on) #idea {
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent calc(100% - 6px));
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent calc(100% - 6px));
+}
+#idea::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--soft);
+  opacity: 1;
+  transition: opacity 0.3s 0.15s;
+}
+#tell {
+  position: absolute;
+  inset: auto calc(var(--pill) + 9px) 7px 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-14px);
+  transition:
+    opacity 0.28s,
+    transform 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+  pointer-events: none;
+}
+@media (max-width: 599px) {
+  #tell {
+    right: calc(var(--short) + 9px);
+  }
+}
+/* Le curseur qui suit ce qui s'écrit. */
+#tell::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.12em;
+  margin-left: 2px;
+  border-radius: 1px;
+  background: var(--cyan);
+  vertical-align: -0.2em;
+}
+#tell.thanks::after {
+  display: none;
+}
+.telling #tell {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.telling #idea::placeholder {
+  opacity: 0;
+  transition: none;
+}
+
+/* ---------- Son bouton : il dit toujours « Contact » ---------- */
+#ask {
+  --pad: 18px;
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: var(--pill, auto);
+  height: calc(var(--tall) - 14px);
+  padding: 0 var(--pad);
+  border: 0;
+  border-radius: 99px;
+  background: var(--cyan);
+  color: #001418;
+  font-size: calc(var(--text-size, 17px) - 1px);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    width 0.42s cubic-bezier(0.3, 1.18, 0.4, 1),
+    background-color 0.25s,
+    transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#ask svg {
+  flex: none;
+  width: 18px;
+}
+#ask .call {
+  margin-right: 8px;
+  fill: currentColor;
+}
+#ask b {
+  font-weight: inherit;
+}
+#ask :is(.call, span, b) {
+  transition: opacity 0.25s 0.12s;
+}
+/* Au téléphone, quand on écrit, il se replie sur son premier mot : la phrase a la place. */
+@media (max-width: 599px) {
+  :is(.on, .full, .telling) #ask {
+    width: var(--short);
+  }
+  :is(.on, .full, .telling) #ask b {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+}
+/* Un petit téléphone : tout est un peu plus serré. */
+@media (max-width: 389px) {
+  #bar {
+    --text-size: 16px;
+  }
+  #ask {
+    --pad: 14px;
+    font-size: 15px;
+  }
+  #ask .call {
+    width: 16px;
+    margin-right: 6px;
+  }
+}
+/* C'est parti : une coche. */
+#ask .done {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translateY(12px) scale(0.6);
+  transition:
+    opacity 0.22s 0.12s,
+    transform 0.45s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.sent #ask {
+  width: calc(var(--tall) - 14px);
+  background: rgb(34 211 238 / 0.2);
+  color: var(--cyan);
+  pointer-events: none;
+}
+.sent #ask :is(.call, span) {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.sent #ask .done {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  #ask:hover {
+    background: #6ee7f9;
+  }
+}
+#ask:active,
+.go #ask {
+  transform: scale(0.88);
+}
+/* L'idée part : un éclat, d'où monte la lumière. */
+.go .aura {
+  animation: flash 0.7s ease-out;
+}
+@keyframes flash {
+  20% {
+    opacity: 1;
+    filter: blur(22px) brightness(1.7);
+  }
+}
+
+/* ---------- Le message s'envole ---------- */
+#said {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  max-width: 88%;
+  max-height: 38svh;
+  padding: 11px 17px 12px;
+  overflow-y: auto;
+  border-radius: 23px 23px 7px 23px;
+  background: linear-gradient(#5be4f7, var(--cyan));
+  color: #001418;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  opacity: 0;
+  transform: translateY(66px) scale(0.94);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.4, 0, 0.3, 1);
+  pointer-events: none;
+}
+.open #said {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.18s,
+    transform 0.62s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+#said.gone {
+  opacity: 0;
+  transform: translateY(-46px);
+}
+/* Derrière lui, la fenêtre s'assombrit. */
+#stage::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.82) 72%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.talking #stage::after {
+  opacity: 1;
+}
+
+/* ---------- Elle se partage en deux : WhatsApp, ou e-mail ---------- */
+#ways {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  color: #001418;
+  font-size: 18px;
+  font-weight: 600;
+}
+.open .shell {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s 0.16s;
+}
+#ways a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  border-radius: var(--round);
+  white-space: nowrap;
+}
+#ways svg {
+  flex: none;
+  width: 21px;
+  fill: currentColor;
+}
+/* La lumière part du bouton et remplit la barre ; les deux moitiés, bord à bord, s'arrondissent, puis se séparent. */
+#ways {
+  clip-path: circle(160% at calc(100% - var(--round)) 50%);
+  transition: clip-path 0.42s cubic-bezier(0.35, 0, 0.25, 1);
+}
+#bar:not(.open) #ways {
+  clip-path: circle(0 at calc(100% - var(--round)) 50%);
+  visibility: hidden;
+  transition:
+    clip-path 0.24s cubic-bezier(0.4, 0, 0.6, 1),
+    visibility 0s 0.24s;
+}
+#ways a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 4px 0 0;
+  border-radius: var(--round);
+  background: var(--cyan);
+  transition:
+    inset 0.6s 0.2s cubic-bezier(0.3, 1.9, 0.5, 1),
+    border-radius 0.36s 0.12s cubic-bezier(0.5, 0, 0.3, 1),
+    background-color 0.25s;
+}
+#ways a:last-of-type::before {
+  inset: 0 0 0 4px;
+}
+#bar:not(.open) #ways a::before {
+  inset: 0 -1px 0 0;
+  border-radius: var(--round) 0 0 var(--round);
+  transition: none;
+}
+#bar:not(.open) #ways a:last-of-type::before {
+  inset: 0 0 0 -1px;
+  border-radius: 0 var(--round) var(--round) 0;
+}
+#ways a > * {
+  transition:
+    opacity 0.3s 0.2s,
+    transform 0.55s 0.16s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+#bar:not(.open) #ways a > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: none;
+}
+@media (hover: hover) {
+  #ways a:hover::before {
+    background: #6ee7f9;
+  }
+}
+#ways a:active > * {
+  transform: scale(0.95);
+}
+.hand #ways a:focus-visible {
+  outline: none;
+}
+/* L'adresse s'écrit en entier : WhatsApp lui laisse la place, et ne garde que son dessin. */
+.told #ways a {
+  transition:
+    flex-grow 0.5s cubic-bezier(0.3, 1.2, 0.5, 1),
+    flex-basis 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.told #chat {
+  flex: 0 0 66px;
+  gap: 0;
+}
+.told #mail {
+  font-size: 16px;
+}
+.told #chat span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.still *,
+.still *::before {
+  transition: none !important;
+}

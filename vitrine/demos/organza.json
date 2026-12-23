@@ -1,0 +1,166 @@
+{
+  "trade": {
+    "fr": "Mariage",
+    "en": "Wedding",
+    "zh": "婚礼"
+  },
+  "idea": {
+    "fr": "Mes plans de table",
+    "en": "My seating plans",
+    "zh": "婚礼的座位安排"
+  },
+  "calls": {
+    "fr": "mariages marier mariée noces fiancés fiançailles traiteur fleuriste table tables invités",
+    "en": "weddings bride bridal groom marriage seating caterer catering florist",
+    "zh": "结婚 新娘 新郎 婚庆 婚宴 喜宴 婚纱"
+  },
+  "scheme": "light",
+  "enter": [
+    {
+      "goto": "/demo"
+    },
+    {
+      "click": "Les mariés"
+    }
+  ],
+  "start": [
+    {
+      "goto": "/mon-mariage/plan-de-table"
+    },
+    {
+      "click": "Vue salle"
+    }
+  ],
+  "title": {
+    "fr": "Plan de table"
+  },
+  "css": {
+    "all": "[data-testid=demo-switcher], .nav-progress, [data-testid=account-menu], [data-site-footer], a.fixed[href='/mon-mariage/assistant'], .mb-8:has(> div > h1) > div + div { display: none !important }\nnav[aria-label='Mon mariage'] a:is([href$='/equipe-prestataires'], [href$='/rendez-vous'], [href$='/comparer'], [href$='/recherches'], [href$='/services'], [href$='/brief'], [href$='/assistant'], [href$='/equipe']) { display: none !important }\nmain:has([aria-label='Affichage']) > div > :is(.grid, .mb-8), main:has([aria-label='Affichage']) section:has(details), div:has(> [aria-label='Affichage'] > :last-child[aria-pressed=true]), [aria-label='Invités non placés'] select, li[draggable] select { display: none !important }\ndiv:has(> img[alt^='Plan de salle']) { background: #fbf7ef !important } div:has(> img[alt^='Plan de salle']) > img { clip-path: inset(6.1% 0 0 0); object-fit: fill !important; opacity: 0.9 !important }\n[aria-label='Invités non placés'] { position: relative !important; top: 0 !important; z-index: 5; box-shadow: none !important } [aria-label='Invités non placés'] ul { overflow: visible !important; max-height: none !important }\n@keyframes emporte { to { translate: var(--va) } } @keyframes leve { 0% { pointer-events: auto; scale: 1 } 14% { scale: 1.05; box-shadow: 0 16px 34px rgb(20 40 35 / 0.28) } 30% { pointer-events: auto } 31% { pointer-events: none } 84% { scale: 1; opacity: 1; box-shadow: 0 16px 34px rgb(20 40 35 / 0.28) } 100% { scale: 0.5; opacity: 0; pointer-events: none } }\nli[draggable] { position: relative; pointer-events: none } li[draggable]::before { content: ''; position: absolute; left: calc(var(--prise, 50%) - 2px); top: calc(50% - 2px); width: 4px; height: 4px; pointer-events: auto } li[draggable]:active { pointer-events: auto } li[draggable]:active::before { pointer-events: inherit }\nli[draggable]:nth-child(4):active { animation: emporte 1s 0.017s cubic-bezier(0.65, 0, 0.35, 1) both, leve 1s linear both; z-index: 9 }\ndiv:has(> img[alt^='Plan de salle']) > div { transition: scale 0.45s cubic-bezier(0.2, 1.7, 0.4, 1), background-color 0.3s } div:has(> img[alt^='Plan de salle']) > .ring-4 { scale: 1.13; background-color: #e3f0ea !important }\nmain:has(#budget) > div > :is(.space-y-3, section:nth-of-type(2), section:last-of-type), main:has(#budget) :is(form, details, .surface:has(> .space-y-3 #budget)), main:has(#budget) section > .surface:has(form) { display: none !important }\nmain:has(#budget) p.mt-1.text-xs { display: none !important } main:has(#budget) > div > section:first-of-type { grid-template-columns: 1fr !important } @keyframes remplit { from { width: 0 } } main:has(#budget) [style*='width'] { animation: remplit 1s 0.5s cubic-bezier(0.3, 0.8, 0.2, 1) both }\nmain:has([aria-label='Résultats']) :is(form, .mt-8, h1), [aria-label='Résultats'] > p, article .mt-2\\.5:has(> .rounded-full), article .absolute.flex-wrap, article p.mt-1.text-muted { display: none !important }\nmain nav[aria-label=\"Fil d'Ariane\"], main header .font-serif.italic, main header .mt-5.flex-wrap, main header a[href^='/messages/'], main header button { display: none !important }\n@keyframes approche { from { scale: 1.15 } to { scale: 1.06 } } main > .bg-sage-200.overflow-hidden > img { transform-origin: 20% 100%; animation: approche 5s cubic-bezier(0.2, 0.6, 0.3, 1) both }",
+    "phone": "[data-site-header], body:has([aria-label='Affichage']) nav.fixed, main:has(#budget) .mb-8, nav[aria-label='Mon mariage'] a:not([href$='/plan-de-table'], [href$='/invites'], [href$='/budget']), li[draggable] > [aria-hidden], li[draggable] .text-xs { display: none !important }\nnav.fixed[aria-label*='application'] a { font-size: 0 !important; gap: 0 !important; padding-block: 7px !important } nav.fixed[aria-label*='application'] svg { width: 25px; height: 25px } nav.fixed:has([href='/'][aria-current]) [href='/recherche'] { color: var(--color-app-ink) !important }\ndiv:has(> img[alt^='Plan de salle'])::after { content: ''; position: absolute; left: 33%; width: 34%; top: 84.5%; height: 7.6%; background: #fbf7ef } div:has(> img[alt^='Plan de salle']) > div { z-index: 1 }\nnav[aria-label='Mon mariage'] { justify-content: space-around; margin-top: -4px } main:has([aria-label='Affichage']) > .py-8 { padding-block: 10px 0 !important }\ndiv:has(> img[alt^='Plan de salle']) { aspect-ratio: 344 / 246 !important } div:has(> img[alt^='Plan de salle']) > .rounded-full { width: 74px !important; height: 74px !important } div:has(> img[alt^='Plan de salle']) > .rounded-xl { width: 128px !important; height: 52px !important }\n[aria-label='Invités non placés'] { order: 2; margin-top: -4px; padding: 0 !important; border: 0 !important; background: none !important } [aria-label='Invités non placés'] ul { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 !important } li[draggable] { --va: -156px -167px; margin: 0 !important; padding: 9px 10px !important; text-align: center }\nli[draggable]:nth-child(n + 5) { opacity: 0 } @keyframes suit { 0%, 45% { translate: 176px -48px; scale: 0.9; opacity: 0 } 80%, 100% { translate: 176px -48px; opacity: 1 } } li[draggable]:nth-child(4):active + li { animation: suit 1s linear both }\nmain:has(#budget) > div > section ~ section { display: none !important } main:has(#budget) > .py-8 { padding-top: 18px !important } main:has(#budget) .surface { margin-top: 16px } main:has(#budget) [aria-label='Progression'] { height: 9px !important } \nmain:has([aria-label='Résultats']) > div { padding-top: 16px !important } [aria-label='Résultats'] > .grid { grid-template-columns: 1fr 1fr !important; gap: 12px !important } article h3 span, article h3 + p, article .mt-3 { display: none !important } article .overflow-hidden { aspect-ratio: 1 !important }\nbody:has(#avis) nav.fixed, main:has(#avis) header .text-muted { display: none !important } main:has(#avis) header :is(.flex-col, p) { margin-top: 0 !important; gap: 12px !important } main:has(#avis) header { padding-top: 0 !important } main > .bg-sage-200.overflow-hidden { height: 316px !important } main div.md\\:hidden:has(+ div header), main > .bg-sage-200.overflow-hidden > a { display: none !important }",
+    "wide": "main:has([aria-label='Affichage']) > .py-8 { padding-top: 18px !important }\ndiv:has(> [aria-label='Invités non placés']) { grid-template-columns: 1fr 752px !important } div:has(> img[alt^='Plan de salle']) > div { zoom: 1.2 }\nli[draggable] { --va: 492px 201px; --prise: 73px } @keyframes ferme { 35% { margin-bottom: 6px } 70%, 100% { margin-bottom: -50px } } li[draggable]:nth-child(4):active { transform-origin: 74px 25px; animation: emporte 1s 0.017s cubic-bezier(0.65, 0, 0.35, 1) both, leve 1s linear both, ferme 1s ease both }\nmain:has(#budget) > .py-8 { padding-top: 14px !important } main:has(#budget) > .py-8 > * { margin-block: 0 22px !important } main:has(#budget) .mb-8, main:has(#budget) .surface p.text-xs { display: none !important }\nmain:has([aria-label='Résultats']) > div { padding-top: 26px !important }"
+  },
+  "film": {
+    "phone": [
+      {
+        "hold": 350
+      },
+      {
+        "look": "css=div:has(> img[alt^='Plan de salle'])",
+        "spot": [
+          0.5,
+          0.98
+        ],
+        "zoom": 1.08,
+        "hold": 1
+      },
+      {
+        "drag": [
+          276,
+          416,
+          120,
+          249
+        ],
+        "button": "left",
+        "ms": 1000,
+        "hold": 200
+      },
+      {
+        "drag": [
+          276,
+          416,
+          120,
+          249
+        ],
+        "button": "left",
+        "ms": 1000,
+        "hold": 350
+      },
+      {
+        "look": null,
+        "hold": 1
+      },
+      {
+        "tap": "css=nav[aria-label='Mon mariage'] a[href$='/budget']",
+        "zoom": 0,
+        "stay": true,
+        "hold": 1
+      },
+      {
+        "go": "/mon-mariage/budget",
+        "hold": 1500
+      },
+      {
+        "tap": "css=nav.fixed a[href='/recherche']",
+        "zoom": 0,
+        "hold": 700
+      },
+      {
+        "tap": "css=[aria-label='Résultats'] article a",
+        "open": true,
+        "zoom": 1.1,
+        "hold": 1700
+      }
+    ],
+    "wide": [
+      {
+        "hold": 300
+      },
+      {
+        "look": "css=div:has(> img[alt^='Plan de salle'])",
+        "spot": [
+          0.12,
+          0.62
+        ],
+        "zoom": 1.3,
+        "hold": 1
+      },
+      {
+        "drag": [
+          110,
+          377,
+          602,
+          578
+        ],
+        "button": "left",
+        "ms": 1000,
+        "hold": 200
+      },
+      {
+        "drag": [
+          110,
+          377,
+          602,
+          578
+        ],
+        "button": "left",
+        "ms": 1000,
+        "hold": 350
+      },
+      {
+        "look": null,
+        "hold": 1
+      },
+      {
+        "tap": "css=nav[aria-label='Mon mariage'] a[href$='/budget']",
+        "zoom": 0,
+        "stay": true,
+        "hold": 1
+      },
+      {
+        "go": "/mon-mariage/budget",
+        "hold": 1500
+      },
+      {
+        "tap": "css=[data-site-header] nav a[href='/recherche']",
+        "zoom": 0,
+        "hold": 700
+      },
+      {
+        "tap": "css=[aria-label='Résultats'] article a",
+        "open": true,
+        "zoom": 1.2,
+        "hold": 1700
+      }
+    ]
+  }
+}

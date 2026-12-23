@@ -1,62 +1,36 @@
 {
   "meta": {
-    "title": "Devmaster · Logiciel sur mesure et automatisation IA pour les PME",
-    "description": "Dites-nous où vous perdez du temps. Devmaster crée le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avant de signer.",
-    "ogTitle": "Essayez votre logiciel avant de signer.",
-    "ogDescription": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous."
+    "title": "Devmaster · Logiciels sur mesure pour les PME, à Nantes",
+    "description": "Devmaster, à Nantes, transforme vos idées, vos fichiers Excel et vos cahiers en logiciel sur mesure pour votre PME. Vous essayez une première version avant de signer.",
+    "ogTitle": "Vos idées deviennent un logiciel sur mesure.",
+    "ogDescription": "Un Excel devient une vraie appli, sous vos yeux."
   },
   "header": {
-    "signIn": "Espace client",
-    "languages": "Langue"
-  },
-  "hero": {
-    "title": [
-      "Essayez",
-      "votre logiciel",
-      "avant de signer."
-    ],
-    "lead": "Dites-nous où vous perdez du temps. Nous créons le logiciel sur mesure qui s’en charge, puis vous l’essayez en direct, avec nous.",
-    "short": "Le logiciel sur mesure, créé pour vous."
-  },
-  "field": {
-    "label": "Où perdez-vous du temps ?",
-    "send": "Envoyer",
-    "sendOn": "Envoyer sur WhatsApp",
-    "mail": "Envoyer par e-mail",
-    "mailSubject": "Mon projet",
-    "defaultMessage": "Bonjour Devmaster, j’aimerais vous parler d’un projet."
-  },
-  "stage": {
-    "examples": "Exemples de logiciels construits par Devmaster",
-    "note": "Exemple réel, données fictives",
-    "pause": "Mettre en pause",
-    "play": "Reprendre",
-    "next": "Dévoiler un autre logiciel",
-    "yoursPhrase": "Et vous, où perdez-vous du temps ?",
-    "yours": [
-      "Ici, le vôtre.",
-      "Il ne manque que vos mots."
-    ],
-    "done": [
-      "À tout de suite.",
-      "Envoyez le message, on s’occupe du reste."
-    ]
-  },
-  "phrases": {
-    "escale": "Quatre hôtels, et tout passe par des messages.",
-    "nuvaxo": "Nos plans dorment dans des classeurs.",
-    "cadence": "Chaque devis me prend une soirée.",
-    "organza": "Organiser un mariage, c’est trente onglets ouverts.",
-    "equerre": "On redessine les mêmes plans, encore et encore.",
-    "unison": "À l’usine, les problèmes remontent trop tard."
-  },
-  "footer": {
-    "trust": "Vos données restent à vous. Si vous partez, vous emportez le code.",
+    "client": "Espace client",
+    "menu": "Langue et mentions légales",
     "legal": "Mentions légales"
   },
+  "hero": {
+    "title": ["Vos idées deviennent", "un logiciel sur mesure."]
+  },
+  "demos": "Nos démos, par métier",
+  "excel": {
+    "files": ["{t} {y} - Copie (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (modifié Karine).xlsx", "{t} {y} NE PAS TOUCHER.xlsx", "NOUVEAU {t} {y}.xlsx", "{t} {y} à jour.xlsx"],
+    "notes": ["NE PAS TRIER !!", "màj le 12/11 (Karine)", "à vérifier", "l’ancien onglet ne sert plus"]
+  },
+  "talk": {
+    "ask": ["Contact", "ez‑nous"],
+    "hint": "Votre idée…",
+    "label": "Écrivez‑nous votre idée",
+    "any": "Un logiciel à la place d’Excel",
+    "mail": "E‑mail",
+    "message": "Bonjour Devmaster ! J’ai vu votre démo « {demo} ». Mon idée : ",
+    "thanks": "On vous répond vite !",
+    "subject": "Mon idée de logiciel"
+  },
   "notFound": {
-    "title": "Page introuvable",
-    "description": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "title": "#REF!",
+    "text": "Cette page n’existe plus. Le reste marche très bien.",
     "back": "Retour à l’accueil"
   }
 }

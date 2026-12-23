@@ -12,3 +12,7 @@
 # Fichiers au nom versionné (générés par Astro) : cache d'un an. Le reste (pages HTML) est revalidé à chaque visite.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Le nom d'une photo de démo est son contenu.
+/vitrine/img/*
+  Cache-Control: public, max-age=31536000, immutable

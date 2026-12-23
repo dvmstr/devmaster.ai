@@ -1,0 +1,11 @@
+{
+  "name": "devmaster-vitrine",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.2" },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "playwright-core": "1.65.1",
+    "sharp": "^0.35.5"
+  }
+}

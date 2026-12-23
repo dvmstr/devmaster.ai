@@ -1,69 +1,36 @@
-// Images de partage (1200×630) par langue → public/og/<langue>.png : la page elle-même, voile à demi levé.
-// Usage : npm run build && npx astro preview, puis, avec Playwright installé ailleurs que dans ce dépôt :
-//   NODE_PATH=<dossier node_modules de Playwright> [CHROMIUM=<navigateur>] node scripts/og/make-og.mjs [http://localhost:4321]
+// Images de partage (1200×630) par langue → public/og/<langue>.jpg : la page elle-même, au milieu de la métamorphose. L'idée est
+// écrite dans la barre ; en haut l'Excel, en bas l'appli, et entre les deux ce qui est en train de changer.
+// Usage : npm run build && npx astro preview, puis node scripts/og/make-og.mjs [http://localhost:4321]
+// (le navigateur est celui du robot : voir vitrine/ dans le README)
 import { createRequire } from "node:module";
 import path from "node:path";
 import sharp from "sharp";
 
-const { chromium } = createRequire(import.meta.url)("playwright-core");
+const { chromium } = createRequire(path.resolve(import.meta.dirname, "../../vitrine/package.json"))("playwright-core");
 const base = process.argv[2] ?? "http://localhost:4321";
-const root = path.resolve(import.meta.dirname, "../..");
-/** Instant du dévoilement, en millisecondes après le début du geste. */
-const MOMENT = 760;
+const out = path.resolve(import.meta.dirname, "../../public/og");
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-for (const [locale, url] of [["en", "/"], ["fr", "/fr/"], ["zh", "/zh/"]]) {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, bypassCSP: true });
-  // Le temps n'avance que quand on le demande : l'image est la même à chaque passage.
+const browser = await chromium.launch();
+for (const [locale, url] of [["en", "/?lang=en"], ["fr", "/fr/"], ["zh", "/zh/"]]) {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 2.4 });
+  await page.clock.install({ time: Date.now() });
+  // En grand : tout reste lisible dans la vignette d'une messagerie. Ni phrase, ni menus : le nom, l'appli, la barre.
   await page.addInitScript(() => {
-    const real = window.setTimeout.bind(window);
-    let now = 0;
-    let id = 0;
-    let queue = [];
-    const add = (run, at) => (queue.push({ id: ++id, run, at }), id);
-    window.setTimeout = (f, ms = 0) => add(f, now + Math.max(0, ms));
-    window.requestAnimationFrame = (f) => add(() => f(now + 1), now + 1000 / 60);
-    window.clearTimeout = window.cancelAnimationFrame = (i) => (queue = queue.filter((e) => e.id !== i));
-    Math.random = () => 0.5;
-    // La page renonce au voile sans carte graphique ; ici, on le veut quand même.
-    const context = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, options) {
-      return context.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
-    };
-    // Sans carte graphique, dessiner est lent : on ne dessine que la fin.
-    let drawing = false;
-    for (const name of ["drawElements", "drawArrays"]) {
-      const draw = WebGL2RenderingContext.prototype[name];
-      WebGL2RenderingContext.prototype[name] = function (...args) {
-        if (drawing) draw.apply(this, args);
-      };
-    }
-    window.advance = async (until, final = false) => {
-      for (;;) {
-        drawing = final && until - now < 60;
-        await new Promise((done) => real(done, 0));
-        queue.sort((a, b) => a.at - b.at || a.id - b.id);
-        if (!queue.length || queue[0].at > until) break;
-        const next = queue.shift();
-        now = next.at;
-        next.run();
-      }
-      now = until;
-    };
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`h1, #trades, .login, #menu { visibility: hidden !important }
+      #app { position: absolute !important; inset: 84px auto auto 50% !important; width: 1060px !important; height: 546px !important; max-height: none !important; margin: 0 0 0 -530px !important }
+      #bar { position: absolute !important; bottom: 26px; --tall: 74px !important; --text-size: 25px !important; width: 640px !important }
+      #brand { padding: 0 38px !important; font-size: 29px !important; line-height: 76px !important }`);
+    document.adoptedStyleSheets = [sheet];
   });
-  await page.goto(base + url);
-  await page.addStyleTag({
-    content: `.page { grid-template-rows: 84px 1fr 70px 0 !important; --gutter: 64px !important }
-      nav, .signin, .dock, .now > *, footer, .lead { visibility: hidden !important } .dock, .lead { display: none !important }
-      .brand { font-size: 26px !important } h1 { font-size: 56px !important }`,
-  });
-  // Le geste commence quand la phrase est tapée.
-  const phrase = await page.evaluate(() => JSON.parse(document.getElementById("data").textContent).slides[0].phrase);
-  let time = 0;
-  while ((await page.evaluate(() => document.getElementById("ghost").textContent)) !== phrase) await page.evaluate((t) => window.advance(t), (time += 50));
-  await page.evaluate((t) => window.advance(t, true), time + 480 + MOMENT);
+  await page.goto(base + url, { waitUntil: "networkidle" });
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 400));
+  // La lumière arrive au milieu du tableau : on avance jusque-là, une image après l'autre.
+  const light = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.getElementById("brand")).transform).f / innerHeight);
+  for (let i = 0; i < 400 && !((await light()) < 0.53 && (await light()) > 0); i++) await page.clock.runFor(16);
+  await page.waitForTimeout(500);
   // Sous 300 Ko : au-delà, WhatsApp n'affiche pas l'aperçu.
-  await sharp(await page.screenshot()).png({ palette: true, quality: 92 }).toFile(path.join(root, `public/og/${locale}.png`));
+  await sharp(await page.screenshot({ clip: { x: 0, y: 235, width: 1000, height: 525 } })).resize(1200).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(out, `${locale}.jpg`));
   await page.close();
   console.log(locale, "ok");
 }

@@ -12,21 +12,21 @@ const site = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/site" }),
   schema: z.object({
     meta: z.object({ title: text, description: text, ogTitle: text, ogDescription: text }),
-    header: z.object({ signIn: text, languages: text }),
-    /** Le titre, ligne par ligne. */
-    hero: z.object({ title: z.array(text).min(1), lead: text,
-      /** À la place de `lead`, sur les petits écrans. */
-      short: text }),
-    field: z.object({ label: text, send: text, sendOn: text, mail: text, mailSubject: text, defaultMessage: text }),
-    stage: z.object({
-      examples: text, note: text, pause: text, play: text, next: text, yoursPhrase: text,
-      /** Sous l'écran, [en clair, en gris] : au tour du visiteur, puis une fois son message parti. */
-      yours: z.tuple([text, text]), done: z.tuple([text, text]),
-    }),
-    /** La phrase tapée avant chaque logiciel, par identifiant de démo. Absente : on tape le nom de la démo. */
-    phrases: z.record(z.string(), text),
-    footer: z.object({ trust: text, legal: text }),
-    notFound: z.object({ title: text, description: text, back: text }),
+    /** Le portail, à droite ; à gauche, le menu : les langues, et les mentions légales. */
+    header: z.object({ client: text, menu: text, legal: text }),
+    /** Le titre, en deux lignes au téléphone. */
+    hero: z.object({ title: z.tuple([text, text]) }),
+    /** Le nom de la rangée de métiers, pour qui ne la voit pas. */
+    demos: text,
+    /** L'Excel d'avant : ses noms de fichier ({t} : le titre de l'écran, {y} : l'année), et ce qui traîne autour du tableau. */
+    excel: z.object({ files: z.array(text).min(1), notes: z.array(text).length(4) }),
+    /**
+     * La barre. `ask` : son bouton ; `hint` : ce qu'elle attend ; `any` : l'idée d'une démo qui n'en a pas dans son guide ;
+     * `message` : ce qui est déjà écrit pour qui n'a rien écrit ({demo} : le métier qu'on regardait).
+     */
+    // Le bouton : son mot, et la suite, qui se replie quand on écrit.
+    talk: z.object({ ask: z.tuple([text, z.string().min(1)]), hint: text, label: text, any: text, mail: text, message: z.string().min(1), thanks: text, subject: text }),
+    notFound: z.object({ title: text, text, back: text }),
   }),
 });
 

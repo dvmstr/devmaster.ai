@@ -1,62 +1,36 @@
 {
   "meta": {
-    "title": "Devmaster · Custom software and AI automation for growing companies",
-    "description": "Tell us what’s eating up your time. Devmaster builds custom software to take care of it, and you try it live before you sign.",
-    "ogTitle": "Try your software before you sign.",
-    "ogDescription": "Tell us what’s eating up your time. We build custom software to take care of it, then you try it live, with us."
+    "title": "Devmaster · Custom software for small businesses",
+    "description": "Devmaster turns your ideas, spreadsheets and notebooks into custom software for your business. You try a first version before you sign.",
+    "ogTitle": "Your ideas become custom software.",
+    "ogDescription": "A spreadsheet becomes a real app, before your eyes."
   },
   "header": {
-    "signIn": "Client login",
-    "languages": "Language"
-  },
-  "hero": {
-    "title": [
-      "Try",
-      "your software",
-      "before you sign."
-    ],
-    "lead": "Tell us what’s eating up your time. We build custom software to take care of it, then you try it live, with us.",
-    "short": "Custom software, built for you."
-  },
-  "field": {
-    "label": "What’s eating up your time?",
-    "send": "Send",
-    "sendOn": "Send on WhatsApp",
-    "mail": "Send by email",
-    "mailSubject": "My project",
-    "defaultMessage": "Hello Devmaster, I’d like to talk about a project."
-  },
-  "stage": {
-    "examples": "Examples of software built by Devmaster",
-    "note": "Real example, fictional data",
-    "pause": "Pause",
-    "play": "Resume",
-    "next": "Unveil another one",
-    "yoursPhrase": "And you? What’s eating up your time?",
-    "yours": [
-      "Yours goes here.",
-      "Just tell us what you need."
-    ],
-    "done": [
-      "Talk soon.",
-      "Send the message and we’ll take it from there."
-    ]
-  },
-  "phrases": {
-    "escale": "Four hotels, all run by text message.",
-    "nuvaxo": "Our building plans are buried in binders.",
-    "cadence": "Every quote costs me an evening.",
-    "organza": "Planning a wedding means thirty open tabs.",
-    "equerre": "We redraw the same plans over and over.",
-    "unison": "Shop-floor problems reach me too late."
-  },
-  "footer": {
-    "trust": "Your data is always yours. If you leave, you take the code with you.",
+    "client": "Client area",
+    "menu": "Language and legal notice",
     "legal": "Legal notice"
   },
+  "hero": {
+    "title": ["Your ideas become", "custom software."]
+  },
+  "demos": "Our demos, by trade",
+  "excel": {
+    "files": ["{t} {y} - Copy (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (edited by Karen).xlsx", "{t} {y} DO NOT TOUCH.xlsx", "NEW {t} {y}.xlsx", "{t} {y} up to date.xlsx"],
+    "notes": ["DO NOT SORT !!", "updated 12/11 (Karen)", "to check", "old tab, not used any more"]
+  },
+  "talk": {
+    "ask": ["Contact", " us"],
+    "hint": "Your idea…",
+    "label": "Tell us your idea",
+    "any": "An app instead of my spreadsheet",
+    "mail": "Email",
+    "message": "Hello Devmaster! I saw your “{demo}” demo. My idea: ",
+    "thanks": "We’ll reply soon!",
+    "subject": "My software idea"
+  },
   "notFound": {
-    "title": "Page not found",
-    "description": "The page you are looking for does not exist or has moved.",
+    "title": "#REF!",
+    "text": "This page no longer exists. Everything else works fine.",
     "back": "Back to home"
   }
 }
