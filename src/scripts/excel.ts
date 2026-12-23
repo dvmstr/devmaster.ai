@@ -87,6 +87,14 @@ function edges(found: number[], from: number, to: number, step: number, min: num
   }
   return out;
 }
+/** À droite de la dernière colonne connue, l'en-tête en annonce parfois d'autres : les jours d'un planning, les heures. */
+function beyond(header: Word[], last: number) {
+  const right = header.filter((w) => w[1] > last);
+  const line = right.map((w) => right.filter((o) => Math.abs(o[2] - w[2]) < 4).sort((a, b) => a[1] - b[1])).reduce((a, b) => (b.length > a.length ? b : a), []);
+  const middles = line.map((w) => w[1] + w[3] / 2);
+  const steps = middles.slice(1).map((v, i) => v - middles[i]!).sort((a, b) => a - b);
+  return line.length > 3 ? middles.map((v) => v - steps[steps.length >> 1]! / 2).filter((v) => v > last) : [];
+}
 /** La case où tombe une position. */
 const at = (list: number[], v: number) => {
   let i = 0;
@@ -128,7 +136,7 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   // Des colonnes étroites et serrées (les mois d'une année) gardent chacune la leur.
   const steps = main ? main.slice(3).map((v, i) => (v - main[i + 2]!) * kx).sort((a, b) => a - b) : [];
   const tight = steps.length > 9 ? Math.max(17, Math.min(26, steps[steps.length >> 1]! - 2)) : 26;
-  const xs = edges(main ? main.slice(2).map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : tight);
+  const xs = edges(main ? [...main.slice(2), ...beyond(first, main.at(-1)!)].map(X) : [], left, W + 90, phone ? 62 : 84, phone ? 28 : tight);
   const ys = edges(
     [...(head ? [Y(head[0]!), Y(head[0]! + head[1]!)] : []), ...shot.rows.filter((r) => pile && Math.abs(r[0]! - pile[0]!) < 40).flatMap((r) => r.slice(2)).map(Y)].filter((v) => v < place.end),
     top, H + 22, 21, 14,

@@ -49,9 +49,10 @@ une démo s'allume ou change ──► le robot (serveur des démos) la filme �
    les a, la construction échoue et Netlify garde le site tel qu'il est. Ceux du dépôt (`public/vitrine/`) servent aux aperçus et
    aux essais. Le site ne dépend jamais d'une démo en marche.
 
-**Au moindre doute, rien ne change.** Page d'erreur, image absente, bouton disparu, moitié des mots envolée : la démo garde son
-film d'avant, les autres continuent, et l'équipe reçoit un e-mail. Au bout de trois semaines, le robot prend quand même ce qu'il y
-a. **Il regarde, il n'écrit jamais** : pendant le tournage, toute requête qui écrirait dans la démo reste en suspens.
+**Au moindre doute, rien ne change.** Page d'erreur, image absente, bouton disparu, moitié des mots envolée, écran qui a changé
+d'allure (la mise en scène du guide n'y reconnaît plus grand-chose) : le robot essaie une seconde fois si le film a échoué, puis
+la démo garde son film d'avant, les autres continuent, et l'équipe reçoit un e-mail. Au bout de trois semaines, il prend quand même
+ce qu'il y a. **Il regarde, il n'écrit jamais** : pendant le tournage, toute requête qui écrirait dans la démo reste en suspens.
 
 Les visiteurs ne voient qu'une **vidéo** et quelques mots : ni code, ni accès, ni appel à la démo. Et ce sont des démos : noms et
 données inventés, jamais ceux d'un client.

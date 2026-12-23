@@ -20,7 +20,7 @@
  * ce qui prévient l'équipe.
  */
 import ffmpeg from "@ffmpeg-installer/ffmpeg";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -48,15 +48,29 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- Trouver la démo ----------
 
-const docker = (...args) => execFileSync("docker", args, { encoding: "utf8", maxBuffer: 1 << 26 });
-const running = JSON.parse(docker("inspect", ...docker("ps", "-q").trim().split("\n")));
-/** Son adresse sur le réseau privé des démos. */
+// Un incident tient en une ligne : ce que contient une erreur ne regarde pas le journal.
+for (const type of ["uncaughtException", "unhandledRejection"])
+  process.on(type, (e) => {
+    console.error(`! le robot s'arrête : ${String(e?.message ?? e).split("\n")[0].slice(0, 200)}`);
+    process.exit(1);
+  });
+/**
+ * Les conteneurs en marche, et d'eux seulement ce qu'il nous faut : jamais leurs réglages, où sont les clés. L'un d'eux peut
+ * disparaître entre les deux questions : on lit les autres.
+ */
+function running() {
+  const ids = spawnSync("docker", ["ps", "-q"], { encoding: "utf8" }).stdout.trim().split("\n");
+  const facts = '{"image":{{json .Image}},"labels":{{json .Config.Labels}},"nets":{{json .NetworkSettings.Networks}}}';
+  const seen = spawnSync("docker", ["inspect", "--format", facts, ...ids], { encoding: "utf8", maxBuffer: 1 << 26 });
+  return seen.stdout.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+}
+/** Où est une démo sur le réseau privé, et la version de son app. */
 function inside(slug, service) {
-  const own = running.filter((c) => Object.entries(c.Config.Labels).some(([k, v]) => /^traefik\.http\.routers\..*\.rule$/.test(k) && v.includes(`Host(\`${slug}.demo.devmaster.ai\`)`)));
-  const c = own.find((c) => c.Config.Labels["com.docker.compose.service"] === (service ?? "web")) ?? own[0];
-  if (!c) throw new Error(`aucun conteneur pour ${slug}`);
-  const port = Object.entries(c.Config.Labels).find(([k]) => k.endsWith(".loadbalancer.server.port"))?.[1] ?? "3000";
-  return { ip: c.NetworkSettings.Networks.demos.IPAddress, port, version: c.Image };
+  const own = running().filter((c) => Object.entries(c.labels).some(([k, v]) => /^traefik\.http\.routers\..*\.rule$/.test(k) && v.includes(`Host(\`${slug}.demo.devmaster.ai\`)`)));
+  const c = own.find((c) => c.labels["com.docker.compose.service"] === (service ?? "web")) ?? own[0];
+  if (!c?.nets.demos) throw new Error(`aucun conteneur pour ${slug}`);
+  const port = Object.entries(c.labels).find(([k]) => k.endsWith(".loadbalancer.server.port"))?.[1] ?? "3000";
+  return { ip: c.nets.demos.IPAddress, port, app: c.image };
 }
 
 // ---------- Se servir de la page ----------
@@ -243,7 +257,8 @@ function montage(stride) {
       return name;
     },
     async cancel() {
-      run.kill();
+      // Il attend l'image suivante : un simple « arrête-toi », il ne l'entendrait pas.
+      run.kill("SIGKILL");
       await over.catch(() => {});
       await fs.rm(part, { force: true });
     },
@@ -314,6 +329,31 @@ const placed = (what, format) => (what?.phone || what?.wide ? what[format] : wha
 const spoken = (what, lang) => (what?.fr || what?.en || what?.zh ? (what[lang] ?? what.fr ?? what.en) : what);
 
 /** Tourne le film d'une démo, dans une langue et un format. */
+/** Ce que la mise en scène d'un guide reconnaît sur l'écran : ses sélecteurs qui y désignent quelque chose. */
+const staged = (css) => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  const parts = [...sheet.cssRules].flatMap(({ selectorText: text = "" }) => {
+    const cuts = [];
+    let [deep, quoted, from] = [0, false, 0];
+    for (let i = 0; i <= text.length; i++) {
+      if (text[i] === '"') quoted = !quoted;
+      else if (quoted) continue;
+      else if (text[i] === "(" || text[i] === "[") deep++;
+      else if (text[i] === ")" || text[i] === "]") deep--;
+      else if (i === text.length || (text[i] === "," && !deep)) [cuts[cuts.length], from] = [text.slice(from, i).trim(), i + 1];
+    }
+    return cuts;
+  });
+  return parts.filter((one) => {
+    try {
+      return !!one && !!document.querySelector(one.replace(/::[\w-]+|:(hover|active)/g, ""));
+    } catch {
+      return false;
+    }
+  });
+};
+
 async function shoot(browser, demo, lang, format) {
   const base = `https://${demo.host}`;
   const { width, height, scale, touch } = FORMATS[format];
@@ -348,12 +388,15 @@ async function shoot(browser, demo, lang, format) {
     await settle(page, 900);
 
     const seen = new Set();
+    const hits = new Set();
+    const scene = [demo.css?.all, demo.css?.[format]].filter(Boolean).join("\n");
     const film = new Film(page, {
       width, height, scale, touch, stride, alive: demo.webgl, write: reel.write, find: (name) => target(page, name),
       check: async () => {
         const now = await page.evaluate(survey, height);
         if (SORRY.test(now.title)) throw new Error(`une page d'erreur (« ${now.title} »)`);
         for (const w of vocabulary(now.words.map(([t]) => t).join(" "))) seen.add(w);
+        for (const one of await page.evaluate(staged, scene)) hits.add(one);
       },
     });
     await film.open();
@@ -365,9 +408,10 @@ async function shoot(browser, demo, lang, format) {
     // Un film qui n'en finit pas ne bloque pas les autres.
     const late = new Promise((_, no) => setTimeout(() => no(new Error("trop long à tourner")), 45 * 60_000).unref());
     const track = await Promise.race([film.play(steps), late]);
+    await film.check();
     const shot = { w: width, h: height, src, film: await reel.end(), ...facts, ...track };
     console.log(`  ${demo.slug} ${lang} ${format} « ${shot.title} » ${track.length} s${held.size ? ` ; en suspens : ${[...held].join(", ")}` : ""}`);
-    return { shot, seen: [...seen] };
+    return { shot, seen: [...seen], hits: [...hits] };
   } catch (e) {
     await reel.cancel();
     if (process.env.ERREUR) await page.screenshot({ path: process.env.ERREUR }).catch(() => {});
@@ -377,17 +421,28 @@ async function shoot(browser, demo, lang, format) {
   }
 }
 
-/** Le film d'une démo dans une langue, aux deux formats. */
-async function capture(browser, demo, lang) {
+/**
+ * Le film d'une démo dans une langue, aux deux formats. Un raté, et on recommence une fois, dans un autre navigateur : la nuit,
+ * des démos redémarrent, et le réseau du serveur sursaute.
+ */
+async function capture(demo, lang) {
   const formats = NAMES.filter((f) => (process.env.FORMAT ?? f) === f);
-  const takes = await Promise.allSettled(formats.map((format) => shoot(browser, demo, lang, format)));
-  const lost = takes.find((t) => t.status === "rejected");
-  if (lost) throw lost.reason;
-  const shots = Object.fromEntries(formats.map((f, i) => [f, takes[i].value.shot]));
+  const done = {};
+  for (let tries = 2; ; ) {
+    const left = formats.filter((f) => !done[f]);
+    const takes = await browse(demo, lang, (browser) => Promise.allSettled(left.map((format) => shoot(browser, demo, lang, format))));
+    takes.forEach((t, i) => t.status === "fulfilled" && (done[left[i]] = t.value));
+    const lost = takes.find((t) => t.status === "rejected")?.reason;
+    if (!lost) break;
+    if (!--tries) throw lost;
+    console.log(`  ${demo.slug} ${lost.message} ; on recommence`);
+  }
+  const takes = formats.map((f) => done[f]);
+  const shots = Object.fromEntries(formats.map((f) => [f, done[f].shot]));
   const { title, tabs } = shots.wide ?? shots.phone;
   for (const f of formats) for (const key of ["title", "tabs"]) delete shots[f][key];
-  const seen = [...new Set(takes.flatMap((t) => t.value.seen))];
-  return { sheet: { slug: demo.slug, trade: demo.trade, idea: demo.idea, calls: demo.calls, title: spoken(demo.title, lang) ?? title, tabs: spoken(demo.tabs, lang) ?? tabs, guide: demo.guide, version: demo.version, ...shots }, seen };
+  const seen = [...new Set(takes.flatMap((t) => t.seen))];
+  return { sheet: { slug: demo.slug, trade: demo.trade, idea: demo.idea, calls: demo.calls, title: spoken(demo.title, lang) ?? title, tabs: spoken(demo.tabs, lang) ?? tabs, guide: demo.guide, version: demo.version, ...shots }, seen, stage: Object.fromEntries(formats.map((f) => [f, done[f].hits])) };
 }
 /** Les mots d'un texte, sans les nombres ni les pluriels. */
 const vocabulary = (text) => text.toLowerCase().split(/[^\p{L}]+/u).map((w) => w.replace(/[sx]$/, "")).filter((w) => w.length > 2);
@@ -398,11 +453,17 @@ const calendar = (lang) => ["long", "short"].flatMap((style) => Array.from({ len
  * chaque nuit (`still`), les mots nouveaux, sans nouvelle version : un visiteur est passé par là, et cela ne doit pas finir sur
  * la page.
  */
-function doubts(demo, lang, { sheet, seen }, before, known) {
+function doubts(demo, lang, { sheet, seen, stage }, before, known) {
   const found = [];
   for (const f of NAMES) {
     const old = before?.guide === demo.guide ? before[f] : undefined;
     if (sheet[f] && old?.words.length >= 20 && sheet[f].words.length < old.words.length / 2) found.push(`${lang} ${f} : le premier écran passe de ${old.words.length} à ${sheet[f].words.length} mots`);
+  }
+  // Avec le même guide, sa mise en scène ne s'accroche plus : l'app a changé d'allure, et le film en sortirait abîmé.
+  for (const f of NAMES) {
+    const usual = (before?.guide === demo.guide && stage[f] && known?.stage?.[f]) || [];
+    const lost = usual.filter((one) => !stage[f].includes(one));
+    if (lost.length > Math.max(2, usual.length / 10)) found.push(`${lang} ${f} : l'app a changé, ${lost.length} réglages du guide sur ${usual.length} n'y trouvent plus rien (« ${lost[0].slice(0, 60)} »…)`);
   }
   if (demo.still && known?.version === demo.version) {
     const usual = new Set([...known.words, ...vocabulary(calendar(lang).join(" "))]);
@@ -424,12 +485,18 @@ const sent = await read(STATE, {});
 const ready = await read(join(OUT, READY), {});
 const DAY = 864e5;
 const NEWS = "dit du nouveau";
-/** Les mots déjà lus dans chaque démo : ils restent ici, sur le serveur. */
+/** Les mots déjà lus dans chaque démo, et ce que son guide y reconnaissait : cela reste ici, sur le serveur. */
 const known = await read(join(OUT, "mots.json"), {});
 /** Le robot fait partie de la version : corrigé, il refait tout. */
 const self = createHash("sha256");
 for (const file of ["robot.mjs", "door.mjs", "film.mjs", "survey.js"]) self.update(await fs.readFile(join(here, file)));
 const own = self.digest("hex");
+
+/** Où elle est, et sa version : celle de l'app, du guide et du robot. */
+function locate(demo) {
+  Object.assign(demo, inside(demo.slug, demo.service));
+  demo.version = createHash("sha256").update(demo.app + demo.guide + own).digest("hex").slice(0, 12);
+}
 
 const failed = [];
 const demos = [];
@@ -440,8 +507,7 @@ for (const slug of asked.length ? asked : shown.map((d) => d.slug)) {
     const guide = createHash("sha256").update(text).digest("hex").slice(0, 12);
     const demo = { slug, host: `${slug}.demo.devmaster.ai`, ...JSON.parse(text), guide };
     demo.trade ??= card?.industry ?? { fr: slug, en: slug, zh: slug };
-    Object.assign(demo, inside(slug, demo.service));
-    demo.version = createHash("sha256").update(demo.version + guide + own).digest("hex").slice(0, 12);
+    locate(demo);
     // Une semaine au plus : les plannings des démos commencent aujourd'hui, leurs films ne doivent pas vieillir.
     const fresh = sent[slug]?.version === demo.version && Date.now() - sent[slug].at < 7 * DAY - 36e5;
     if ((flags.includes("--due") && fresh) || (flags.includes("--new") && card?.photos)) console.log(`  ${slug} : rien de neuf`);
@@ -479,11 +545,13 @@ async function browse(demo, lang, go) {
 await fs.chmod(ffmpeg.path, 0o755);
 for (const demo of demos) {
   try {
+    // Le temps d'arriver à elle, elle a pu redémarrer ailleurs, ou être mise à jour.
+    locate(demo);
     if (!demo.film) Object.assign(demo, await browse(demo, "fr", (browser) => discover(browser, demo)));
     const takes = {};
     const doubt = [];
     for (const lang of (demo.languages ?? ["fr"]).filter((l) => (process.env.LANGUE ?? l) === l)) {
-      takes[lang] = await browse(demo, lang, (browser) => capture(browser, demo, lang));
+      takes[lang] = await capture(demo, lang);
       doubt.push(...doubts(demo, lang, takes[lang], await read(join(OUT, demo.slug, `${lang}.json`)), known[demo.slug]?.[lang]));
     }
     await saved();
@@ -496,9 +564,9 @@ for (const demo of demos) {
     }
     await fs.rm(join(OUT, demo.slug), { recursive: true, force: true });
     await fs.mkdir(join(OUT, demo.slug), { recursive: true });
-    for (const [lang, { sheet, seen }] of Object.entries(takes)) {
+    for (const [lang, { sheet, seen, stage }] of Object.entries(takes)) {
       await fs.writeFile(join(OUT, demo.slug, `${lang}.json`), JSON.stringify(sheet));
-      (known[demo.slug] ??= {})[lang] = { version: demo.version, words: seen };
+      (known[demo.slug] ??= {})[lang] = { version: demo.version, words: seen, stage };
     }
     await fs.writeFile(join(OUT, "mots.json"), JSON.stringify(known));
     // Filmée en pleine journée, elle sera refaite la nuit, sur une démo remise à zéro.

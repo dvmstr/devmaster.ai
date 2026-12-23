@@ -43,7 +43,11 @@ export function survey(high) {
     const [x, y] = [r.x + Math.min(r.w / 2, 20), r.y + r.h / 2];
     if (y >= H) return true;
     const top = document.elementFromPoint(x, y);
-    return !top || top === e || e.contains(top) || top.contains(e);
+    if (!top || top === e || e.contains(top) || top.contains(e)) return true;
+    // Un lien étendu à toute sa ligne (par un ::after transparent) ne cache rien : on le touche là où il n'est pas dessiné.
+    const box = top.getBoundingClientRect();
+    const beyond = x < box.left || x > box.right || y < box.top || y > box.bottom;
+    return beyond && ["::before", "::after"].every((part) => color(getComputedStyle(top, part).backgroundColor)[3] < 0.1);
   };
   /** Ce qui est accroché à l'écran : une barre d'onglets, un bouton flottant. Une fenêtre, un grand panneau n'en sont pas. */
   const pinned = (e) => {
@@ -129,7 +133,8 @@ export function survey(high) {
     if (!box || box.w < 18 || box.h < 10 || box.w * box.h > W * H * 0.3) continue;
     const vivid = c[3] >= 0.35 && max >= 60 && (max - min) / max >= 0.25;
     const stands = () => edge || Math.max(...behind(e).slice(0, 3).map((v, i) => Math.abs(v - c[i]))) >= 7;
-    const bar = () => box.h >= 13 && box.w > 26 && (box.h <= 66 || box.w * box.h < 14000) && (same.get(family(e)) >= 4 || (edge && box.w * box.h < 14000)) && e.innerText?.trim().length > 1 && stands();
+    // Une case de tableau n'est pas une pastille : elle touche ses voisines.
+    const bar = () => css(e).display !== "table-cell" && box.h >= 13 && box.w > 26 && (box.h <= 66 || box.w * box.h < 14000) && (same.get(family(e)) >= 4 || (edge && box.w * box.h < 14000)) && e.innerText?.trim().length > 1 && stands();
     if (!(vivid || bar()) || pinned(e) || e.closest("nav, header, [role=tablist]") || !clear(e, box)) continue;
     blocks.push([box.x, box.y, box.w, box.h, ...c.slice(0, 3)]);
   }
