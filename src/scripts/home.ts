@@ -1,7 +1,8 @@
 /**
- * L'accueil. Une idée s'écrit dans la barre (bar.ts) ; la lumière en part, passe sur un Excel (pass.ts), et chacune de ses cases
- * va se poser dans l'appli qu'il devient (morph.ts) : l'une de nos vraies démos, dont le film se joue alors (frame.ts). Puis la
- * suivante. Le visiteur regarde ; il peut choisir un métier, faire revenir l'Excel en tirant le nom, ou écrire son idée.
+ * L'accueil. Un Excel couvre la page (pass.ts) ; une idée s'écrit dans la barre, sous lui (bar.ts) ; la lumière en part, remonte,
+ * et chacune de ses cases va se poser dans l'appli qu'il devient (morph.ts) : l'une de nos vraies démos, dont le film se joue alors
+ * (frame.ts). Puis l'Excel suivant descend. Le visiteur regarde ; il peut choisir un métier, tirer lui-même le nom, dans les deux
+ * sens, ou écrire son idée.
  *
  * Tout tient dans une boucle : un film, une démo, un film, une démo. Ce que fait le visiteur n'y change que deux choses : la démo
  * qui vient, et le moment où elle vient. Avec « réduire les animations », rien ne bouge sans qu'on le demande.
@@ -84,54 +85,49 @@ const labels = (i: number, demo: Demo): Labels => ({
   tabs: demo.tabs.includes(demo.title) ? demo.tabs : [demo.title, ...demo.tabs],
   notes: data.excel.notes,
 });
-const layer = (id: string) => $<HTMLCanvasElement>(id);
-/** Pose sur la page entière l'Excel de la démo qu'on voit ; `open` : la lumière est déjà en haut, on va la tirer. */
-function cover(open = false) {
-  pass?.land();
-  scrollTo(0, 0);
-  const at = (el: Element) => {
-    const [a, b] = [stage.getBoundingClientRect(), el.getBoundingClientRect()];
-    return { x: b.x - a.x, y: b.y - a.y, w: b.width, h: b.height };
-  };
-  const [app, box] = [at(place), at($("bar"))];
+const sheet = $<HTMLCanvasElement>("sheet");
+const at = (el: Element) => {
+  const [a, b] = [stage.getBoundingClientRect(), el.getBoundingClientRect()];
+  return { x: b.x - a.x, y: b.y - a.y, w: b.width, h: b.height };
+};
+/** Dessine l'Excel d'une démo sur toute la page. Rend de quoi envoyer ses cases dans l'appli, une fois qu'elle est derrière. */
+function write(i: number, demo: Demo, full: number) {
   const W = root.clientWidth;
-  // La lumière part du milieu de la barre.
-  const full = Math.round(box.y + box.h / 2);
-  const shot = frame.shot();
-  const phone = W < 700;
-  const [band, formula, letters, tabs, under, left] = [56, 28, 24, 32, box.h / 2 + 8, phone ? 26 : 40];
-  const top = band + formula + letters;
-  const lines = phone ? 21 : 42;
-  const end = full - under - tabs;
-  const [x0, y0] = origin(shot);
-  const k = (W - left) / (shot.w - x0);
-  const ky = Math.max(k * 0.55, Math.min(k * 1.12, (end - top - lines) / (shot.h - y0)));
-  const [sheet, ink] = [layer("sheet"), document.createElement("canvas")];
-  const pieces = draw(sheet, shot, { W, H: full, x: left - x0 * k, y: top + lines - y0 * ky, kx: k, ky, end, band, formula, letters, left, tabs, under }, labels(shown, frame.demo), ink);
-  const morph = new Morph({ canvas: layer("fly"), W, H: Math.ceil(stage.clientHeight), sheet, ink, photo: frame.photo, app: { w: shot.w, x: app.x + frame.left, y: app.y, k: frame.scale }, seen: [app.x, app.y, app.w, app.h], pieces }, open);
-  return (pass = new Pass({ paper: $("before"), light: $("light"), name, full, time: 2500, folds: [{ el: trades, line: at(trades).y + 30, dy: 16 }], morph, open, mark: "passing" }));
-}
-/** Pose dans la fenêtre l'Excel de la démo qui vient : il descend sur celle d'avant. */
-async function drop(demo: Demo, i: number) {
-  const { clientWidth: W, clientHeight: H } = place;
   const shot = frame.shot(demo);
-  const photo = frame.fetch(demo);
-  const [sheet, ink] = [layer("sheet-in"), document.createElement("canvas")];
-  const [band, letters, left, tabs] = [32, 21, W < 700 ? 25 : 34, 27];
+  const phone = W < 700;
+  const [band, formula, letters, tabs, left] = [56, 28, 24, 32, phone ? 26 : 40];
+  const top = band + formula + letters + (phone ? 21 : 42);
+  const end = full - tabs;
   const [x0, y0] = origin(shot);
-  const k = (W - left) / (shot.w - x0);
-  const ky = Math.max(k * 0.55, Math.min(k, (H - tabs - band - letters) / (shot.h - y0)));
-  const pieces = draw(sheet, shot, { W, H, x: left - x0 * k, y: band + letters - y0 * ky, kx: k, ky, end: H - tabs, band, formula: 0, letters, left, tabs }, labels(i, demo), ink);
-  const paper = $("before-in");
-  const light = $("light-in");
-  const down = new Pass({ paper, light, full: H, time: 900, open: true });
-  pass = down;
-  await down.fall(620);
-  await photo;
-  await frame.open(demo);
-  const scale = frame.scale;
-  const morph = new Morph({ canvas: layer("fly-in"), W, H, sheet, ink, photo: frame.photo, app: { w: shot.w, x: frame.left, y: 0, k: scale }, seen: [0, 0, W, H], pieces }, false);
-  return (pass = new Pass({ paper, light, full: H, time: 1750, morph }));
+  const kx = (W - left) / (shot.w - x0);
+  const ky = Math.max(kx * 0.55, Math.min(kx * 1.12, (end - top) / (shot.h - y0)));
+  const ink = document.createElement("canvas");
+  const pieces = draw(sheet, shot, { W, H: full, x: left - x0 * kx, y: top - y0 * ky, kx, ky, end, band, formula, letters, left, tabs }, labels(i, demo), ink);
+  return (open = false) => {
+    const app = at(place);
+    return new Morph({ canvas: $("fly"), W, H: Math.ceil(stage.clientHeight), sheet, ink, photo: frame.photo, app: { w: shot.w, x: app.x + frame.left, y: app.y, k: frame.scale }, seen: [app.x, app.y, app.w, app.h], pieces }, open);
+  };
+}
+/** Pose l'Excel d'une démo : déjà descendu, ou, si `open`, encore replié en haut. */
+function hang(i: number, demo: Demo, open: boolean) {
+  pass?.land();
+  // Il s'arrête au-dessus de la barre, de quoi y laisser le nom, qui en porte le bord : rien ne passe derrière elle.
+  const full = Math.round(at(stage.querySelector(".shell")!).y - 30);
+  const cells = write(i, demo, full);
+  pass = new Pass({ paper: $("before"), light: $("light"), name, full, open, folds: [{ el: trades, line: at(trades).y - 6, dy: 16 }] });
+  return cells;
+}
+/** Sur la même feuille, d'autres données : celles d'avant s'effacent. */
+function turn(i: number, demo: Demo, full: number) {
+  const old = sheet.cloneNode() as HTMLCanvasElement;
+  old.id = "";
+  old.getContext("2d")?.drawImage(sheet, 0, 0);
+  sheet.after(old);
+  pass!.morph?.end();
+  pass!.morph = undefined;
+  const gone = () => ((old.width = 0), old.remove());
+  old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: "ease", fill: "forwards" }).finished.then(gone, gone);
+  return write(i, demo, full);
 }
 
 /** Pressé ? Toucher l'écran, ou une touche : on abrège. */
@@ -141,8 +137,8 @@ function hasten() {
     addEventListener(type, (e) => name.contains(e.target as Node) || ((hurried = true), pass?.finish()), { signal: off.signal, passive: true });
   return () => off.abort();
 }
-/** Une autre démo arrive, dans la fenêtre ou, quand on a tiré le nom, sur la page entière. */
-async function change(i: number, whole = false) {
+/** Une autre démo arrive : son Excel descend sur la page, l'idée s'écrit dans la barre, et la lumière remonte. */
+async function change(i: number, asked: boolean) {
   hurried = false;
   [coming, wanted] = [i, undefined];
   mark(i);
@@ -154,24 +150,29 @@ async function change(i: number, whole = false) {
       shown = i;
       return bar.about(demo.trade);
     }
-    if (whole) {
-      const falling = pass?.busy ? pass : cover(true);
-      await Promise.all([falling.fall(), frame.fetch(demo)]);
-      await frame.open(demo);
-      shown = i;
-      cover();
+    frame.fetch(demo).catch(() => {});
+    const tell = () => bar.tell(data.demos[i]!.idea, () => hurried);
+    let cells: ReturnType<typeof write>;
+    let told: Promise<void>;
+    if (pass?.busy && pass.at > 20) {
+      // Le visiteur a tiré l'Excel d'avant jusqu'en bas.
+      await pass.fall();
+      cells = turn(i, demo, pass.full);
+      told = tell();
     } else {
-      frame.progress(0);
-      await drop(demo, i);
-      shown = i;
+      cells = hang(i, demo, true);
+      told = wait(asked ? 200 : 460).then(tell);
+      await pass!.fall(asked ? 640 : 1000);
     }
+    await frame.open(demo);
+    shown = i;
     bar.about(demo.trade);
-    await bar.tell(data.demos[i]!.idea, () => hurried);
-    if (hurried) pass!.finish();
-    await pass!.rise();
+    if (pass!.busy) pass!.morph = cells();
+    await told;
+    await pass!.rise(hurried ? 360 : 2300);
   } finally {
-    // Même si elle n'arrive pas : l'Excel remonte sur la démo d'avant.
-    if (pass?.busy) await pass.rise();
+    // Même si elle n'arrive pas, l'Excel remonte, sur la démo d'avant ; sauf si on vient de le tirer pour voir la suivante.
+    if (pass?.busy && !pulled?.next) await pass.rise(900);
     rest();
     bar.hush();
     coming = undefined;
@@ -194,26 +195,26 @@ async function live() {
       pulled = undefined;
       if (!pull.next && wanted === undefined) continue;
       if (pull.next) {
-        await go(step(wanted === undefined ? 1 : 0), true);
+        await go(step(wanted === undefined ? 1 : 0));
         continue;
       }
     }
-    // Le visiteur écrit, choisit, ou n'est plus là : on ne lui change pas la démo sous les yeux.
+    // À la fin d'un film, la démo suivante, toujours ; on attend seulement que le visiteur ait fini d'écrire, ou qu'il revienne.
     while (wanted === undefined && !pulled && (bar.taken || document.hidden)) await wait(250);
     if (pulled) continue;
     if (wanted === undefined && (names.length < 2 || calm.matches)) {
       await wait(400);
       continue;
     }
-    await go(step(wanted === undefined ? 1 : 0), false);
+    await go(step(wanted === undefined ? 1 : 0));
   }
 }
 /** Si elle ne vient pas : celle d'après ; ou, si c'est le visiteur qui l'a demandée, on reste sur celle qu'on voit. */
-async function go(i: number, whole: boolean) {
+async function go(i: number) {
   const asked = wanted !== undefined;
   for (let n = 0; n < names.length; n++) {
     try {
-      return await change((i + n) % names.length, whole);
+      return await change((i + n) % names.length, asked);
     } catch (e) {
       console.error(e);
       mark(shown);
@@ -235,13 +236,14 @@ async function arrive() {
   if (calm.matches || back || late) root.classList.add("ready");
   else {
     const rest = hasten();
-    cover();
+    const cells = hang(0, demo, false);
     const told = bar.tell(data.demos[0]!.idea, () => hurried);
     root.classList.add("ready");
     // Les cases ont besoin de la première image pour savoir ce qu'elles deviennent.
-    await Promise.all([told, Promise.race([here, wait(6000)])]);
-    if (hurried) pass!.finish();
-    await pass!.rise();
+    await Promise.race([here, wait(6000)]);
+    if (pass!.busy) pass!.morph = cells();
+    await told;
+    await pass!.rise(hurried ? 360 : 2500);
     rest();
     bar.hush();
   }
@@ -299,26 +301,26 @@ for (const end of ["touchend", "touchcancel"])
 trades.addEventListener("scroll", () => slid && settle());
 trades.addEventListener("wheel", () => ((slid = true), settle()), { passive: true });
 
-// Tirer le nom : l'Excel revient sous le doigt ; on lâche, la lumière remonte. Tiré à fond, ou simplement touché : la suivante.
+// Tirer le nom : l'Excel revient sous le doigt ; on lâche, la lumière remonte. Tiré à fond, ou simplement touché : le suivant.
 name.addEventListener("mousedown", (e) => e.preventDefault());
 name.addEventListener("pointerdown", async (e) => {
   if (e.button || calm.matches || !frame.photo) return;
-  // Une démo arrive : elle se presse, et le nom répondra juste après.
-  if (pass?.busy && pass.full !== stageLight()) return void ((hurried = true), pass.finish());
+  // L'Excel descend : il se presse, et le nom répondra juste après.
+  if (pass?.busy && !pass.loose) return void ((hurried = true), pass.finish());
   if (!pulled) {
     let free = () => {};
     pulled = { over: new Promise<void>((r) => (free = r)), free, next: false };
   }
   const mine = pulled;
-  if (!pass?.busy) (frame.rewind(), cover(true));
+  if (!pass?.busy) {
+    frame.rewind();
+    const cells = hang(shown, frame.demo, true);
+    pass!.morph = cells(true);
+  }
   const now = pass!;
   now.hold(e, () => ((mine.next = true), mine.free(), true));
   void now.rest().then(mine.free);
 });
-const stageLight = () => {
-  const box = $("bar").getBoundingClientRect();
-  return Math.round(box.y - stage.getBoundingClientRect().y + box.height / 2);
-};
 
 // ---------- Ce qu'il écrit ----------
 

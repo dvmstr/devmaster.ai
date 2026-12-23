@@ -15,17 +15,18 @@ Site de **Devmaster** (logiciels sur mesure pour les PME), en anglais (`/`), fra
 
 ## L'idée
 
-**Une idée s'écrit, un logiciel arrive.** Tout en bas, une barre, comme celle d'une IA. Une idée s'y écrit toute seule : « Un
-planning pour mes hôtels ». La lumière en part, avec le nom « **Devmaster** », et passe sur un Excel, comme en ont presque tous
-nos clients. Chacune de ses cases s'en détache, change d'allure et va se poser à sa place dans le logiciel qu'il devient : l'une
-de nos **vraies** démos. Alors son film se joue, une douzaine de secondes : l'appli en train de servir. Puis une autre idée, un
-autre métier.
+**Une idée s'écrit, un logiciel arrive.** La page s'ouvre sur un Excel, comme en ont presque tous nos clients. Sous lui, une
+barre, comme celle d'une IA, où une idée s'écrit toute seule : « Le planning de mes hôtels ». La lumière en part, avec le nom
+« **Devmaster** », et remonte l'Excel : chacune de ses cases s'en détache, change d'allure et va se poser à sa place dans le
+logiciel qu'il devient, l'une de nos **vraies** démos. Alors son film se joue, une douzaine de secondes : l'appli en train de
+servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre métier ; et ainsi de suite, sans fin.
 
 - **Le visiteur regarde.** Il peut choisir un métier (la rangée, comme les modes d'un appareil photo, ou un balayage), arrêter
-  le film d'un toucher, ou tirer le nom : l'Excel revient sous le doigt.
+  le film d'un toucher, ou tirer lui-même le nom : l'Excel descend et remonte sous le doigt, du même mouvement.
 - **La barre est à lui.** Ce qu'il écrit fait venir la démo qui lui ressemble (« camping » amène l'hôtel). Il envoie : son message
   s'envole en bulle, et la barre se partage en deux, WhatsApp ou e-mail, le message déjà écrit. En Chine, WhatsApp est bloqué :
-  la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé.
+  la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé. Son bouton dit toujours « Contact » : une
+  flèche n'expliquait rien. Et rien ne passe derrière elle : l'Excel s'arrête juste au-dessus.
 - **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, la connexion au portail.
 
 **L'astuce qui rend tout automatique : personne ne dessine rien.** Le film est tourné par un robot dans la vraie démo, et l'Excel
@@ -78,7 +79,7 @@ adresses internes, restent sur le serveur des démos (documentés là-bas).
 | Dans un guide | |
 |---|---|
 | `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail |
-| `idea` | l'idée qui s'écrit dans la barre avant cette démo, en trois langues : ce qu'un patron demanderait, 32 caractères au plus |
+| `idea` | l'idée qui s'écrit dans la barre avant cette démo, en trois langues : ce qu'un patron demanderait, en 25 caractères au plus (elle tient à côté du bouton, même au téléphone) |
 | `calls` | les mots qui la font venir quand un visiteur les écrit, en trois langues, séparés par des espaces |
 | `enter` | les étapes pour entrer (`goto`, `click`, `fill`, `press`, `drag`, `scroll`, `wait` ; `maybe` : tant pis si elle rate), ou un jeu par langue |
 | `start` | où commence le film : une adresse, ou des étapes, ou `{ "phone": …, "wide": … }`. **La première image est celle que l'Excel devient** : la plus dense, la plus colorée |
@@ -141,7 +142,7 @@ src/
   scripts/home.ts             l'accueil : la boucle (une démo, un film, une démo…), les gestes
   scripts/bar.ts              la barre : l'idée qui s'écrit, celle du visiteur, WhatsApp ou e-mail
   scripts/excel.ts            calcule et dessine l'Excel d'avant, et dit ce que chaque case devient
-  scripts/pass.ts             le passage de la lumière, sur la page ou dans la fenêtre ; le nom qu'on tire
+  scripts/pass.ts             l'Excel qui descend et remonte, la lumière à son bord, le nom qu'on tire
   scripts/morph.ts            les cases en vol, de l'Excel à l'appli
   scripts/frame.ts            la fenêtre : la première image, puis le film
   scripts/track.ts            le chemin de la caméra et de la main

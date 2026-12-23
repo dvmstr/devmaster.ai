@@ -30,19 +30,23 @@ export class Bar {
   private written = this.address.textContent;
   private demo = "";
   private since = 0;
+  /** La dernière fois qu'il y a touché. */
+  private wrote = -Infinity;
   private telling = 0;
   private timer = 0;
 
   constructor(private talk: Talk) {
     const { box, field, ask, ways } = this;
-    field.addEventListener("focus", () => (this.hush(), box.classList.add("on")));
+    field.addEventListener("focus", () => (this.hush(), (this.wrote = performance.now()), box.classList.add("on"), this.size()));
     field.addEventListener("blur", () => {
       box.classList.remove("on");
+      this.size();
       // Le clavier s'en va : Safari laisse parfois la page un peu plus haut.
       window.setTimeout(() => document.activeElement === field || scrollTo(0, 0), 60);
     });
     let pause = 0;
     field.addEventListener("input", () => {
+      this.wrote = performance.now();
       this.size();
       clearTimeout(pause);
       pause = window.setTimeout(() => this.heard(field.value), 320);
@@ -92,28 +96,38 @@ export class Bar {
   get opened() {
     return this.box.classList.contains("open");
   }
-  /** Le visiteur est en train d'écrire, de choisir, ou vient de le faire : on ne lui passe pas devant. */
-  get taken() {
-    return this.box.matches(".open, .sent") || document.activeElement === this.field || !!this.field.value.trim();
+  /** Le clavier est là. */
+  get writing() {
+    return document.activeElement === this.field;
   }
-  /** La largeur du bouton quand il dit ce qu'il fait ; quand on écrit, il se resserre en un rond. */
+  /** Le visiteur est en train d'écrire, ou de choisir : on ne lui change pas la démo sous les yeux. S'il s'arrête, on continue. */
+  get taken() {
+    return this.box.matches(".open, .sent") || (this.writing && performance.now() - this.wrote < 9000);
+  }
+  /** La largeur du bouton : entier, et replié sur son premier mot. */
   private measure() {
     const [icon, label] = [this.ask.querySelector<SVGElement>(".call")!, this.ask.querySelector("span")!];
     const { marginRight, width } = getComputedStyle(icon);
     const pad = parseFloat(getComputedStyle(this.ask).getPropertyValue("--pad"));
-    this.box.style.setProperty("--pill", `${Math.ceil(parseFloat(width) + parseFloat(marginRight) + label.offsetWidth + 2 * pad)}px`);
+    const pill = parseFloat(width) + parseFloat(marginRight) + label.offsetWidth + 2 * pad;
+    this.box.style.setProperty("--pill", `${Math.ceil(pill)}px`);
+    this.box.style.setProperty("--short", `${Math.ceil(pill - label.querySelector("b")!.offsetWidth)}px`);
   }
-  /** La barre grandit avec ce qu'on écrit, vers le haut. */
+  /** Tant qu'on y écrit, la barre grandit avec la phrase, vers le haut ; ensuite, elle redevient une ligne. */
   private size() {
     const { field, box } = this;
     box.classList.toggle("full", !!field.value.trim());
-    field.style.height = "auto";
+    box.classList.remove("tall");
+    field.style.height = "";
+    if (!this.writing) return void field.scrollTo(0, 0);
+    if (field.scrollHeight > field.clientHeight + 4) box.classList.add("tall");
     field.style.height = `${Math.min(field.scrollHeight, 132)}px`;
   }
 
   /** L'exemple : une idée s'écrit toute seule, puis s'envoie. `quick` : le visiteur est pressé. */
   async tell(idea: string, quick: () => boolean) {
-    if (this.taken || calm.matches) return;
+    // Ce qu'il a commencé à écrire reste là.
+    if (this.taken || this.writing || this.field.value.trim() || calm.matches) return;
     // À l'arrivée, elle est déjà en train d'écrire : rien ne se resserre sous les yeux.
     const first = !document.documentElement.classList.contains("ready");
     const mine = ++this.telling;
@@ -132,6 +146,8 @@ export class Bar {
     for (const c of idea) {
       if (over()) break;
       line.textContent += c;
+      // Trop long pour la barre : on suit le curseur.
+      line.scrollLeft = line.scrollWidth;
       seed = (seed * 16807) % 2147483647;
       await wait(22 + (seed % 34) + (c === " " ? 18 : 0));
     }

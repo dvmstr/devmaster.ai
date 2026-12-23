@@ -1,4 +1,4 @@
-/* La fenêtre (src/scripts/frame.ts) : la première image du film, la vidéo, la main ; et l'Excel qui les précède. */
+/* La fenêtre (src/scripts/frame.ts) : la première image du film, la vidéo, la main ; et l'Excel qui descend devant. */
 #app {
   position: relative;
   isolation: isolate;
@@ -102,50 +102,58 @@
   transform: none;
 }
 
-/* L'Excel (excel.ts), ses cases en vol (morph.ts), et la lumière qui suit son bord (pass.ts) ; dans la fenêtre, et sur la page. */
-.paper,
-.light,
-.fly {
+/* L'Excel (excel.ts), ses cases en vol (morph.ts), et la lumière qui suit son bord (pass.ts). */
+#before,
+#light,
+#fly {
   position: absolute;
   z-index: 4;
   top: 0;
   left: 0;
 }
-.paper,
-.light {
+#before,
+#light {
   right: 0;
   will-change: transform;
 }
-.paper {
+#before {
   overflow: hidden;
   background: #fff;
 }
-.paper canvas {
-  display: block;
+#before > div {
   will-change: transform;
 }
-.fly {
+#before canvas {
+  display: block;
+}
+/* Les données d'avant, qui s'effacent. */
+#before canvas + canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+#fly {
   z-index: 3;
   pointer-events: none;
 }
-.light {
+#light {
   z-index: 5;
   height: 0;
   pointer-events: none;
 }
-.light::before,
-.light::after {
+#light::before,
+#light::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
 }
-.light::before {
+#light::before {
   bottom: 0;
   height: 56px;
   background: linear-gradient(transparent, rgb(34 211 238 / 0.3));
 }
-.light::after {
+#light::after {
   top: -1px;
   height: 170px;
   background:

@@ -1,9 +1,9 @@
 {
   "trade": { "fr": "Hôtel", "en": "Hotel", "zh": "酒店" },
   "idea": {
-    "fr": "Un planning pour mes hôtels",
-    "en": "One schedule for all my hotels",
-    "zh": "一张排期表，管好我所有的酒店"
+    "fr": "Le planning de mes hôtels",
+    "en": "My hotel schedule",
+    "zh": "我所有酒店的排期"
   },
   "calls": {
     "fr": "hôtelier chambre gîte camping réservation séjour hébergement résidence location auberge ménage",

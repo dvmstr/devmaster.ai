@@ -8,9 +8,9 @@
     "zh": "酒店"
    },
    "idea": {
-    "fr": "Un planning pour mes hôtels",
-    "en": "One schedule for all my hotels",
-    "zh": "一张排期表，管好我所有的酒店"
+    "fr": "Le planning de mes hôtels",
+    "en": "My hotel schedule",
+    "zh": "我所有酒店的排期"
    },
    "calls": {
     "fr": "hôtelier chambre gîte camping réservation séjour hébergement résidence location auberge ménage",
@@ -40,9 +40,9 @@
     "zh": "不动产"
    },
    "idea": {
-    "fr": "Tous mes bâtiments en 3D",
-    "en": "All my buildings in 3D",
-    "zh": "把我所有的楼做成3D"
+    "fr": "Mes bâtiments en 3D",
+    "en": "My buildings in 3D",
+    "zh": "我的楼，做成 3D"
    },
    "calls": {
     "fr": "immeuble immeubles bâtiment bâtiments patrimoine foncier syndic copropriété bailleur bailleurs locaux amiante diagnostic campus maquette",
@@ -71,9 +71,9 @@
     "zh": "DJ"
    },
    "idea": {
-    "fr": "Un devis en ligne pour mes DJ",
-    "en": "Online quotes for my DJ nights",
-    "zh": "给我的 DJ 派对做在线报价"
+    "fr": "Mes devis en ligne",
+    "en": "My quotes, online",
+    "zh": "在线给客户报价"
    },
    "calls": {
     "fr": "soirée fête musique musicien sono sonorisation concert festival anniversaire discothèque",
@@ -102,9 +102,9 @@
     "zh": "婚礼"
    },
    "idea": {
-    "fr": "Le plan de table de mes mariages",
-    "en": "Seating plans for my weddings",
-    "zh": "给我的每场婚礼排好座位"
+    "fr": "Mes plans de table",
+    "en": "My seating plans",
+    "zh": "婚礼的座位安排"
    },
    "calls": {
     "fr": "mariages marier mariée noces fiancés fiançailles traiteur fleuriste table tables invités",
@@ -133,9 +133,9 @@
     "zh": "图纸"
    },
    "idea": {
-    "fr": "Les surfaces de tous mes plans",
-    "en": "Floor areas for all my plans",
-    "zh": "算出我所有图纸的面积"
+    "fr": "Les surfaces de mes plans",
+    "en": "My floor plan areas",
+    "zh": "图纸上的面积"
    },
    "calls": {
     "fr": "plan architecte géomètre surface surfaces métré mètres relevé relevés scanner cotes dessin dessinateur topographe BTP",
@@ -164,9 +164,9 @@
     "zh": "工厂"
    },
    "idea": {
-    "fr": "Un planning pour mes machines",
-    "en": "One schedule for my machines",
-    "zh": "一张排产表，管好我所有的机台"
+    "fr": "Le planning de mon usine",
+    "en": "My factory schedule",
+    "zh": "我工厂的排产"
    },
    "calls": {
     "fr": "usine usines atelier machine production fabrication fabricant industrie injection plastique moule moules usinage ordonnancement ouvrier traduction",

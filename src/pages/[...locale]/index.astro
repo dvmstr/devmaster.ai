@@ -111,9 +111,6 @@ const jsonLd = [
             <img src={`/vitrine/img/${first.phone!.src}.webp`} alt={`${demos[0]!.name[locale]}. ${demos[0]!.summary[locale]}`} fetchpriority="high" draggable="false" />
           </picture>
         </div>
-        <div class="paper" id="before-in" aria-hidden="true" hidden><canvas id="sheet-in"></canvas></div>
-        <canvas class="fly" id="fly-in" aria-hidden="true"></canvas>
-        <div class="light" id="light-in" aria-hidden="true" hidden></div>
       </section>
       <div id="trades" role="group" aria-label={t.demos}>
         {shown.map((d, i) => <button type="button" aria-pressed={i ? "false" : "true"}>{d.trade}</button>)}
@@ -123,13 +120,12 @@ const jsonLd = [
           <i class="aura" aria-hidden="true"></i>
           <i class="edge" aria-hidden="true"></i>
           <div class="glass">
-            <i class="orb" aria-hidden="true"></i>
-            <textarea id="idea" rows="1" maxlength="900" placeholder={t.talk.hint} aria-label={t.talk.label} enterkeyhint="send" autocomplete="off"></textarea>
+            <textarea id="idea" rows="1" maxlength="900" placeholder={t.talk.hint} aria-label={t.talk.label} enterkeyhint="send" autocomplete="off" spellcheck="false"></textarea>
             <p id="tell" aria-hidden="true"></p>
-            <button type="button" id="ask">
+            <button type="button" id="ask" aria-label={t.talk.ask.join("")}>
               <svg class="call" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 0 1-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 0 0 6.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 0 1 1.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z" /></svg>
-              <span>{t.talk.ask}</span>
-              <svg class="send" viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 20V4.5M5.2 11.2 12 4.4l6.8 6.8" /><path class="done" d="m4.8 12.6 4.9 4.9L19.4 7" /></svg>
+              <span>{t.talk.ask[0]}<b>{t.talk.ask[1]}</b></span>
+              <svg class="done" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.8 12.6 4.9 4.9L19.4 7" /></svg>
             </button>
           </div>
         </div>
@@ -140,9 +136,9 @@ const jsonLd = [
       </div>
     </main>
 
-    <canvas class="fly" id="fly" aria-hidden="true"></canvas>
-    <div class="paper" id="before" aria-hidden="true" hidden><canvas id="sheet"></canvas></div>
-    <div class="light" id="light" aria-hidden="true" hidden></div>
+    <canvas id="fly" aria-hidden="true"></canvas>
+    <div id="before" aria-hidden="true" hidden><div><canvas id="sheet"></canvas></div></div>
+    <div id="light" aria-hidden="true" hidden></div>
   </div>
 </Base>
 
@@ -503,16 +499,16 @@ const jsonLd = [
       color: var(--cyan);
     }
   }
-  /* ---------- Téléphone couché : la phrase et la barre à gauche, l'appli à droite ---------- */
+  /* ---------- Téléphone couché : la phrase à gauche, l'appli à droite, la barre dessous ---------- */
   @media (max-height: 519px) and (min-aspect-ratio: 13/10) {
     #stage {
       min-height: 300px;
     }
     main {
       display: grid;
-      grid-template: minmax(0, 1fr) auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr);
+      grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 0.9fr);
       gap: 0 22px;
-      padding: 50px max(22px, env(safe-area-inset-right)) 12px max(22px, env(safe-area-inset-left));
+      padding: 50px max(22px, env(safe-area-inset-right)) 10px max(22px, env(safe-area-inset-left));
     }
     h1 {
       grid-area: 2 / 1;
@@ -526,14 +522,14 @@ const jsonLd = [
       min-width: 0;
     }
     #bar {
-      grid-area: 4 / 1;
-      width: 100%;
+      grid-area: 5 / 1 / 6 / 3;
+      justify-self: center;
     }
     #app {
-      grid-area: 1 / 2 / 6 / 3;
+      grid-area: 1 / 2 / 5 / 3;
       place-self: stretch;
       width: auto;
-      margin: 0;
+      margin: 0 0 32px;
       contain: size;
     }
   }

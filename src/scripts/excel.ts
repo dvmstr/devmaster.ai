@@ -26,13 +26,12 @@ export interface Place {
   ky: number;
   /** Jusqu'où l'appli descend dans la feuille. */
   end: number;
-  /** Le bandeau vert, la barre de formule, les lettres, les numéros, les onglets, et ce qui reste libre dessous. */
+  /** Le bandeau vert, la barre de formule, les lettres, les numéros, les onglets. */
   band: number;
   formula: number;
   letters: number;
   left: number;
   tabs: number;
-  under?: number;
 }
 /** Un morceau de l'Excel, et ce qu'il devient : une place dans la feuille, une place dans l'appli. */
 export interface Piece {
@@ -107,7 +106,7 @@ export function origin(shot: Shot): [x: number, y: number] {
 
 /** `ink` : les mêmes mots, sans le papier, en lettres de lumière : ce qu'il en reste quand la feuille s'en va. */
 export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels: Labels, ink?: HTMLCanvasElement): Piece[] {
-  const { W, H, kx, ky, band, left, under = 0 } = place;
+  const { W, H, kx, ky, band, left } = place;
   const top = band + place.formula + place.letters;
   const phone = W < 700;
   const [X, Y] = [(x: number) => place.x + x * kx, (y: number) => place.y + y * ky];
@@ -124,7 +123,7 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   // Une rangée haute n'est pas un en-tête (ce sont des cartes côte à côte), ni celle qui contient déjà des chiffres (une année,
   // si).
   const first = head ? shot.words.filter((w) => w[2] >= head[0]! - 2 && w[2] + w[4] <= head[0]! + head[1]! + 2 && w[1] >= head[2]! - 2) : [];
-  const plain = !head || head[1]! * ky > 78 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0].replace(/\b(?:19|20)\d\d\b/, "")));
+  const plain = !head || head[1]! > 70 || (twins.length < 2 && head.length < 9) || first.some((w) => /\d[\s\u00a0\u202f]?\d{3}|\d{3}|\d\s?[€$£¥%]|[€$£¥]\s?\d/.test(w[0].replace(/\b(?:19|20)\d\d\b/, "")));
   const zone = main && { x: X(Math.max(0, main[2]!)) - 4, y: Y(head![0]!) - 4, head: plain ? 0 : Y(head![0]! + head![1]!) };
   // Des colonnes étroites et serrées (les mois d'une année) gardent chacune la leur.
   const steps = main ? main.slice(3).map((v, i) => (v - main[i + 2]!) * kx).sort((a, b) => a - b) : [];
@@ -304,10 +303,9 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     write(String(r + 1), left / 2, (y + ys[r + 1]!) / 2 + 1, "#666", "11px Arial, sans-serif", "center");
     fill(EDGE, 0, ys[r + 1]! - 1, left, 1);
   });
-  const foot = H - under - place.tabs;
-  fill("#f3f3f3", 0, foot, W, place.tabs + under);
+  const foot = H - place.tabs;
+  fill("#f3f3f3", 0, foot, W, place.tabs);
   fill(EDGE, 0, foot, W, 1);
-  if (under) fill(EDGE, 0, H - under, W, 1);
   const width = (t: string) => ((g.font = `${t === labels.title ? "700 " : ""}12px Arial, sans-serif`), g.measureText(t).width + 24);
   // Trop d'onglets pour la largeur : on a fait défiler jusqu'à celui qu'on regarde.
   let x = Math.min(0, W - 34 - labels.tabs.slice(0, labels.tabs.indexOf(labels.title) + 1).reduce((sum, t) => sum + width(t), 0));

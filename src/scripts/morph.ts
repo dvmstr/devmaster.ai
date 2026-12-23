@@ -8,7 +8,7 @@ import type { Piece, Rect } from "./excel";
 const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const soft = (a: number, b: number, x: number) => ((x = clamp((x - a) / (b - a))), x * x * (3 - 2 * x));
 
-/** La couleur qu'on trouve le plus autour d'une case de couleur : ce qu'on verrait si elle n'était pas là. */
+/** La couleur qu'on trouve le plus autour d'un morceau de l'appli : ce qu'on verrait s'il n'était pas là. */
 function around({ data, width, height }: ImageData, [x, y, w, h]: Rect) {
   const seen = new Map<number, number>();
   let [best, most] = ["#000", 0];
@@ -54,6 +54,7 @@ export class Morph {
     [canvas.width, canvas.height] = [Math.round(W * this.dpr), Math.round(H * this.dpr)];
     Object.assign(canvas.style, { width: `${W}px`, height: `${H}px` });
     this.g = canvas.getContext("2d");
+    this.last = open ? 0 : H;
     this.all = pieces.map((p) => {
       const [x, y, w, h] = p.from;
       const land = app.y + (p.to[1] + p.to[3] / 2) * app.k;
@@ -67,6 +68,8 @@ export class Morph {
         far: land > seen[1] + seen[3],
       };
     });
+    // Tout de suite, pendant que rien ne bouge : plus tard, on le verrait.
+    this.source();
   }
 
   /** Avance d'un instant ; `at` : où est la lumière. Rend vrai quand tout est posé. */
@@ -100,7 +103,7 @@ export class Morph {
     const g = small.getContext("2d", { willReadFrequently: true });
     g?.drawImage(shot, 0, 0, small.width, small.height);
     const pixels = g?.getImageData(0, 0, small.width, small.height);
-    if (pixels) for (const p of this.all) if (p.block) p.behind = around(pixels, p.to);
+    if (pixels) for (const p of this.all) p.behind = around(pixels, p.to);
     return (this.shot = shot);
   }
   draw(at: number) {
@@ -118,7 +121,7 @@ export class Morph {
     const s = sheet.width / Math.max(1, parseFloat(sheet.style.width));
     const land = ([x, y, w, h]: Rect): Rect => [app.x + x * app.k, app.y + y * app.k, w * app.k, h * app.k];
 
-    // Sa place l'attend : on l'efface avec ce qui l'entoure.
+    // Sa place l'attend, de la couleur de ce qui l'entoure.
     g.save();
     g.beginPath();
     g.rect(...seen);
@@ -128,10 +131,8 @@ export class Morph {
       const [x, y, w, h] = p.to;
       const e = p.block ? 1 : 0.5;
       const [X, Y, w1, h1] = land([x - e, y - e, w + 2 * e, h + 2 * e]);
-      if (p.behind) {
-        g.fillStyle = p.behind;
-        g.fillRect(X, Y, w1, h1);
-      } else g.drawImage(photo, Math.max(0, (x - 2) * px), Math.max(0, (y - e) * px), px, Math.max(1, (h + 2 * e) * px), X, Y, w1, h1);
+      g.fillStyle = p.behind ?? "#000";
+      g.fillRect(X, Y, w1, h1);
     }
     g.restore();
 
@@ -182,8 +183,6 @@ export class Morph {
   /** Fini : plus rien à dessiner. */
   end() {
     for (const p of this.all) [p.t, p.v] = [1, 0];
-    this.draw(0);
-    // La mémoire d'une toile plein écran n'est pas donnée, sur un téléphone.
-    for (const canvas of [this.on.canvas, this.on.sheet, this.on.ink, this.shot]) if (canvas) canvas.width = 0;
+    for (const canvas of [this.on.canvas, this.on.ink, this.shot]) if (canvas) canvas.width = 0;
   }
 }

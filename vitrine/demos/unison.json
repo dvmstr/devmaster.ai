@@ -1,9 +1,9 @@
 {
   "trade": { "fr": "Usine", "en": "Factory", "zh": "工厂" },
   "idea": {
-    "fr": "Un planning pour mes machines",
-    "en": "One schedule for my machines",
-    "zh": "一张排产表，管好我所有的机台"
+    "fr": "Le planning de mon usine",
+    "en": "My factory schedule",
+    "zh": "我工厂的排产"
   },
   "calls": {
     "fr": "usine usines atelier machine production fabrication fabricant industrie injection plastique moule moules usinage ordonnancement ouvrier traduction",

@@ -19,7 +19,7 @@
     "notes": ["DO NOT SORT !!", "updated 12/11 (Karen)", "to check", "old tab, not used any more"]
   },
   "talk": {
-    "ask": "Contact us",
+    "ask": ["Contact", " us"],
     "hint": "Your idea…",
     "label": "Tell us your idea",
     "any": "An app instead of my spreadsheet",

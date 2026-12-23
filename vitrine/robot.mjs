@@ -458,6 +458,8 @@ const launch = (demo, lang, door) =>
     args: [
       `--host-resolver-rules=MAP ${demo.host}:443 127.0.0.1:${door.port}`,
       "--force-color-profile=srgb",
+      // Les lettres à leur vraie place, comme sur un Mac ou un iPhone : sinon, elles s'alignent sur les pixels et s'écartent.
+      "--font-render-hinting=none",
       // Une carte 3D se dessine sans carte graphique, mais lentement : seulement pour une démo qui en a une.
       ...(demo.webgl ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--disable-3d-apis"]),
     ],
@@ -526,5 +528,9 @@ for (const entry of await fs.readdir(OUT, { withFileTypes: true })) {
   }
   for (const file of await fs.readdir(join(OUT, entry.name))) for (const name of files(await read(join(OUT, entry.name, file), {}))) used.add(name);
 }
-for (const file of await fs.readdir(join(OUT, "img"))) if (!used.has(file)) await fs.rm(join(OUT, "img", file));
+// Ce qui ne sert plus ; mais rien de récent : un autre tournage est peut-être en route.
+for (const name of await fs.readdir(join(OUT, "img"))) {
+  const file = join(OUT, "img", name);
+  if (!used.has(name) && Date.now() - (await fs.stat(file)).mtimeMs > 6 * 3_600_000) await fs.rm(file, { force: true });
+}
 if (failed.length) process.exit(1);

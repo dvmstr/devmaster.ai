@@ -1,9 +1,9 @@
 {
   "trade": { "fr": "Plans", "en": "Floor plans", "zh": "图纸" },
   "idea": {
-    "fr": "Les surfaces de tous mes plans",
-    "en": "Floor areas for all my plans",
-    "zh": "算出我所有图纸的面积"
+    "fr": "Les surfaces de mes plans",
+    "en": "My floor plan areas",
+    "zh": "图纸上的面积"
   },
   "calls": {
     "fr": "plan architecte géomètre surface surfaces métré mètres relevé relevés scanner cotes dessin dessinateur topographe BTP",

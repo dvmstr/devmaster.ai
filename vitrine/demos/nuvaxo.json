@@ -5,9 +5,9 @@
   "still": true,
   "trade": { "fr": "Immobilier", "en": "Property", "zh": "不动产" },
   "idea": {
-    "fr": "Tous mes bâtiments en 3D",
-    "en": "All my buildings in 3D",
-    "zh": "把我所有的楼做成3D"
+    "fr": "Mes bâtiments en 3D",
+    "en": "My buildings in 3D",
+    "zh": "我的楼，做成 3D"
   },
   "calls": {
     "fr": "immeuble immeubles bâtiment bâtiments patrimoine foncier syndic copropriété bailleur bailleurs locaux amiante diagnostic campus maquette",
