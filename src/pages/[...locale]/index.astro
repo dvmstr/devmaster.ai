@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { getEntry } from "astro:content";
 import "../../styles/window.css";
 import "../../styles/bar.css";
+import Logo from "../../components/Logo.astro";
 import Base from "../../layouts/Base.astro";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
@@ -89,13 +90,15 @@ const jsonLd = [
   <div id="stage">
     <header>
       <details id="menu">
-        <summary aria-label={t.header.menu}><span lang={LOCALE_META[locale].htmlLang}>{{ en: "EN", fr: "FR", zh: "中文" }[locale]}</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="m1 1 4 4 4-4" /></svg></summary>
+        <summary aria-label={t.header.menu} title={t.header.menu}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" /><ellipse cx="12" cy="12" rx="4" ry="9.4" /><path d="M2.6 12h18.8" /></svg>
+        </summary>
         <nav aria-label={t.header.menu}>
           {[locale, ...LOCALES.filter((l) => l !== locale)].map((l) => <a href={homePath(l)} hreflang={LOCALE_META[l].htmlLang} lang={LOCALE_META[l].htmlLang} aria-current={l === locale ? "true" : undefined}>{LOCALE_META[l].name}</a>)}
           <a class="legal" href={localePath(locale, "/legal/")}>{t.header.legal}</a>
         </nav>
       </details>
-      <p id="brand">Devmaster</p>
+      <p id="brand"><Logo /></p>
       <a class="login" href={SITE.portalUrl} aria-label={t.header.client} title={t.header.client}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" /><circle cx="12" cy="9.9" r="3.2" /><path d="M5.8 18.9c1.1-2.5 3.4-3.9 6.2-3.9s5.1 1.4 6.2 3.9" /></svg>
       </a>
@@ -120,12 +123,13 @@ const jsonLd = [
           <i class="aura" aria-hidden="true"></i>
           <i class="edge" aria-hidden="true"></i>
           <div class="glass">
-            <textarea id="idea" rows="1" maxlength="900" placeholder={t.talk.hint} aria-label={t.talk.label} enterkeyhint="send" autocomplete="off" spellcheck="false"></textarea>
-            <p id="tell" aria-hidden="true"></p>
-            <button type="button" id="ask" aria-label={t.talk.ask.join("")}>
-              <svg class="call" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 0 1-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 0 0 6.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 0 1 1.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z" /></svg>
-              <span>{t.talk.ask[0]}<b>{t.talk.ask[1]}</b></span>
-              <svg class="done" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.8 12.6 4.9 4.9L19.4 7" /></svg>
+            <div class="field">
+              <textarea id="idea" rows="1" maxlength="900" placeholder={t.talk.hint} aria-label={t.talk.label} enterkeyhint="send" autocomplete="off" spellcheck="false"></textarea>
+              <p id="tell" aria-hidden="true"></p>
+            </div>
+            <button type="button" id="ask">
+              <span>{t.talk.ask}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.8 12.6 4.9 4.9L19.4 7" /></svg>
             </button>
           </div>
         </div>
@@ -157,6 +161,11 @@ const jsonLd = [
     height: 100svh;
     min-height: 480px;
     overflow: hidden;
+    /*
+     * Une seule colonne : la fenêtre, la barre et les deux icônes s'y alignent. Au téléphone, elle laisse de vraies marges, un peu
+     * plus si l'écran est court : le film (376 × 450) se voit en entier. Sur une tablette debout, la hauteur donne la largeur.
+     */
+    --col: min(100vw - 48px, max(min(100vw - 72px, 440px), (100svh - 290px) / 1.197));
     /* Ici on tire, on balaie : aucun geste ne doit sélectionner du texte. */
     user-select: none;
     -webkit-user-select: none;
@@ -175,49 +184,35 @@ const jsonLd = [
     z-index: 9;
     color: var(--soft);
   }
-  .login {
-    /* 48 px à toucher ; le dessin, lui, finit sur la marge. */
-    right: max(11px, env(safe-area-inset-right) - 11px);
+  /* Deux dessins au trait, jumeaux, de chaque côté du logo. 48 px à toucher ; le dessin, lui, finit sur la marge. */
+  .login,
+  summary {
     display: grid;
     place-items: center;
     width: 48px;
     height: 56px;
   }
-  .login svg {
-    width: 26px;
-  }
-  header svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .login {
+    right: max(12px, env(safe-area-inset-right) - 11px);
   }
   #menu {
-    left: max(11px, env(safe-area-inset-left) - 11px);
+    left: max(12px, env(safe-area-inset-left) - 11px);
   }
   summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 48px;
-    height: 56px;
-    padding: 0 11px;
-    font-size: 15px;
-    font-weight: 550;
     list-style: none;
     cursor: pointer;
   }
   summary::-webkit-details-marker {
     display: none;
   }
-  summary svg {
-    width: 9px;
-    margin-top: 1px;
-    transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-  [open] > summary svg {
-    rotate: 180deg;
+  header svg {
+    width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: color 0.3s;
   }
   .login:hover,
   summary:hover,
@@ -227,18 +222,18 @@ const jsonLd = [
   #menu nav {
     position: absolute;
     top: 52px;
-    left: 5px;
+    left: 11px;
     width: max-content;
-    min-width: 204px;
+    min-width: 190px;
     padding: 6px;
-    border-radius: 20px;
+    border-radius: 22px;
     background: rgb(20 24 26 / 0.82);
     -webkit-backdrop-filter: blur(26px) saturate(1.7);
     backdrop-filter: blur(26px) saturate(1.7);
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.13),
+      inset 0 0 0 var(--hair) rgb(255 255 255 / 0.2),
       0 24px 70px rgb(0 0 0 / 0.65);
-    transform-origin: 26px 0;
+    transform-origin: 14px 0;
     animation: open 0.34s cubic-bezier(0.25, 1.25, 0.4, 1);
   }
   @keyframes open {
@@ -249,14 +244,14 @@ const jsonLd = [
   }
   #menu nav a {
     display: block;
-    padding: 0 14px;
-    border-radius: 14px;
+    padding: 0 16px;
+    border-radius: 16px;
     color: var(--ink);
     font-size: 16px;
     line-height: 44px;
   }
   #menu nav a[aria-current] {
-    color: var(--cyan);
+    color: var(--ice);
   }
   #menu nav .legal {
     position: relative;
@@ -267,21 +262,20 @@ const jsonLd = [
   #menu nav .legal::before {
     content: "";
     position: absolute;
-    inset: -6px 14px auto;
-    height: 1px;
+    inset: -6px 16px auto;
+    height: var(--hair);
     background: rgb(255 255 255 / 0.12);
   }
   #menu nav a:hover {
     background: rgb(255 255 255 / 0.08);
   }
-  /* Le nom est aussi la poignée : il porte la lumière, et se tire du doigt. */
+  /* Le logo est aussi la poignée : il porte la lumière, et se tire du doigt. */
   #brand {
     position: absolute;
     z-index: 6;
     left: 50%;
-    padding: 0 26px;
-    font-size: 18px;
-    font-weight: 600;
+    padding: 0 20px;
+    font-size: clamp(19px, 5.3vw, 22px);
     line-height: 56px;
     transform: translate(-50%, 0);
     cursor: grab;
@@ -300,21 +294,21 @@ const jsonLd = [
     border-radius: 99px;
   }
   #brand::before {
-    inset: 6px 0;
+    inset: 8px 0;
     background: #000;
     box-shadow:
-      inset 0 0 0 1px rgb(34 211 238 / 0.6),
-      0 0 34px rgb(34 211 238 / 0.45);
+      inset 0 0 0 var(--hair) rgb(143 229 244 / 0.6),
+      0 0 30px rgb(34 211 238 / 0.3);
     opacity: 0;
     transition: opacity 0.7s;
   }
   #brand::after {
     left: 50%;
-    bottom: 9px;
-    width: 22px;
-    height: 2.5px;
-    margin-left: -11px;
-    background: var(--cyan);
+    bottom: 8px;
+    width: 34px;
+    height: 1px;
+    margin-left: -17px;
+    background: linear-gradient(90deg, #8fe5f400, var(--ice), #8fe5f400);
     transition: transform 0.6s 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
   }
   :global(.passing) :is(.login, #menu) {
@@ -338,28 +332,26 @@ const jsonLd = [
     flex-direction: column;
     align-items: center;
     height: 100%;
-    padding: clamp(56px, 8.3svh, 72px) 0 clamp(12px, 2.1svh, 26px);
+    padding: clamp(58px, 9.4svh, 84px) 0 clamp(14px, 2.7svh, 30px);
     text-align: center;
   }
   h1 {
     flex: none;
-    margin-bottom: clamp(9px, 1.6svh, 14px);
+    margin-bottom: clamp(12px, 2.7svh, 24px);
+    color: #fff;
     font-size: var(--title);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: var(--tight);
+    font-weight: 400;
+    line-height: 1.22;
+    letter-spacing: 0.002em;
   }
   h1 > :global(span) {
     display: block;
     white-space: nowrap;
   }
-  /*
-   * Ce qu'on y voit : src/styles/window.css. Au téléphone, toute la largeur ; sur une tablette debout, la hauteur qui reste
-   * donne la largeur. Jamais plus haute que le film (376 × 450).
-   */
+  /* Ce qu'on y voit : src/styles/window.css. Jamais plus haute que le film. */
   #app {
-    flex: 0 1 calc(min(100vw - 32px, max(440px, (100svh - 250px) / 1.197)) * 1.197);
-    width: min(100% - 32px, max(440px, (100svh - 250px) / 1.197));
+    flex: 0 1 calc(var(--col) * 1.197);
+    width: var(--col);
     min-height: 0;
     margin: auto 0;
     border-radius: clamp(22px, 7.5vw, 32px);
@@ -371,7 +363,7 @@ const jsonLd = [
     flex: none;
     gap: 26px;
     width: 100%;
-    margin: 2px 0 4px;
+    margin: clamp(4px, 1.1svh, 10px) 0 clamp(4px, 1.1svh, 10px);
     padding: 0 50%;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -391,28 +383,28 @@ const jsonLd = [
     background: none;
     color: var(--soft);
     font-size: 16px;
-    font-weight: 550;
+    font-weight: 400;
+    letter-spacing: 0.01em;
     line-height: 44px;
     cursor: pointer;
     transition: color 0.3s;
   }
   #trades button[aria-pressed="true"] {
-    color: var(--cyan);
+    color: #fff;
   }
   /* Où en est le film : le trait se remplit sous le métier qu'on regarde. */
   #trades button::before,
   #trades button::after {
     content: "";
     position: absolute;
-    inset: auto 0 6px;
-    height: 2.5px;
-    border-radius: 2px;
-    background: rgb(34 211 238 / 0.24);
+    inset: auto 0 8px;
+    height: var(--hair);
+    background: rgb(255 255 255 / 0.22);
     opacity: 0;
     transition: opacity 0.35s;
   }
   #trades button::after {
-    background: var(--cyan);
+    background: var(--ice);
     transform: scaleX(var(--part));
     transform-origin: 0 0;
   }
@@ -453,13 +445,16 @@ const jsonLd = [
   /* ---------- Ordinateur : l'appli prend la scène ---------- */
   @media (min-width: 900px) and (min-height: 520px) {
     #stage {
-      --top: clamp(56px, 7.6svh, 84px);
-      --gap: clamp(12px, 2.3svh, 30px);
+      --top: clamp(60px, 9.2svh, 104px);
+      --gap: clamp(14px, 3.2svh, 42px);
       --row: clamp(40px, 5.6svh, 54px);
-      --bar: clamp(54px, 7.2svh, 78px);
-      --low: clamp(14px, 2.8svh, 34px);
+      --bar: clamp(46px, 6.1svh, 64px);
+      --low: clamp(16px, 3.6svh, 44px);
       /* La place qui reste en hauteur donne la largeur. */
-      --wide: min(100vw - 96px, (max(100svh, 480px) - var(--top) - var(--title) * 1.1 - var(--gap) - var(--row) - var(--bar) - var(--low) - 6px) * 1.62);
+      --wide: min(100vw - 96px, (max(100svh, 480px) - var(--top) - var(--title) * 1.22 - var(--gap) - var(--row) - var(--bar) - var(--low) - 6px) * 1.62);
+    }
+    #brand {
+      font-size: clamp(21px, 2.9svh, 28px);
     }
     main {
       justify-content: center;
@@ -495,9 +490,6 @@ const jsonLd = [
     #trades button:hover {
       color: var(--ink);
     }
-    #trades button[aria-pressed="true"] {
-      color: var(--cyan);
-    }
   }
   /* ---------- Téléphone couché : la phrase à gauche, l'appli à droite, la barre dessous ---------- */
   @media (max-height: 519px) and (min-aspect-ratio: 13/10) {
@@ -512,7 +504,7 @@ const jsonLd = [
     }
     h1 {
       grid-area: 2 / 1;
-      font-size: min(clamp(22px, 3.7vw, 34px), 4.4vw);
+      font-size: min(clamp(20px, 3.5vw, 32px), 4.2vw);
     }
     h1 > :global(span) {
       display: block;

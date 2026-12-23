@@ -107,8 +107,12 @@ tout seul.
 
 ## L'allure
 
-Du noir, du blanc, un gris, et une seule note vive : le cyan. Les applis, elles, gardent chacune leur personnalité : claires,
-sombres, colorées. C'est le « sur mesure ». Autour, rien : une phrase, une fenêtre, une rangée de métiers, un bouton.
+Tout part du **logo** : sa police (Exo 2), son dégradé, sa finesse. C'est lui, en haut au centre, qui porte la lumière sur l'Excel
+(`src/components/Logo.astro`), et le bouton « Contact » est fait de la même matière (`--teal`, dans `global.css`).
+
+Du noir, du blanc, un gris, et une seule lumière : le cyan, en traits fins. Les applis, elles, gardent chacune leur
+personnalité : claires, sombres, colorées. C'est le « sur mesure ». Autour, presque rien : une phrase, une fenêtre, une rangée de
+métiers, une barre, tous alignés sur la même colonne (`--col`). De l'air entre chacun. Avant d'ajouter, voir ce qu'on peut enlever.
 
 ## Modifier un texte
 
@@ -147,6 +151,7 @@ src/
   scripts/morph.ts            les cases en vol, de l'Excel à l'appli
   scripts/frame.ts            la fenêtre : la première image, puis le film
   scripts/track.ts            le chemin de la caméra et de la main
+  components/Logo.astro       le logo : son dessin et son nom
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
   lib/                        langues (i18n.ts), coordonnées (site.ts)
   styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css)
@@ -173,8 +178,8 @@ scripts/                      photos.mjs (avant chaque build), icônes, images d
 - **Langue** : à la racine, Netlify suit la langue du navigateur (`public/_redirects`) ; les liens du site vers l'anglais
   ajoutent `?lang=en`. Vraies pages par langue (`lang`, titre, description, `hreflang`, `sitemap-index.xml`, données
   structurées, image de partage). Mentions légales en `noindex`. Une démo s'affiche dans la langue de la page si elle l'a.
-- **Police** : sur Mac et iPhone, la police système (San Francisco) ; ailleurs, Inter, incluse dans le site et chargée
-  seulement si nécessaire.
+- **Police** : Exo 2, celle du logo, la même sur tous les appareils, incluse dans le site : le latin, graisses 200 à 500 (41 Ko,
+  préchargée). Les idéogrammes prennent la police chinoise du système.
 - **Aucun appel externe** au chargement, ni cookie, ni traceur, ni stockage dans le navigateur.
 - **CSP** : ne pas ajouter d'attribut `style="…"` ni de script en ligne dans les gabarits : ils seraient bloqués.
   Les styles vont dans les blocs `<style>` (Astro les déclare).

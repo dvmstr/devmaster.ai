@@ -86,11 +86,8 @@ export class Bar {
     // À l'arrivée, elle est déjà fermée : rien ne bouge.
     box.classList.add("still");
     this.close();
-    this.measure();
     void box.offsetWidth;
     box.classList.remove("still");
-    void document.fonts?.ready.then(() => this.measure());
-    addEventListener("resize", () => this.measure());
   }
 
   get opened() {
@@ -103,15 +100,6 @@ export class Bar {
   /** Le visiteur est en train d'écrire, ou de choisir : on ne lui change pas la démo sous les yeux. S'il s'arrête, on continue. */
   get taken() {
     return this.box.matches(".open, .sent") || (this.writing && performance.now() - this.wrote < 9000);
-  }
-  /** La largeur du bouton : entier, et replié sur son premier mot. */
-  private measure() {
-    const [icon, label] = [this.ask.querySelector<SVGElement>(".call")!, this.ask.querySelector("span")!];
-    const { marginRight, width } = getComputedStyle(icon);
-    const pad = parseFloat(getComputedStyle(this.ask).getPropertyValue("--pad"));
-    const pill = parseFloat(width) + parseFloat(marginRight) + label.offsetWidth + 2 * pad;
-    this.box.style.setProperty("--pill", `${Math.ceil(pill)}px`);
-    this.box.style.setProperty("--short", `${Math.ceil(pill - label.querySelector("b")!.offsetWidth)}px`);
   }
   /** Tant qu'on y écrit, la barre grandit avec la phrase, vers le haut ; ensuite, elle redevient une ligne. */
   private size() {
@@ -140,8 +128,7 @@ export class Bar {
     box.classList.add("telling");
     if (first) window.setTimeout(() => box.classList.remove("still"), 60);
     const over = () => mine !== this.telling || quick();
-    // Le bouton se resserre d'abord : la phrase a toute la place.
-    if (!first && !quick()) await wait(240);
+    if (!first && !quick()) await wait(200);
     let seed = idea.length * 7919;
     for (const c of idea) {
       if (over()) break;

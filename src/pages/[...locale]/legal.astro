@@ -1,5 +1,6 @@
 ---
 import { getEntry } from "astro:content";
+import Logo from "../../components/Logo.astro";
 import Base from "../../layouts/Base.astro";
 import { homePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
@@ -18,9 +19,7 @@ const fill = (text: string) =>
   <main>
     <div>
       <div>
-        <a href={homePath(locale)}>
-          <span aria-hidden="true">←</span> {t.backLink}
-        </a>
+        <a href={homePath(locale)} aria-label={t.backLink} title={t.backLink}><Logo /></a>
       </div>
 
       <h1>{t.pageTitle}</h1>
@@ -67,37 +66,33 @@ const fill = (text: string) =>
   main {
     max-width: 760px;
     margin: 0 auto;
-    padding: 40px 24px 120px;
+    padding: 28px 24px 120px;
     color: #a9b3b8;
     font-size: 16px;
     line-height: 1.6;
   }
   a {
     display: inline-block;
-    padding: 12px 0;
-    color: var(--soft);
-    font-size: 15px;
-    transition: color 0.2s;
+    font-size: 22px;
+    transition: opacity 0.2s;
   }
   a:hover {
-    color: #fff;
+    opacity: 0.75;
   }
   h1 {
     margin: 48px 0 64px;
     color: #fff;
-    font-size: clamp(38px, 7vw, 60px);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    font-size: clamp(34px, 6.4vw, 54px);
+    font-weight: 300;
+    line-height: 1.12;
   }
   h2,
   h3 {
     margin: 52px 0 14px;
     color: #fff;
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 23px;
+    font-weight: 300;
     line-height: 1.25;
-    letter-spacing: -0.02em;
   }
   h3 {
     margin-top: 28px;
@@ -112,7 +107,7 @@ const fill = (text: string) =>
   }
   strong {
     color: #fff;
-    font-weight: 500;
+    font-weight: 400;
   }
   .small {
     color: var(--soft);

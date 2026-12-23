@@ -19,7 +19,7 @@
     "notes": ["NE PAS TRIER !!", "màj le 12/11 (Karine)", "à vérifier", "l’ancien onglet ne sert plus"]
   },
   "talk": {
-    "ask": ["Contact", "ez‑nous"],
+    "ask": "Contact",
     "hint": "Votre idée…",
     "label": "Écrivez‑nous votre idée",
     "any": "Un logiciel à la place d’Excel",

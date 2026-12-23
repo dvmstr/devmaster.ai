@@ -68,7 +68,7 @@ const ogImage = new URL(`/og/${locale}.jpg`, SITE.url).href;
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <Font cssVariable="--font-inter" />
+    <Font cssVariable="--font-exo" preload />
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />)}
   </head>
   <body>
