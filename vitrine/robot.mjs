@@ -267,12 +267,15 @@ function montage(stride) {
 
 // ---------- Sans guide ----------
 
-/** Les écrans du menu : leurs adresses, une fois chacune, sans ce qui sort de l'appli. */
+/** Les écrans du menu : leurs adresses, une fois chacune, sans ce qui sort de l'appli ; et le nom que leur donne le menu. */
 const menu = (page) =>
   page.evaluate(() => {
     const shown = [...document.querySelectorAll("nav a[href], aside a[href], [role=navigation] a[href]")].filter((a) => a.checkVisibility() && a.origin === location.origin);
-    return [...new Set(shown.map((a) => a.pathname + a.search + (a.hash.startsWith("#/") ? a.hash : "")))];
+    const text = (a) => (a.innerText || a.ariaLabel || a.title || "").replace(/\s+/g, " ").replace(/^\d+\+?\s|\s*\d+\+?$/g, "").trim();
+    return [...new Map(shown.map((a) => [a.pathname + a.search + (a.hash.startsWith("#/") ? a.hash : ""), text(a)]))];
   });
+/** « Négoce et représentation commerciale » : « Négoce ». Le secteur d'une fiche du portail, tel qu'il tient dans la rangée des métiers. */
+const short = (sector) => Object.fromEntries(Object.entries(sector).filter(([, t]) => t).map(([lang, t]) => [lang, t.split(/,|\s(?:et|and|&|–|-)\s|[(/、]|(?<=\p{Script=Han}{2})[与和及]/u)[0].trim()]));
 /**
  * Une démo dont personne n'a écrit le guide : on entre par le premier compte proposé, on ouvre chaque écran du menu, et l'on
  * garde les plus riches. Le plus dense, avec des couleurs et des colonnes, ouvre le film : il fait le meilleur Excel.
@@ -298,24 +301,35 @@ async function discover(browser, demo) {
     enter.push({ click: name });
     await play(page, base, [{ click: name }], "wide");
   }
-  const found = [];
-  for (const goto of (await menu(page)).slice(0, 14)) {
-    try {
-      await play(page, base, [{ goto }], "wide");
-      const { title, words, blocks, cols } = await page.evaluate(survey, FORMATS.wide.height);
-      const wide = Math.max(0, ...cols.map((c) => c.length - 3));
-      if (words.length > 25 && !found.some((f) => f.title === title)) found.push({ goto, title, score: Math.min(words.length, 160) + 4 * Math.min(blocks.length, 40) + 8 * Math.min(wide, 14) });
-    } catch {
-      // Une page qui ne vient pas n'est pas une page à montrer.
+  const screens = (await menu(page)).slice(0, 14);
+  const [start, film, titles] = [{}, {}, {}];
+  // Le plus riche sur un grand écran ne l'est pas toujours au téléphone : on choisit pour chacun.
+  for (const format of NAMES) {
+    await page.setViewportSize(FORMATS[format]);
+    const found = [];
+    for (const [goto, name] of screens) {
+      try {
+        await play(page, base, [{ goto }], format);
+        const { title, words, blocks, cols } = await page.evaluate(survey, FORMATS[format].height);
+        // Ce qui irait dans un tableur : ni les menus, ni les boutons.
+        const data = words.filter((w) => w[7] === 0).length;
+        const wide = Math.max(0, ...cols.map((c) => c.length - 3));
+        if (data > 12 && !found.some((f) => f.title === title)) found.push({ goto, name, title, score: Math.min(data, 160) + 4 * Math.min(blocks.length, 40) + 8 * Math.min(wide, 14) });
+      } catch {
+        // Une page qui ne vient pas n'est pas une page à montrer.
+      }
     }
+    const [first, ...others] = found.sort((a, b) => b.score - a.score);
+    if (!first) throw new Error("rien à montrer : écrire son guide");
+    start[format] = first.goto;
+    // Le nom de l'écran dans le menu fait un bon nom de fichier ; son titre est parfois une phrase entière.
+    titles[format] = first.name.length > 1 && first.name.length < 26 ? first.name : first.title;
+    // On regarde le premier, on y descend un peu ; puis les deux suivants, ouverts depuis le menu quand on le voit.
+    film[format] = [{ hold: 700 }, { y: 320 }, ...others.slice(0, 2).flatMap(({ goto }) => [{ go: goto, tap: `css=nav a[href="${goto}"], aside a[href="${goto}"]`, hold: 700 }, { y: 320 }])];
+    console.log(`  ${demo.slug} sans guide, ${format} : ${enter.map((e) => e.click ?? e.goto).join(" → ")} ; ${[first, ...others.slice(0, 2)].map((s) => s.goto).join(", ")}`);
   }
   await context.close();
-  const [first, ...others] = [...found].sort((a, b) => b.score - a.score);
-  if (!first) throw new Error("rien à montrer : écrire son guide");
-  // On regarde le premier, on y descend un peu ; puis les deux suivants, ouverts depuis le menu quand on le voit.
-  const film = [{ hold: 700 }, { y: 320 }, ...others.slice(0, 2).flatMap(({ goto }) => [{ go: goto, tap: `css=nav a[href="${goto}"], aside a[href="${goto}"]`, hold: 700 }, { y: 320 }])];
-  console.log(`  ${demo.slug} sans guide : ${enter.map((e) => e.click ?? e.goto).join(" → ")} ; ${[first, ...others.slice(0, 2)].map((s) => s.goto).join(", ")}`);
-  return { enter, start: first.goto, film };
+  return { enter, start, film, title: { fr: titles.wide.slice(0, 40) } };
 }
 
 // ---------- Une démo ----------
@@ -506,7 +520,7 @@ for (const slug of asked.length ? asked : shown.map((d) => d.slug)) {
     const card = shown.find((d) => d.slug === slug);
     const guide = createHash("sha256").update(text).digest("hex").slice(0, 12);
     const demo = { slug, host: `${slug}.demo.devmaster.ai`, ...JSON.parse(text), guide };
-    demo.trade ??= card?.industry ?? { fr: slug, en: slug, zh: slug };
+    demo.trade ??= card?.industry ? short(card.industry) : { fr: slug, en: slug, zh: slug };
     locate(demo);
     // Une semaine au plus : les plannings des démos commencent aujourd'hui, leurs films ne doivent pas vieillir.
     const fresh = sent[slug]?.version === demo.version && Date.now() - sent[slug].at < 7 * DAY - 36e5;

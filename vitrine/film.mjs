@@ -142,10 +142,12 @@ export class Film {
   }
   /**
    * Une image, à la définition des meilleurs écrans : sans `clip`, le navigateur la rendrait trois fois plus petite. Pour la
-   * vidéo, un JPEG à peine compressé : l'œil n'y voit rien, et le robot va plus vite.
+   * vidéo, un JPEG à peine compressé : l'œil n'y voit rien, et le robot va plus vite. Le cadre se compte depuis le haut de la
+   * page : quand elle défile, il descend avec elle.
    */
   async picture(format = "jpeg") {
-    const clip = { x: 0, y: 0, width: this.width, height: this.height, scale: this.scale };
+    const [x, y] = await this.page.evaluate(() => [visualViewport.pageLeft, visualViewport.pageTop]);
+    const clip = { x, y, width: this.width, height: this.height, scale: this.scale };
     return (await this.cdp.send("Page.captureScreenshot", { format, quality: 97, optimizeForSpeed: true, clip })).data;
   }
   /** Laisse l'appli finir ce qu'elle va chercher, sans filmer : ni attente, ni silhouette grise. */
