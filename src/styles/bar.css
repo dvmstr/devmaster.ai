@@ -3,8 +3,8 @@
  * du logo, qui dit « Contact ». À l'envoi, cette matière la remplit, puis se partage en deux, comme deux gouttes.
  */
 #bar {
-  --tall: 46px;
-  --in: 5px;
+  --tall: 38px;
+  --in: 4px;
   --round: calc(var(--tall) / 2);
   /* Sous 16 px, l'iPhone agrandit la page dès qu'on touche la barre. */
   --text-size: 16px;
@@ -18,7 +18,7 @@
 @media (min-width: 900px) and (min-height: 520px) {
   #bar {
     --tall: var(--bar);
-    --text-size: clamp(16px, var(--bar) * 0.33, 21px);
+    --text-size: clamp(15px, var(--bar) * 0.39, 20px);
     width: min(var(--wide), max(540px, var(--wide) * 0.56));
   }
 }
@@ -111,7 +111,7 @@
 #tell {
   width: 100%;
   margin: 0;
-  padding: calc((var(--tall) - 2 * var(--in) - 1.35em) / 2) 10px calc((var(--tall) - 2 * var(--in) - 1.35em) / 2) calc(var(--round) * 0.68);
+  padding: calc((var(--tall) - 2 * var(--in) - 1.35em) / 2) 10px calc((var(--tall) - 2 * var(--in) - 1.35em) / 2) calc(var(--round) * 0.72);
   border: 0;
   outline: 0;
   background: none;
@@ -183,21 +183,27 @@
   position: relative;
   flex: none;
   height: calc(var(--tall) - 2 * var(--in));
-  padding: 0 1.2em;
+  padding: 0 1.15em;
   border: 0;
   border-radius: 99px;
   background: var(--teal);
   /* L'arête du haut prend la lumière. */
   box-shadow: inset 0 var(--hair) 0 rgb(255 255 255 / 0.34);
   color: #fff;
-  font-size: calc(var(--text-size) - 1px);
+  font-size: calc(var(--text-size) - 1.5px);
   font-weight: 450;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.012em;
   white-space: nowrap;
   cursor: pointer;
   transition:
     filter 0.3s,
     transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* Fin à l'œil, mais un pouce ne le rate pas. */
+#ask::before {
+  content: "";
+  position: absolute;
+  inset: -9px -8px -9px -6px;
 }
 #ask span {
   transition: opacity 0.25s 0.12s;
@@ -309,7 +315,7 @@
   inset: 0;
   display: flex;
   color: #fff;
-  font-size: calc(var(--text-size) + 0.5px);
+  font-size: var(--text-size);
   font-weight: 450;
 }
 .open .shell {
@@ -331,7 +337,7 @@
 }
 #ways svg {
   flex: none;
-  width: 18px;
+  width: 17px;
   fill: currentColor;
 }
 /* La matière part du bouton et remplit la barre ; les deux moitiés, bord à bord, s'arrondissent, puis se séparent. */
