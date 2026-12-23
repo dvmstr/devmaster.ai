@@ -149,7 +149,8 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
   const taken = new Set<Word>();
   const within = (a: number[], b: number[]) => a[0]! >= b[0]! - 2 && a[1]! >= b[1]! - 2 && a[0]! + a[2]! <= b[0]! + b[2]! + 4 && a[1]! + a[3]! <= b[1]! + b[3]! + 4;
   const merges: Merge[] = [];
-  const bars = shot.blocks.filter((b) => b[2]! * kx > 26 && b[3]! * ky > 14 && b[2]! < shot.w * 0.8 && shown(b[1]!, b[3]!));
+  // Large comme l'écran et haute, c'est une carte, pas une étiquette.
+  const bars = shot.blocks.filter((b) => b[2]! * kx > 26 && b[3]! * ky > 14 && b[2]! < shot.w * (b[3]! < 40 ? 0.93 : 0.8) && shown(b[1]!, b[3]!));
   for (const b of bars) {
     if (bars.some((o) => o !== b && o[2]! * o[3]! > b[2]! * b[3]! * 1.5 && within(b, o))) continue;
     if (zone && Y(b[1]!) < zone.head) continue;

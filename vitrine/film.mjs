@@ -192,6 +192,11 @@ export class Film {
   /** Là où l'on touche : le milieu de ce qu'on en voit, ou un point de l'élément. S'il est plus loin dans la page, on y va. */
   async place(name, spot) {
     let e = await this.find(name);
+    // Il arrive peut-être : sur un serveur occupé, l'appli a parfois un temps de retard.
+    for (const start = Date.now(); !e && Date.now() - start < 6000; e = await this.find(name)) {
+      await wait(60);
+      await this.tick(16).catch(() => {});
+    }
     if (e && !(await e.evaluate(free))) {
       const { y, height } = (await e.boundingBox()) ?? {};
       if (height) await this.scroll({ in: name, y: y + height / 2 - this.height * 0.45 });
