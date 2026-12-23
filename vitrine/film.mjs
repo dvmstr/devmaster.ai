@@ -310,7 +310,8 @@ export class Film {
   }
   /** La caméra s'approche de quelque chose, ou reprend de la hauteur. Elle bouge pendant que le reste continue. */
   look(to, ms = 1100) {
-    const next = to ?? { x: this.width / 2, y: this.height / 2, z: 1 };
+    // De loin, on voit tout : elle regarde le milieu, sinon le prochain trajet partirait de travers.
+    const next = to && to.z !== 1 ? to : { x: this.width / 2, y: this.height / 2, z: 1 };
     if (Math.abs(next.z - this.view.z) < 0.01 && next.z === 1) return;
     this.view = next;
     this.camera.push([this.t, round(ms / 1000, 3), round(next.x), round(next.y), round(next.z, 3)]);
