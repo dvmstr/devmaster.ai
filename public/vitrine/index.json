@@ -7,6 +7,16 @@
     "en": "Hotel",
     "zh": "酒店"
    },
+   "idea": {
+    "fr": "Un planning pour mes hôtels",
+    "en": "One schedule for all my hotels",
+    "zh": "一张排期表，管好我所有的酒店"
+   },
+   "calls": {
+    "fr": "hôtelier chambre gîte camping réservation séjour hébergement résidence location auberge ménage",
+    "en": "hotelier room booking stay lodge campsite hostel rental guesthouse housekeeping",
+    "zh": "酒店 民宿 客房 预订 入住 公寓"
+   },
    "name": {
     "fr": "Escale — cockpit hôtelier",
     "en": "Escale — hotel cockpit",
@@ -29,6 +39,16 @@
     "en": "Property",
     "zh": "不动产"
    },
+   "idea": {
+    "fr": "Tous mes bâtiments en 3D",
+    "en": "All my buildings in 3D",
+    "zh": "把我所有的楼做成3D"
+   },
+   "calls": {
+    "fr": "immeuble immeubles bâtiment bâtiments patrimoine foncier syndic copropriété bailleur bailleurs locaux amiante diagnostic campus maquette",
+    "en": "building buildings estate landlord premises facility facilities tenants asbestos campus portfolio",
+    "zh": "楼宇 大楼 物业 房产 建筑 园区 资产 石棉"
+   },
    "name": {
     "fr": "Nuvaxo — patrimoine immobilier",
     "en": "Nuvaxo — real-estate portfolio",
@@ -49,6 +69,16 @@
     "fr": "DJ",
     "en": "DJ",
     "zh": "DJ"
+   },
+   "idea": {
+    "fr": "Un devis en ligne pour mes DJ",
+    "en": "Online quotes for my DJ nights",
+    "zh": "给我的 DJ 派对做在线报价"
+   },
+   "calls": {
+    "fr": "soirée fête musique musicien sono sonorisation concert festival anniversaire discothèque",
+    "en": "party parties music musician nightclub concert festival gig birthday karaoke",
+    "zh": "音乐 派对 晚会 演出 音响 夜店 打碟 生日"
    },
    "name": {
     "fr": "Cadence — devis DJ de mariage",
@@ -71,6 +101,16 @@
     "en": "Wedding",
     "zh": "婚礼"
    },
+   "idea": {
+    "fr": "Le plan de table de mes mariages",
+    "en": "Seating plans for my weddings",
+    "zh": "给我的每场婚礼排好座位"
+   },
+   "calls": {
+    "fr": "mariages marier mariée noces fiancés fiançailles traiteur fleuriste table tables invités",
+    "en": "weddings bride bridal groom marriage seating caterer catering florist",
+    "zh": "结婚 新娘 新郎 婚庆 婚宴 喜宴 婚纱"
+   },
    "name": {
     "fr": "Organza — plateforme du mariage",
     "en": "Organza — wedding platform",
@@ -92,6 +132,16 @@
     "en": "Floor plans",
     "zh": "图纸"
    },
+   "idea": {
+    "fr": "Les surfaces de tous mes plans",
+    "en": "Floor areas for all my plans",
+    "zh": "算出我所有图纸的面积"
+   },
+   "calls": {
+    "fr": "plan architecte géomètre surface surfaces métré mètres relevé relevés scanner cotes dessin dessinateur topographe BTP",
+    "en": "plan architect surveyor survey surface area areas drawing drawings scan scanner laser blueprint",
+    "zh": "平面图 面积 测绘 测量 扫描 制图 户型"
+   },
    "name": {
     "fr": "Équerre — production de plans",
     "en": "Équerre — floor-plan production",
@@ -112,6 +162,16 @@
     "fr": "Usine",
     "en": "Factory",
     "zh": "工厂"
+   },
+   "idea": {
+    "fr": "Un planning pour mes machines",
+    "en": "One schedule for my machines",
+    "zh": "一张排产表，管好我所有的机台"
+   },
+   "calls": {
+    "fr": "usine usines atelier machine production fabrication fabricant industrie injection plastique moule moules usinage ordonnancement ouvrier traduction",
+    "en": "factory plant workshop machine production manufacturing manufacturer injection plastic moulding molding machining shopfloor translation",
+    "zh": "工厂 车间 机台 机器 设备 生产 制造 加工 注塑 模具 排产 排程 工单 翻译"
    },
    "name": {
     "fr": "Unison — l'usine à l'unisson",

@@ -12,25 +12,25 @@ const out = path.resolve(import.meta.dirname, "../../public/og");
 
 const browser = await chromium.launch();
 for (const [locale, url] of [["en", "/?lang=en"], ["fr", "/fr/"], ["zh", "/zh/"]]) {
-  const page = await browser.newPage({ viewport: { width: 1000, height: 525 }, deviceScaleFactor: 2.4 });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 2.4 });
   await page.clock.install({ time: Date.now() });
   // En grand : tout reste lisible dans la vignette d'une messagerie. Ni phrase, ni menus : le nom, l'appli, la barre.
   await page.addInitScript(() => {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(`h1, #trades, .login, #menu { visibility: hidden !important }
-      #app { position: absolute !important; inset: 20px auto auto 50% !important; width: 1060px !important; height: 664px !important; max-height: none !important; margin: 0 0 0 -530px !important }
-      #bar { position: absolute !important; bottom: 26px; --tall: 74px !important; --text-size: 25px !important; width: 640px !important }
+      #app { position: absolute !important; inset: 84px auto auto 50% !important; width: 1060px !important; height: 664px !important; max-height: none !important; margin: 0 0 0 -530px !important }
+      #bar { position: absolute !important; bottom: 34px; --tall: 74px !important; --text-size: 25px !important; width: 640px !important }
       #brand { padding: 0 38px !important; font-size: 29px !important; line-height: 76px !important }`);
-    document.addEventListener("DOMContentLoaded", () => (document.adoptedStyleSheets = [sheet]));
+    document.adoptedStyleSheets = [sheet];
   });
   await page.goto(base + url, { waitUntil: "networkidle" });
-  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 10));
-  // La lumière est à mi-hauteur : on avance jusque-là, une image après l'autre.
-  const light = () => page.evaluate(() => new DOMMatrix(document.getElementById("brand").style.transform).f / innerHeight);
-  for (let i = 0; i < 400 && !((await light()) < 0.42 && (await light()) > 0); i++) await page.clock.runFor(16);
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 400));
+  // La lumière arrive au milieu du tableau : on avance jusque-là, une image après l'autre.
+  const light = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.getElementById("brand")).transform).f / innerHeight);
+  for (let i = 0; i < 400 && !((await light()) < 0.53 && (await light()) > 0); i++) await page.clock.runFor(16);
   await page.waitForTimeout(500);
   // Sous 300 Ko : au-delà, WhatsApp n'affiche pas l'aperçu.
-  await sharp(await page.screenshot()).resize(1200).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(out, `${locale}.jpg`));
+  await sharp(await page.screenshot({ clip: { x: 0, y: 235, width: 1000, height: 525 } })).resize(1200).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(out, `${locale}.jpg`));
   await page.close();
   console.log(locale, "ok");
 }

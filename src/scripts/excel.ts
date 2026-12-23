@@ -95,6 +95,8 @@ const at = (list: number[], v: number) => {
   return i;
 };
 
+/** La place de ses lettres, sans l'interligne : dans une pastille ronde, on n'en déborde pas. */
+const glyphs = ([x, y, w, h]: Rect, size: number): Rect => (h < 1.9 * size ? [x, y + (h - 1.2 * size) / 2, w, 1.2 * size] : [x, y, w, h]);
 /** Ce qui irait dans un tableur : ni les menus de l'appli, ni ses boutons, ni ce qui est accroché à l'écran. */
 const datum = (w: Word) => w[7] === 0;
 /** Où commencent les données : dans l'appli, un menu occupe souvent la gauche ; dans un Excel, on commence en A1. */
@@ -273,7 +275,7 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     clip(x, y, xs[end]! - x - 2, h, () => write(cell.text, center ? (x + xs[c + 1]!) / 2 : x + 4, y + h / 2 + 1, cell.ink ?? "#000", font, center ? "center" : "left"));
     if (!cell.was) continue;
     const start = center ? (x + xs[c + 1]! - long) / 2 : x + 4;
-    pieces.push({ from: [start - 1, y + 1, Math.min(long, xs[end]! - x - 6) + 2, h - 3], to: cell.was, grow: (cell.size ?? LETTERS) / LETTERS });
+    pieces.push({ from: [start - 1, y + 1, Math.min(long, xs[end]! - x - 6) + 2, h - 3], to: glyphs(cell.was, cell.size ?? LETTERS), grow: (cell.size ?? LETTERS) / LETTERS });
     if (glow) (glow.font = font), glow.fillText(cell.text, start, y + h / 2 + 1);
   }
 

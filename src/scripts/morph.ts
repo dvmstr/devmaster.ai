@@ -8,6 +8,23 @@ import type { Piece, Rect } from "./excel";
 const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const soft = (a: number, b: number, x: number) => ((x = clamp((x - a) / (b - a))), x * x * (3 - 2 * x));
 
+/** La couleur qu'on trouve le plus autour d'une case de couleur : ce qu'on verrait si elle n'était pas là. */
+function around({ data, width, height }: ImageData, [x, y, w, h]: Rect) {
+  const seen = new Map<number, number>();
+  let [best, most] = ["#000", 0];
+  for (let i = 0; i <= 10; i++)
+    for (const [px, py] of [[x + (w * i) / 10, y - 3], [x + (w * i) / 10, y + h + 3], [x - 3, y + (h * i) / 10], [x + w + 3, y + (h * i) / 10]] as const) {
+      const [u, v] = [Math.round(px), Math.round(py)];
+      if (u < 0 || v < 0 || u >= width || v >= height) continue;
+      const [red, green, blue] = data.subarray((v * width + u) * 4) as unknown as [number, number, number];
+      const family = ((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4);
+      const n = (seen.get(family) ?? 0) + 1;
+      seen.set(family, n);
+      if (n > most) [best, most] = [`rgb(${red} ${green} ${blue})`, n];
+    }
+  return best;
+}
+
 export interface Scene {
   /** Là où l'on dessine, et sa taille à l'écran. */
   canvas: HTMLCanvasElement;
@@ -24,7 +41,7 @@ export interface Scene {
 }
 
 export class Morph {
-  private all: (Piece & { line: number; t: number; v: number; far: boolean })[];
+  private all: (Piece & { line: number; t: number; v: number; far: boolean; behind?: string })[];
   private g: CanvasRenderingContext2D | null;
   private dpr = Math.min(3, devicePixelRatio || 1);
   private last = 0;
@@ -77,6 +94,13 @@ export class Morph {
     const shot = document.createElement("canvas");
     [shot.width, shot.height] = [Math.round(app.w * this.dpr), Math.round((app.w * this.dpr * photo.naturalHeight) / photo.naturalWidth)];
     shot.getContext("2d")?.drawImage(photo, 0, 0, shot.width, shot.height);
+    // En petit, pour y lire les couleurs.
+    const small = document.createElement("canvas");
+    [small.width, small.height] = [app.w, Math.round((app.w * shot.height) / shot.width)];
+    const g = small.getContext("2d", { willReadFrequently: true });
+    g?.drawImage(shot, 0, 0, small.width, small.height);
+    const pixels = g?.getImageData(0, 0, small.width, small.height);
+    if (pixels) for (const p of this.all) if (p.block) p.behind = around(pixels, p.to);
     return (this.shot = shot);
   }
   draw(at: number) {
@@ -102,10 +126,12 @@ export class Morph {
     for (const p of moving) {
       if (p.far) continue;
       const [x, y, w, h] = p.to;
-      const [X, Y, w1, h1] = land([x - 1, y - 1, w + 2, h + 2]);
-      const beside = p.block ? [x - 1, y - 2.5, w + 2, 1] : [x - 3.5, y - 1, 1, h + 2];
-      const [sx, sy, sw, sh] = beside.map((v) => Math.max(0, v * px)) as Rect;
-      g.drawImage(photo, sx, sy, Math.max(1, sw), Math.max(1, sh), X, Y, w1, h1);
+      const e = p.block ? 1 : 0.5;
+      const [X, Y, w1, h1] = land([x - e, y - e, w + 2 * e, h + 2 * e]);
+      if (p.behind) {
+        g.fillStyle = p.behind;
+        g.fillRect(X, Y, w1, h1);
+      } else g.drawImage(photo, Math.max(0, (x - 2) * px), Math.max(0, (y - e) * px), px, Math.max(1, (h + 2 * e) * px), X, Y, w1, h1);
     }
     g.restore();
 
