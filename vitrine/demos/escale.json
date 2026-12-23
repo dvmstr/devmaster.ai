@@ -18,9 +18,9 @@
   "start": "/admin/planning",
   "quiet": ["eviivo", "Cliquez une nuit libre", "Click a free night"],
   "css": {
-    "all": "header.app-topbar, .search-trigger, main > details.surface, #conversation > .border-b, .page-actions form, .plan-summary, .plan-legend, .stay-hero ~ *, .thread-strip, #conversation > section, #conversation form > .mb-2, #conversation form > p, .page-sub-below, [class*=notif], main .surface:has(> .plan-scroll) ~ p { display: none !important } @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(0.94) } } #conversation .justify-end { transform-origin: 100% 100%; animation: arrive 0.55s 1s both cubic-bezier(0.2, 1.3, 0.4, 1) }",
+    "all": "header.app-topbar, .search-trigger, main > details.surface, #conversation > .border-b, .page-actions form, .plan-summary, .plan-legend, .stay-hero ~ *, .thread-strip, #conversation > section, #conversation form > .mb-2, .reply-strip, #conversation form > p, .page-sub-below, [class*=notif], main .surface:has(> .plan-scroll) ~ p { display: none !important } @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(0.94) } } #conversation .justify-end { transform-origin: 100% 100%; animation: arrive 0.55s 1s both cubic-bezier(0.2, 1.3, 0.4, 1) }",
     "phone": ".plan-toolbar, .page-toolbar, .page-actions a.btn-ghost { display: none !important }",
-    "wide": "section.grid:has(> .stat) { display: none !important }"
+    "wide": "main section:has(> .stat) { display: none !important }"
   },
   "film": {
     "phone": [
@@ -29,9 +29,9 @@
       { "tap": "css=.plan-bar:has(.plan-bar-name)", "open": true, "hold": 1100 },
       { "tap": "css=nav a[href*='conversations']", "zoom": 0, "hold": 350 },
       { "tap": "css=.thread-row", "open": true, "hold": 1700 },
-      { "tap": "css=#staff-reply", "stay": true, "zoom": 1.1, "hold": 150 },
+      { "tap": "css=#staff-reply", "stay": true, "zoom": 0, "hold": 150 },
       { "type": { "fr": "Le lit est installé !", "en": "The cot is ready!" }, "hold": 250 },
-      { "tap": "css=#conversation form button.btn-primary", "stay": true, "zoom": 1.1, "hold": 700 }
+      { "tap": "css=#conversation form button.btn-primary", "stay": true, "zoom": 0, "hold": 800 }
     ],
     "wide": [
       { "hold": 300 },

@@ -194,9 +194,9 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     if (cells.has(key(r, c))) moved.push([r, c, cell]);
     else cells.set(key(r, c), cell);
   }
-  // La case était prise : à côté, ou juste en dessous ; jamais à la place d'un autre.
+  // La case était prise : juste en dessous, ou à côté ; jamais à la place d'un autre.
   for (const [r, c, cell] of moved) {
-    const k = [key(r, c + 1), key(r + 1, c), key(r - 1, c)].find((k) => !cells.has(k));
+    const k = [key(r + 1, c), key(r, c + 1), key(r - 1, c)].find((k) => !cells.has(k));
     if (k !== undefined) cells.set(k, cell);
   }
   // Ce qui traîne : au-dessus et au-dessous de l'appli, sur des lignes vides.

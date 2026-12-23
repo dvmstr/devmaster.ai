@@ -55,6 +55,9 @@ a. **Il regarde, il n'écrit jamais** : pendant le tournage, toute requête qui 
 Les visiteurs ne voient qu'une **vidéo** et quelques mots : ni code, ni accès, ni appel à la démo. Et ce sont des démos : noms et
 données inventés, jamais ceux d'un client.
 
+**Comment il entre** (`vitrine/door.mjs`) : par l'adresse publique de la démo, en https, comme un visiteur ; mais sans sortir du
+serveur, donc sans la barrière du portail. Une démo qui vérifie d'où l'on vient ne voit pas la différence.
+
 **Comment il filme** (`vitrine/film.mjs`). Le temps de la page n'avance que d'une image à la fois, quand on le lui demande : le
 serveur peut être lent, le film a ses soixante images par seconde. Les chargements ne se voient pas. La main et la caméra ne sont
 pas dans la vidéo : le robot note leur chemin, et la page les rejoue par-dessus (`src/scripts/track.ts`). La vidéo ne bouge donc
@@ -146,7 +149,8 @@ src/
   lib/                        langues (i18n.ts), coordonnées (site.ts)
   styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css)
 public/vitrine/               les films des démos, derniers connus : index.json, <démo>/<langue>.json, img/
-vitrine/                      le robot : robot.mjs, film.mjs (il tourne), survey.js (il lit), send.mjs, apercu.mjs, demos/ (les guides)
+vitrine/                      le robot : robot.mjs, door.mjs (il entre), film.mjs (il tourne), survey.js (il lit), send.mjs,
+                              apercu.mjs, demos/ (les guides)
 scripts/                      photos.mjs (avant chaque build), icônes, images de partage (og/)
 ```
 

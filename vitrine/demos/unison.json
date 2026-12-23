@@ -15,7 +15,7 @@
   "enter": {
     "fr": [
       { "goto": "/login" },
-      { "click": "css=[data-testid=persona-wanglei]", "origin": "https://unison.demo.devmaster.ai" },
+      { "click": "css=[data-testid=persona-wanglei]" },
       { "goto": "/me" },
       { "click": "css=[data-testid=consent-later]" },
       { "press": "Control+k" },
@@ -24,7 +24,7 @@
     ],
     "en": [
       { "goto": "/login" },
-      { "click": "css=[data-testid=persona-wanglei]", "origin": "https://unison.demo.devmaster.ai" },
+      { "click": "css=[data-testid=persona-wanglei]" },
       { "goto": "/me" },
       { "click": "css=[data-testid=consent-later]" },
       { "press": "Control+k" },
@@ -33,7 +33,7 @@
     ],
     "zh": [
       { "goto": "/login" },
-      { "click": "css=[data-testid=persona-wanglei]", "origin": "https://unison.demo.devmaster.ai" },
+      { "click": "css=[data-testid=persona-wanglei]" },
       { "goto": "/me" },
       { "click": "css=[data-testid=consent-later]" }
     ]

@@ -27,6 +27,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
 import { FORMATS as NAMES, files } from "./files.mjs";
+import { open } from "./door.mjs";
 import { Film, FPS, free } from "./film.mjs";
 import { survey } from "./survey.js";
 
@@ -49,7 +50,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const docker = (...args) => execFileSync("docker", args, { encoding: "utf8", maxBuffer: 1 << 26 });
 const running = JSON.parse(docker("inspect", ...docker("ps", "-q").trim().split("\n")));
-/** Son adresse sur le réseau privé des démos : la barrière du portail ne garde que l'adresse publique. */
+/** Son adresse sur le réseau privé des démos. */
 function inside(slug, service) {
   const own = running.filter((c) => Object.entries(c.Config.Labels).some(([k, v]) => /^traefik\.http\.routers\..*\.rule$/.test(k) && v.includes(`Host(\`${slug}.demo.devmaster.ai\`)`)));
   const c = own.find((c) => c.Config.Labels["com.docker.compose.service"] === (service ?? "web")) ?? own[0];
@@ -130,7 +131,6 @@ async function play(page, base, steps, format) {
       if (!step.maybe) throw e;
     }
     await settle(page, step.wait);
-    if (step.origin) await page.setExtraHTTPHeaders({});
   }
 }
 async function act(page, base, step) {
@@ -138,8 +138,6 @@ async function act(page, base, step) {
     const answer = await page.goto(base + step.goto, { waitUntil: "domcontentloaded", timeout: 30_000 });
     if (answer && answer.status() >= 400) throw new Error(`${step.goto} répond ${answer.status()}`);
   }
-  // Une démo peut n'accepter une connexion que depuis son adresse publique : le temps d'un geste, on dit qu'on en vient.
-  if (step.origin) await page.setExtraHTTPHeaders({ origin: step.origin });
   if (step.click) {
     let button;
     for (const end = Date.now() + (step.maybe ? 4000 : 15_000); !(button = await target(page, step.click)); await wait(150)) if (Date.now() > end) throw new Error(`introuvable : ${step.click}`);
@@ -265,8 +263,8 @@ const menu = (page) =>
  * garde les plus riches. Le plus dense, avec des couleurs et des colonnes, ouvre le film : il fait le meilleur Excel.
  */
 async function discover(browser, demo) {
-  const base = `http://${demo.slug}.localhost:${demo.port}`;
-  const context = await browser.newContext({ viewport: FORMATS.wide, locale: LOCALES.fr, timezoneId: "Europe/Paris", colorScheme: "dark", reducedMotion: "reduce" });
+  const base = `https://${demo.host}`;
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: FORMATS.wide, locale: LOCALES.fr, timezoneId: "Europe/Paris", colorScheme: "dark", reducedMotion: "reduce" });
   const page = await context.newPage();
   follow(page);
   page.setDefaultTimeout(15_000);
@@ -317,10 +315,10 @@ const spoken = (what, lang) => (what?.fr || what?.en || what?.zh ? (what[lang] ?
 
 /** Tourne le film d'une démo, dans une langue et un format. */
 async function shoot(browser, demo, lang, format) {
-  const base = `http://${demo.slug}.localhost:${demo.port}`;
+  const base = `https://${demo.host}`;
   const { width, height, scale, touch } = FORMATS[format];
   const context = await browser.newContext({
-    viewport: { width, height }, deviceScaleFactor: scale, isMobile: touch, hasTouch: touch,
+    ignoreHTTPSErrors: true, viewport: { width, height }, deviceScaleFactor: scale, isMobile: touch, hasTouch: touch,
     locale: LOCALES[lang], timezoneId: "Europe/Paris", colorScheme: demo.scheme ?? "dark", reducedMotion: "no-preference",
   });
   // Une carte 3D sous du verre dépoli se redessine en dix secondes au lieu de deux.
@@ -430,7 +428,7 @@ const NEWS = "dit du nouveau";
 const known = await read(join(OUT, "mots.json"), {});
 /** Le robot fait partie de la version : corrigé, il refait tout. */
 const self = createHash("sha256");
-for (const file of ["robot.mjs", "film.mjs", "survey.js"]) self.update(await fs.readFile(join(here, file)));
+for (const file of ["robot.mjs", "door.mjs", "film.mjs", "survey.js"]) self.update(await fs.readFile(join(here, file)));
 const own = self.digest("hex");
 
 const failed = [];
@@ -440,7 +438,7 @@ for (const slug of asked.length ? asked : shown.map((d) => d.slug)) {
     const text = await fs.readFile(join(here, "demos", `${slug}.json`), "utf8").catch(() => "{}");
     const card = shown.find((d) => d.slug === slug);
     const guide = createHash("sha256").update(text).digest("hex").slice(0, 12);
-    const demo = { slug, ...JSON.parse(text), guide };
+    const demo = { slug, host: `${slug}.demo.devmaster.ai`, ...JSON.parse(text), guide };
     demo.trade ??= card?.industry ?? { fr: slug, en: slug, zh: slug };
     Object.assign(demo, inside(slug, demo.service));
     demo.version = createHash("sha256").update(demo.version + guide + own).digest("hex").slice(0, 12);
@@ -454,12 +452,11 @@ for (const slug of asked.length ? asked : shown.map((d) => d.slug)) {
   }
 }
 /** Un navigateur par démo et par langue : ce qui coince ici ne gêne pas ailleurs, et un champ de date s'écrit comme là-bas. */
-const launch = (demo, lang) =>
+const launch = (demo, lang, door) =>
   chromium.launch({
     env: { ...process.env, LANGUAGE: LOCALES[lang].replace("-", "_") },
     args: [
-      // « .localhost » compte comme une adresse sûre : les cookies de connexion y passent sans certificat.
-      `--host-resolver-rules=MAP ${demo.slug}.localhost ${demo.ip}`,
+      `--host-resolver-rules=MAP ${demo.host}:443 127.0.0.1:${door.port}`,
       "--force-color-profile=srgb",
       // Une carte 3D se dessine sans carte graphique, mais lentement : seulement pour une démo qui en a une.
       ...(demo.webgl ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--disable-3d-apis"]),
@@ -468,11 +465,13 @@ const launch = (demo, lang) =>
 await fs.mkdir(join(OUT, "img"), { recursive: true });
 /** Le temps d'un navigateur. */
 async function browse(demo, lang, go) {
-  const browser = await launch(demo, lang);
+  const door = await open(demo.host, demo);
+  const browser = await launch(demo, lang, door);
   try {
     return await go(browser);
   } finally {
     await browser.close();
+    door.close();
   }
 }
 await fs.chmod(ffmpeg.path, 0o755);

@@ -30,6 +30,15 @@ const thrifty = () => !!(navigator as { connection?: { saveData?: boolean } }).c
 
 const decoded = (image: HTMLImageElement) => Promise.race([image.decode(), wait(10_000).then(() => Promise.reject(new Error("la première image n'arrive pas")))]);
 
+/** Une appli claire ? Le doigt s'y dessine en sombre. */
+function bright(image: HTMLImageElement) {
+  const g = Object.assign(document.createElement("canvas"), { width: 4, height: 4 }).getContext("2d", { willReadFrequently: true });
+  if (!g || !image.naturalWidth) return false;
+  g.drawImage(image, 0, 0, 4, 4);
+  const { data } = g.getImageData(0, 0, 4, 4);
+  return data.reduce((sum, v, i) => sum + (i % 4 === 3 ? 0 : v), 0) / 48 > 140;
+}
+
 /** Les vidéos sont petites : on les prend en entier, elles ne s'arrêtent jamais en route. */
 const reels = new Map<string, Promise<string>>();
 const reel = (name: string) => {
@@ -154,6 +163,7 @@ export class Frame {
     if (cut) return "coupé";
     if (!started) return "fini";
     this.hand.hidden = false;
+    this.hand.classList.toggle("dark", bright(this.photo));
     let frame = 0;
     const loop = () => {
       // Tant que rien n'est peint, on voit la première image.
