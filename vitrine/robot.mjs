@@ -51,7 +51,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Un incident tient en une ligne : ce que contient une erreur ne regarde pas le journal.
 for (const type of ["uncaughtException", "unhandledRejection"])
   process.on(type, (e) => {
-    console.error(`! le robot s'arrête : ${String(e?.message ?? e).split("\n")[0].slice(0, 200)}`);
+    console.error(`! robot : il s'arrête, ${String(e?.message ?? e).split("\n")[0].slice(0, 200)}`);
     process.exit(1);
   });
 /**
