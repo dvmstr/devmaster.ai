@@ -107,12 +107,14 @@ const jsonLd = [
     <main>
       <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
       <section id="app" tabindex="-1" aria-label={`${shown[0]!.trade} : ${first.title}`}>
-        <div class="scene">
-          <picture>
-            {first.wide && ["avif", "webp"].map((f) => <source media="(min-width: 900px) and (min-height: 520px)" type={`image/${f}`} srcset={`/vitrine/img/${first.wide!.src}.${f}`} />)}
-            <source type="image/avif" srcset={`/vitrine/img/${first.phone!.src}.avif`} />
-            <img src={`/vitrine/img/${first.phone!.src}.webp`} alt={`${demos[0]!.name[locale]}. ${demos[0]!.summary[locale]}`} fetchpriority="high" draggable="false" />
-          </picture>
+        <div class="slide">
+          <div class="scene">
+            <picture>
+              {first.wide && ["avif", "webp"].map((f) => <source media="(min-width: 900px) and (min-height: 520px)" type={`image/${f}`} srcset={`/vitrine/img/${first.wide!.src}.${f}`} />)}
+              <source type="image/avif" srcset={`/vitrine/img/${first.phone!.src}.avif`} />
+              <img src={`/vitrine/img/${first.phone!.src}.webp`} alt={`${demos[0]!.name[locale]}. ${demos[0]!.summary[locale]}`} fetchpriority="high" draggable="false" />
+            </picture>
+          </div>
         </div>
       </section>
       <div id="trades" role="group" aria-label={t.demos}>
@@ -142,7 +144,7 @@ const jsonLd = [
 
     <canvas id="fly" aria-hidden="true"></canvas>
     <div id="before" aria-hidden="true" hidden><div><canvas id="sheet"></canvas></div></div>
-    <div id="light" aria-hidden="true" hidden></div>
+    <div id="light" aria-hidden="true" hidden><i></i></div>
   </div>
 </Base>
 
@@ -391,6 +393,19 @@ const jsonLd = [
   }
   #trades button[aria-pressed="true"] {
     color: #fff;
+  }
+  /*
+   * Un anneau, dès que le script est là (src/scripts/ring.ts) : ni début, ni fin. Il y en a toujours de chaque côté, qui se perdent
+   * dans le noir.
+   */
+  #trades.ring {
+    justify-content: flex-start;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.35) 14%, #000 34%, #000 66%, rgb(0 0 0 / 0.35) 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.35) 14%, #000 34%, #000 66%, rgb(0 0 0 / 0.35) 86%, transparent);
   }
   /* Où en est le film : le trait se remplit sous le métier qu'on regarde. */
   #trades button::before,

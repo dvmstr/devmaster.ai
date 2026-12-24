@@ -19,6 +19,15 @@
   box-shadow: inset 0 0 0 var(--hair) rgb(255 255 255 / 0.2);
   pointer-events: none;
 }
+/* Une appli, et sa main. Quand on feuillette, elles se suivent côte à côte ; les autres attendent, prêtes. */
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.slide.away {
+  visibility: hidden;
+}
 /* L'appli à sa taille ; la caméra (track.ts) la pose et s'en approche. */
 .scene {
   position: absolute;
@@ -142,7 +151,8 @@
   pointer-events: none;
 }
 #light::before,
-#light::after {
+#light::after,
+#light i {
   content: "";
   position: absolute;
   left: 0;
@@ -155,10 +165,41 @@
 }
 #light::after {
   top: -1px;
-  height: 170px;
-  background:
-    linear-gradient(90deg, #22d3ee, #d8fbff 50%, #22d3ee) 0 0 / 100% 1px no-repeat,
-    radial-gradient(75% 100% at 50% 0, rgb(34 211 238 / 0.38), transparent) 0 1px no-repeat;
+  height: 1px;
+  background: linear-gradient(90deg, #22d3ee, #d8fbff 50%, #22d3ee);
+}
+/*
+ * Sa lueur, dans le noir. Elle s'éteint comme une vraie lumière, de plus en plus doucement, et tout à fait : aucun bord ne se voit.
+ * pass.ts la tasse quand la fin de la page approche.
+ */
+#light i {
+  top: 0;
+  height: 190px;
+  transform-origin: 0 0;
+  background: radial-gradient(
+    78% 100% at 50% 0,
+    rgb(34 211 238 / 0.42),
+    rgb(34 211 238 / 0.385) 10%,
+    rgb(34 211 238 / 0.32) 20%,
+    rgb(34 211 238 / 0.245) 30%,
+    rgb(34 211 238 / 0.175) 40%,
+    rgb(34 211 238 / 0.115) 50%,
+    rgb(34 211 238 / 0.068) 60%,
+    rgb(34 211 238 / 0.035) 70%,
+    rgb(34 211 238 / 0.014) 80%,
+    rgb(34 211 238 / 0.004) 90%,
+    rgb(34 211 238 / 0)
+  );
+}
+/* Sous la page, Safari peint du noir : quoi qu'il s'allume au-dessus (la barre, à l'envoi), elle finit dans ce noir-là. */
+#stage::before {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  inset: auto 0 0;
+  height: clamp(14px, 3svh, 32px);
+  background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.16) 25%, rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.84) 75%, #000);
+  pointer-events: none;
 }
 #trades::-webkit-scrollbar {
   display: none;

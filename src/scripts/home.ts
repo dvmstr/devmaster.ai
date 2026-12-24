@@ -1,17 +1,19 @@
 /**
  * L'accueil. Un Excel couvre la page (pass.ts) ; une idée s'écrit dans la barre, sous lui (bar.ts) ; la lumière en part, remonte,
  * et chacune de ses cases va se poser dans l'appli qu'il devient (morph.ts) : l'une de nos vraies démos, dont le film se joue alors
- * (frame.ts). Puis l'Excel suivant descend. Le visiteur regarde ; il peut choisir un métier, tirer lui-même le nom, dans les deux
- * sens, ou écrire son idée.
+ * (frame.ts). Puis l'Excel suivant descend. Le visiteur regarde ; il peut toucher un métier, tirer lui-même le nom, dans les deux
+ * sens, ou écrire son idée : un Excel arrive. Il peut aussi feuilleter, en poussant la rangée (ring.ts) ou la fenêtre : les applis
+ * passent sous son doigt, celle où il s'arrête joue son film, et aucun Excel ne vient se mettre devant.
  *
  * Tout tient dans une boucle : un film, une démo, un film, une démo. Ce que fait le visiteur n'y change que deux choses : la démo
  * qui vient, et le moment où elle vient. Avec « réduire les animations », rien ne bouge sans qu'on le demande.
  */
 import { Bar } from "./bar";
 import { draw, origin, type Labels } from "./excel";
-import { Frame, roomy, type Demo } from "./frame";
+import { Frame, roomy, thrifty, type Demo } from "./frame";
 import { Morph } from "./morph";
 import { Pass } from "./pass";
+import { Ring } from "./ring";
 
 interface Card {
   trade: string;
@@ -40,14 +42,17 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const frame = new Frame(place);
 const bar = new Bar(data.talk);
+const ring = new Ring(trades, names);
 
 // ---------- Les démos ----------
 
-const loaded: (Promise<Demo> | undefined)[] = [Promise.resolve({ ...data.first, trade: data.demos[0]!.trade })];
+/** Celles qui sont là : on peut les feuilleter. */
+const ready: (Demo | undefined)[] = [{ ...data.first, trade: data.demos[0]!.trade }];
+const loaded: (Promise<Demo> | undefined)[] = [Promise.resolve(ready[0]!)];
 const load = (i: number) =>
   (loaded[i] ??= fetch(data.demos[i]!.url, { signal: AbortSignal.timeout?.(8000) })
     .then((r) => (r.ok ? (r.json() as Promise<Demo>) : Promise.reject(new Error(`${r.status} ${r.url}`))))
-    .then((d) => ({ ...d, trade: data.demos[i]!.trade }))
+    .then((d) => (ready[i] = { ...d, trade: data.demos[i]!.trade }))
     // Le réseau reviendra peut-être.
     .catch((e) => ((loaded[i] = undefined), Promise.reject(e))));
 
@@ -63,6 +68,8 @@ let pass: Pass | undefined;
 const step = (n: number) => (next() + n + names.length) % names.length;
 
 function pick(i: number) {
+  // On feuillette encore : dès que c'est posé.
+  if (flip) return void flip.over.then(() => pick(i));
   wanted = i;
   mark(i);
   hurried = true;
@@ -71,9 +78,17 @@ function pick(i: number) {
 }
 /** Le métier demandé vient au milieu de la rangée, comme les modes d'un appareil photo. */
 function mark(i: number, smooth = true) {
-  names.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-  const b = names[i]!;
-  trades.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - trades.clientWidth / 2, behavior: smooth && !calm.matches ? "smooth" : "instant" });
+  light(i);
+  ring.to(i, smooth);
+}
+let lit = -1;
+function light(i: number) {
+  if (i === lit) return;
+  lit = i;
+  names.forEach((b, k) => {
+    b.setAttribute("aria-pressed", String(k === i));
+    b.style.setProperty("--part", "0");
+  });
 }
 frame.progress = (part) => names[shown]!.style.setProperty("--part", String(part));
 
@@ -114,7 +129,7 @@ function hang(i: number, demo: Demo, open: boolean) {
   // Il s'arrête au-dessus de la barre, de quoi y laisser le nom, qui en porte le bord : rien ne passe derrière elle.
   const full = Math.round(at(stage.querySelector(".shell")!).y - 30);
   const cells = write(i, demo, full);
-  pass = new Pass({ paper: $("before"), light: $("light"), name, full, open, folds: [{ el: trades, line: at(trades).y - 6, dy: 16 }] });
+  pass = new Pass({ paper: $("before"), light: $("light"), name, full, room: stage.clientHeight, open, folds: [{ el: trades, line: at(trades).y - 6, dy: 16 }] });
   return cells;
 }
 /** Sur la même feuille, d'autres données : celles d'avant s'effacent. */
@@ -145,6 +160,7 @@ async function change(i: number, asked: boolean) {
   const rest = hasten();
   try {
     const demo = await load(i);
+    if (flip) return;
     if (calm.matches) {
       await frame.open(demo);
       shown = i;
@@ -152,18 +168,22 @@ async function change(i: number, asked: boolean) {
     }
     // Plus de réseau : on le sait tout de suite, et l'Excel ne descend pas pour rien.
     await Promise.race([frame.fetch(demo), wait(80)]);
-    const tell = () => bar.tell(data.demos[i]!.idea, () => hurried);
+    if (flip) return;
+    const tell = async () => flip || bar.tell(data.demos[i]!.idea, () => hurried);
     let cells: ReturnType<typeof write>;
-    let told: Promise<void>;
+    let told: Promise<unknown>;
     if (pass?.busy && pass.at > 20) {
       // Le visiteur a tiré l'Excel d'avant jusqu'en bas.
       await pass.fall();
+      if (!pass.busy) return;
       cells = turn(i, demo, pass.full);
       told = tell();
     } else {
       cells = hang(i, demo, true);
       told = wait(asked ? 200 : 460).then(tell);
       await pass!.fall(asked ? 640 : 1000);
+      // Le visiteur s'est mis à feuilleter pendant qu'il descendait : il est remonté, et ne reviendra pas de sitôt.
+      if (flip && !pass!.busy) return;
     }
     await frame.open(demo);
     shown = i;
@@ -181,6 +201,78 @@ async function change(i: number, asked: boolean) {
   void load((i + 1) % names.length).then((next) => frame.fetch(next)).catch(() => {});
 }
 
+// ---------- Feuilleter ----------
+
+/**
+ * Le visiteur pousse la rangée, ou la fenêtre : les applis passent sous son doigt, et la boucle l'attend. `to` : là où il s'est
+ * arrêté. `lag` : ce que la fenêtre avait de retard sur la rangée, quand il s'en est saisi au milieu d'un passage.
+ */
+let flip: { over: Promise<void>; free: () => void; to?: number; lag?: number; since: number; landing?: number } | undefined;
+/** Combien de fois il s'est arrêté sur une autre appli : le film à jouer n'est plus le même. */
+let flips = 0;
+const leafed = () => flip?.over;
+
+ring.grabbed = () => {
+  if (flip) return void ([flip.to, flip.landing] = [undefined, undefined]);
+  let free = () => {};
+  flip = { over: new Promise<void>((r) => (free = r)), free, since: 0 };
+  // L'Excel s'efface devant le doigt : il remonte, qu'il ait été en train de descendre ou de partir.
+  hurried = true;
+  pass?.back();
+  frame.hold(true);
+  void gather();
+  requestAnimationFrame(leaf);
+};
+ring.heading = (i) => void load(i).then((demo) => frame.fetch(demo)).catch(() => {});
+ring.settled = (i) => flip && (flip.to = i);
+
+const turnOf = (rank: number) => ((rank % names.length) + names.length) % names.length;
+/** Chaque appli a son cran : elle reste en place tant qu'on est près d'elle, et l'on passe vite de l'une à l'autre. */
+const notch = (at: number) => at - Math.sin(2 * Math.PI * at) / (2 * Math.PI);
+function leaf(now: number) {
+  if (!flip) return;
+  requestAnimationFrame(leaf);
+  light(turnOf(Math.round(ring.at)));
+  if (pass?.busy) return;
+  const at = ring.direct ? ring.at : notch(ring.at);
+  if (flip.lag === undefined) [flip.lag, flip.since] = [at - ring.near(shown, at), now];
+  const lag = flip.lag * Math.exp((flip.since - now) / 90);
+  frame.flip(Math.abs(lag) < 0.002 ? at : at - lag, (rank) => ready[turnOf(rank)]);
+  if (flip.to !== undefined && flip.landing !== flip.to && Math.abs(lag) < 0.002) void land(flip, (flip.landing = flip.to));
+}
+/** Il s'est arrêté : c'est elle qu'on regarde, et son film part. Revenu sans l'avoir quittée des yeux, il reprend le film où il en était. */
+async function land(mine: NonNullable<typeof flip>, i: number) {
+  try {
+    const demo = await load(i);
+    await frame.fetch(demo);
+    if (mine.to !== i) return;
+    if (i !== shown || frame.gone) {
+      await frame.open(demo);
+      shown = i;
+      flips++;
+      bar.about(demo.trade);
+    }
+  } catch (e) {
+    console.error(e);
+    if (mine.to !== i) return;
+    // Elle n'arrive pas : on revient à celle d'avant.
+    if (i !== shown) return ring.turn(Math.round(ring.near(shown, ring.at) - ring.at));
+  }
+  light(shown);
+  flip = undefined;
+  frame.hold(false);
+  mine.free();
+  void load(step(1)).then((next) => frame.fetch(next)).catch(() => {});
+}
+/** Toutes les premières images, les plus proches d'abord : on les feuillette sans attendre. */
+let gathered: Promise<void> | undefined;
+const gather = () =>
+  (gathered ??= (async () => {
+    const near = names.map((_, i) => i).sort((a, b) => Math.abs(ring.near(a, shown) - shown) - Math.abs(ring.near(b, shown) - shown));
+    const fetched = await Promise.all(near.map((i) => load(i).then((demo) => frame.get(demo).ready).then(() => true, () => false)));
+    if (fetched.includes(false)) gathered = undefined;
+  })());
+
 // ---------- La boucle ----------
 
 /** On tire le nom : la boucle attend qu'on le lâche. `next` : tiré à fond, ou touché, il amène la suivante. */
@@ -189,7 +281,14 @@ let pulled: { over: Promise<void>; free: () => void; next: boolean } | undefined
 async function live() {
   await arrive();
   for (;;) {
+    if (flip) {
+      await leafed();
+      continue;
+    }
+    const film = flips;
     if (!pulled && wanted === undefined) await frame.play();
+    await leafed();
+    if (flips !== film) continue;
     if (pulled) {
       const pull = pulled;
       await pull.over;
@@ -200,9 +299,10 @@ async function live() {
         continue;
       }
     }
-    // À la fin d'un film, la démo suivante, toujours ; on attend seulement que le visiteur ait fini d'écrire, ou qu'il revienne.
-    while (wanted === undefined && !pulled && (bar.taken || document.hidden)) await wait(250);
-    if (pulled) continue;
+    // À la fin d'un film, la démo suivante, toujours ; on attend seulement que le visiteur ait fini d'écrire, ou qu'il revienne, ou
+    // que ses doigts aient quitté la rangée depuis un moment.
+    while (wanted === undefined && !pulled && !flip && (bar.taken || document.hidden || ring.held || performance.now() - ring.touched < 2600)) await wait(250);
+    if (pulled || flip) continue;
     if (wanted === undefined && (names.length < 2 || calm.matches)) {
       await wait(400);
       continue;
@@ -253,61 +353,27 @@ async function arrive() {
   if (names.length > 1) void load(1).then((next) => frame.fetch(next)).catch(() => {});
   // Son image n'est pas venue : on n'attend pas devant une fenêtre vide.
   if (!(await here)) wanted ??= step(1);
+  // Les autres premières images, une fois le film bien parti.
+  if (!thrifty()) window.setTimeout(gather, 2500);
 }
 
 // ---------- Les gestes ----------
 
 names.forEach((b, i) => b.addEventListener("click", () => pick(i)));
 
-// La fenêtre : la balayer amène la démo d'à côté ; la toucher arrête le film, ou le reprend.
-let start: PointerEvent | undefined;
-place.addEventListener("pointerdown", (e) => (start = e.isPrimary ? e : undefined));
-addEventListener("pointerup", (e) => {
-  if (!start || start.pointerId !== e.pointerId) return;
-  const [dx, dy] = [e.clientX - start.clientX, e.clientY - start.clientY];
-  start = undefined;
-  if (Math.abs(dx) > 46 && Math.abs(dx) > 1.8 * Math.abs(dy)) pick(step(dx < 0 ? 1 : -1));
-  else if (Math.hypot(dx, dy) < 10 && !pass?.busy) frame.toggle();
-});
-addEventListener("pointercancel", () => (start = undefined));
+// La fenêtre : la pousser de côté la feuillette, une appli à la fois ; la toucher arrête le film, ou le reprend.
+place.addEventListener("pointerdown", (e) => ring.press(e, place.clientWidth, () => pass?.busy || frame.toggle()));
+place.addEventListener("wheel", (e) => ring.wheel(e, place.clientWidth), { passive: false });
 addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest("textarea, a, summary")) return;
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") (e.preventDefault(), pick(step(e.key === "ArrowRight" ? 1 : -1)));
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") (e.preventDefault(), ring.turn(e.key === "ArrowRight" ? 1 : -1));
   else if (e.key === " " && !(e.target as Element).closest("button")) (e.preventDefault(), frame.toggle());
 });
-
-// Faire glisser la rangée des métiers : quand elle s'arrête, celui qui est au milieu. Un simple toucher, lui, est un clic. Au
-// format ordinateur, elle ne se centre pas : on touche le métier qu'on veut.
-let slid = false;
-let touching = false;
-let from = 0;
-let settling = 0;
-function settle() {
-  clearTimeout(settling);
-  settling = window.setTimeout(() => {
-    if (touching || !slid) return;
-    slid = false;
-    if (roomy.matches) return;
-    const mid = trades.scrollLeft + trades.clientWidth / 2;
-    const gap = (b: HTMLElement) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid);
-    const i = names.indexOf(names.reduce((a, b) => (gap(b) < gap(a) ? b : a)));
-    if (i !== next()) pick(i);
-  }, 160);
-}
-trades.addEventListener("touchstart", () => ([touching, slid, from] = [true, false, trades.scrollLeft]), { passive: true });
-for (const end of ["touchend", "touchcancel"])
-  trades.addEventListener(end, () => {
-    touching = false;
-    slid ||= Math.abs(trades.scrollLeft - from) > 4;
-    if (slid) settle();
-  });
-trades.addEventListener("scroll", () => slid && settle());
-trades.addEventListener("wheel", () => ((slid = true), settle()), { passive: true });
 
 // Tirer le nom : l'Excel revient sous le doigt ; on lâche, la lumière remonte. Tiré à fond, ou simplement touché : le suivant.
 name.addEventListener("mousedown", (e) => e.preventDefault());
 name.addEventListener("pointerdown", async (e) => {
-  if (e.button || calm.matches || !frame.photo) return;
+  if (e.button || calm.matches || !frame.photo || flip) return;
   // L'Excel descend : il se presse, et le nom répondra juste après.
   if (pass?.busy && !pass.loose) return void ((hurried = true), pass.finish());
   if (!pulled) {
