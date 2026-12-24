@@ -1,9 +1,10 @@
 /**
  * L'accueil. Un Excel couvre la page (pass.ts) ; une idée s'écrit dans la barre, sous lui (bar.ts) ; la lumière en part, remonte,
  * et chacune de ses cases va se poser dans l'appli qu'il devient (morph.ts) : l'une de nos vraies démos, dont le film se joue alors
- * (frame.ts). Puis l'Excel suivant descend. Le visiteur regarde ; il peut toucher un métier, tirer lui-même le nom, dans les deux
- * sens, ou écrire son idée : un Excel arrive. Il peut aussi feuilleter, en poussant la rangée (ring.ts) ou la fenêtre : les applis
- * passent sous son doigt, celle où il s'arrête joue son film, et aucun Excel ne vient se mettre devant.
+ * (frame.ts), pendant qu'un client prend la parole (voice.ts). Puis l'Excel suivant descend. Le visiteur regarde ; il peut toucher
+ * un métier, tirer lui-même le nom, dans les deux sens, ou écrire son idée : un Excel arrive. Il peut aussi feuilleter, en poussant
+ * la rangée (ring.ts) ou la fenêtre : les applis passent sous son doigt, celle où il s'arrête joue son film, et aucun Excel ne
+ * vient se mettre devant.
  *
  * Tout tient dans une boucle : un film, une démo, un film, une démo. Ce que fait le visiteur n'y change que deux choses : la démo
  * qui vient, et le moment où elle vient. Avec « réduire les animations », rien ne bouge sans qu'on le demande.
@@ -14,12 +15,15 @@ import { Frame, roomy, thrifty, type Demo } from "./frame";
 import { Morph } from "./morph";
 import { Pass } from "./pass";
 import { Ring } from "./ring";
+import { Voice } from "./voice";
 
 interface Card {
   trade: string;
   /** L'idée qui la demande, et les mots qui la font venir. */
   idea: string;
   calls: string;
+  /** Les avis qui vont avec, par leur rang dans la page. */
+  quotes: number[];
   url: string;
 }
 interface Data {
@@ -43,6 +47,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const frame = new Frame(place);
 const bar = new Bar(data.talk);
 const ring = new Ring(trades, names);
+const voice = new Voice($("voice"), data.demos.map((d) => d.quotes));
 
 // ---------- Les démos ----------
 
@@ -91,6 +96,18 @@ function light(i: number) {
   });
 }
 frame.progress = (part) => names[shown]!.style.setProperty("--part", String(part));
+
+// ---------- La phrase, puis un client ----------
+
+/** Le temps de lire la phrase, et de voir l'appli se mettre au travail. */
+const HEARD = 3;
+frame.watched = (seconds) => {
+  const { y, h } = pass?.busy ? at(voice.place) : { y: 0, h: 0 };
+  // On feuillette : dès qu'un autre métier s'allume, il ne parle plus. Et ce qui change derrière l'Excel ne se voit pas.
+  voice.say(seconds < HEARD || lit !== shown ? undefined : shown, !!pass?.busy && pass.at > y + h);
+};
+// Sans film, on reste devant une image : le temps qu'il faut pour lire l'avis.
+if (!voice.empty) frame.linger = 9000;
 
 // ---------- L'Excel devient l'appli ----------
 
@@ -164,6 +181,7 @@ async function change(i: number, asked: boolean) {
     if (calm.matches) {
       await frame.open(demo);
       shown = i;
+      voice.say(i);
       return bar.about(demo.trade);
     }
     // Plus de réseau : on le sait tout de suite, et l'Excel ne descend pas pour rien.
@@ -250,6 +268,7 @@ async function land(mine: NonNullable<typeof flip>, i: number) {
       await frame.open(demo);
       shown = i;
       flips++;
+      if (calm.matches) voice.say(i);
       bar.about(demo.trade);
     }
   } catch (e) {

@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { MOST, weigh } from "./lib/quote";
 
 /**
  * Tout le texte du site, un fichier par langue (src/content/site/en.json, fr.json, zh.json).
@@ -29,6 +30,21 @@ const site = defineCollection({
   }),
 });
 
+/**
+ * Ce que disent nos clients (src/content/reviews.json) : l'avis et sa signature, en trois langues, et la démo de leur métier.
+ * `example` : une phrase inventée, pour voir ; elle ne sort jamais des aperçus.
+ */
+const words = (most: number) => {
+  const short = text.refine((s) => weigh(s) <= most, { error: `trop long : ${most} caractères au plus (${Math.floor(most / 2.4)} en chinois)` });
+  return z.object({ fr: short, en: short, zh: short });
+};
+const reviews = defineCollection({
+  loader: glob({ pattern: "reviews.json", base: "./src/content" }),
+  schema: z.object({
+    reviews: z.array(z.strictObject({ demo: text.optional(), text: words(MOST), who: words(48), example: z.boolean().default(false) })),
+  }),
+});
+
 const legal = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/legal" }),
   schema: z.object({
@@ -45,4 +61,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { site, legal };
+export const collections = { site, reviews, legal };

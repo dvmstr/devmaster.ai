@@ -88,6 +88,11 @@ export class Frame {
   private stopped?: () => void;
   /** Où en est le film, de 0 à 1. */
   progress: (part: number) => void = () => {};
+  /** Depuis combien de secondes on regarde cette appli : le temps de son film, qui ne recule que si tout recommence, à 0. */
+  watched: (seconds: number) => void = () => {};
+  private age = 0;
+  /** Combien de temps on s'arrête sur une image, quand son film ne peut pas partir. */
+  linger = 5000;
 
   constructor(readonly place: HTMLElement) {
     place.append(this.hand);
@@ -127,6 +132,10 @@ export class Frame {
     this.hand.style.transform = `translate3d(${hand.x}px, ${hand.y}px, 0) scale(${hand.down ? 0.8 : 1})`;
     this.hand.style.opacity = String(this.hand.classList.contains("mouse") ? 1 : hand.near);
     this.progress(t / this.shot().length);
+  }
+  private look(seconds: number) {
+    this.age = seconds && Math.max(this.age, seconds);
+    this.watched(this.age);
   }
 
   /** Sa première image, prise une fois pour toutes. */
@@ -195,6 +204,7 @@ export class Frame {
     for (const s of this.slides.values()) if (s !== slide && s.shot !== this.shot(s.demo)) (this.slides.delete(s.shot), s.el.remove());
     this.strip(new Map([[slide, 0]]));
     this.fit();
+    this.look(0);
   }
   /** Ce qu'on voit de la pellicule : ces vues-là, chacune à sa place ; 0 : en plein dans la fenêtre. */
   private strip(seen: Map<Slide, number>) {
@@ -219,6 +229,7 @@ export class Frame {
     this.hand.hidden = true;
     this.video.style.opacity = "0";
     this.pose(0);
+    this.look(0);
   }
   /** Le film s'arrête là où il en est, le temps qu'on feuillette ; puis il reprend. */
   hold(on: boolean) {
@@ -233,19 +244,24 @@ export class Frame {
     const stop = new Promise<void>((r) => (this.stopped = () => ((cut = true), r())));
     const { film, length } = this.shot();
     const scene = this.scene!;
+    // Le film tarde, ou ne partira pas : le temps passe quand même.
+    const since = performance.now();
+    const clock = calm.matches ? 0 : window.setInterval(() => this.held || this.look((performance.now() - since) / 1000), 200);
+    void stop.then(() => clearInterval(clock));
     const still = async (ms: number) => (await Promise.race([wait(ms), stop]), cut ? "coupé" : "fini") as "fini" | "coupé";
     const late = Promise.race([wait(8000), stop]).then(() => undefined);
     const src = calm.matches || thrifty() ? undefined : await Promise.race([reel(film).catch(() => undefined), late]);
     while (this.held && !cut) await Promise.race([wait(60), stop]);
     if (cut) return "coupé";
     // Pas de vidéo : on regarde la première image un moment.
-    if (!src) return still(calm.matches ? 1e9 : 5000);
+    if (!src) return still(calm.matches ? 1e9 : this.linger).finally(() => clearInterval(clock));
 
     const { video } = this;
     video.style.opacity = "0";
     video.src = src;
     scene.append(video);
     const started = await this.start(stop);
+    clearInterval(clock);
     if (cut) return "coupé";
     if (!started) return "fini";
     this.hand.hidden = false;
@@ -253,7 +269,7 @@ export class Frame {
     let frame = 0;
     const loop = () => {
       // Tant que rien n'est peint, on voit la première image.
-      if (video.currentTime > 0) video.style.opacity = "";
+      if (video.currentTime > 0) (video.style.opacity = ""), this.look(video.currentTime);
       this.pose(video.currentTime);
       frame = requestAnimationFrame(loop);
     };
@@ -286,7 +302,7 @@ export class Frame {
     const touched = new Promise<boolean>((done) => {
       for (const type of ["touchend", "click", "keydown"]) addEventListener(type, () => void video.play().then(() => done(true), () => {}), { signal: off.signal });
     });
-    const started = await Promise.race([touched, stop.then(() => false), wait(5000).then(() => false)]);
+    const started = await Promise.race([touched, stop.then(() => false), wait(this.linger).then(() => false)]);
     off.abort();
     return started;
   }
@@ -310,6 +326,7 @@ export class Frame {
   /** Revient à la première image, sans à-coup. */
   rewind() {
     this.stop();
+    this.look(0);
     const { video, scene } = this;
     if (!scene || this.hand.hidden) return;
     this.hand.hidden = true;
