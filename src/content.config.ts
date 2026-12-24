@@ -19,6 +19,8 @@ const site = defineCollection({
     hero: z.object({ title: z.tuple([text, text]) }),
     /** Le nom de la rangée de métiers, pour qui ne la voit pas. */
     demos: text,
+    /** La signature d'un avis inventé, en attendant les vrais : elle le dit, toujours. */
+    example: text,
     /** L'Excel d'avant : ses noms de fichier ({t} : le titre de l'écran, {y} : l'année), et ce qui traîne autour du tableau. */
     excel: z.object({ files: z.array(text).min(1), notes: z.array(text).length(4) }),
     /**
@@ -32,7 +34,7 @@ const site = defineCollection({
 
 /**
  * Ce que disent nos clients (src/content/reviews.json) : l'avis et sa signature, en trois langues, et la démo de leur métier.
- * `example` : une phrase inventée, pour voir ; elle ne sort jamais des aperçus.
+ * `example` : une phrase inventée, en attendant ; elle n'a pas de signature à elle, la page écrit dessous qu'elle est inventée.
  */
 const words = (most: number) => {
   const short = text.refine((s) => weigh(s) <= most, { error: `trop long : ${most} caractères au plus (${Math.floor(most / 2.4)} en chinois)` });
@@ -41,7 +43,11 @@ const words = (most: number) => {
 const reviews = defineCollection({
   loader: glob({ pattern: "reviews.json", base: "./src/content" }),
   schema: z.object({
-    reviews: z.array(z.strictObject({ demo: text.optional(), text: words(MOST), who: words(48), example: z.boolean().default(false) })),
+    reviews: z.array(
+      z
+        .strictObject({ demo: text.optional(), text: words(MOST), who: words(48).optional(), example: z.boolean().default(false) })
+        .refine((r) => r.example === !r.who, { error: "un vrai avis a une signature (who) ; un exemple n'en a pas, la page dit qu'il est inventé" }),
+    ),
   }),
 });
 

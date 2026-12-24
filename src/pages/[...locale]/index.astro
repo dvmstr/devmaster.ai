@@ -43,10 +43,11 @@ const { trade, idea, calls, ...first } = read<Demo & Pick<Card, "idea" | "calls"
 
 /*
  * Les avis des clients : chacun va avec la démo de son métier ; ceux dont la démo n'est pas là se partagent, à tour de rôle, celles
- * qui n'en ont pas. Un exemple ne se publie jamais : il ne se voit que chez soi, et sur les aperçus.
+ * qui n'en ont pas. En attendant, des exemples, qui disent eux-mêmes qu'ils sont inventés ; au premier vrai avis, ils s'en vont.
  */
-const draft = import.meta.env.DEV || ["deploy-preview", "branch-deploy"].includes(process.env.CONTEXT ?? "");
-const quotes = (await getEntry("reviews", "reviews"))!.data.reviews.filter((q) => draft || !q.example);
+const { reviews } = (await getEntry("reviews", "reviews"))!.data;
+const real = reviews.filter((q) => !q.example);
+const quotes = real.length ? real : reviews;
 const hands = demos.map((d) => quotes.flatMap((q, i) => (q.demo === d.slug ? [i] : [])));
 const free = quotes.flatMap((q, i) => (demos.some((d) => d.slug === q.demo) ? [] : [i]));
 const silent = hands.filter((h) => !h.length);
@@ -122,12 +123,15 @@ const jsonLd = [
     <main>
       <div id="voice">
         <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
-        {quotes.map((q) => (
-          <figure class:list={["quote", { long: weigh(q.text[locale]) > LONG }]}>
-            <blockquote><b>{open}</b><span>{parts(q.text[locale]).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span><b>{close}</b></blockquote>
-            <figcaption>{q.who[locale]}</figcaption>
-          </figure>
-        ))}
+        {/* Un moteur de recherche citerait une phrase sans sa signature : pas celles qui sont inventées. */}
+        <div data-nosnippet={!real.length || undefined}>
+          {quotes.map((q) => (
+            <figure class:list={["quote", { long: weigh(q.text[locale]) > LONG, example: q.example }]}>
+              <blockquote><b>{open}</b><span>{parts(q.text[locale]).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span><b>{close}</b></blockquote>
+              <figcaption>{q.who?.[locale] ?? t.example}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
       <section id="app" tabindex="-1" aria-label={`${shown[0]!.trade} : ${first.title}`}>
         <div class="slide">
