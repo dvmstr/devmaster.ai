@@ -23,6 +23,10 @@ servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre 
 
 - **Le visiteur regarde.** Il peut toucher un métier : son Excel arrive, et devient son logiciel. Il peut arrêter le film d'un
   toucher, ou tirer lui-même le nom : l'Excel descend et remonte sous le doigt, du même mouvement.
+- **Puis un client parle.** Trois secondes après le début d'un film, la phrase du haut s'efface comme une buée, et l'avis d'un
+  client du même métier prend sa place : il est là, à peine visible, et une lumière le lit. Il reste jusqu'à l'Excel suivant, qui
+  le recouvre ; quand la lumière remonte, la phrase est revenue. Avant, après, et quelqu'un qui le confirme, sans rien ajouter à
+  l'écran.
 - **Ou il feuillette.** La rangée des métiers est un anneau, sans début ni fin : on la lance, elle tourne, et les applis défilent
   dans la fenêtre avec elle. Là où elle s'arrête, le film part. **Aucun Excel ne descend pendant ce temps** ; s'il était en train
   de tomber, il remonte. Balayer la fenêtre, ou les flèches du clavier, font de même, une appli à la fois.
@@ -129,6 +133,21 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 - `excel` : les noms de fichier (`{t}` : le titre de l'écran, `{y}` : l'année) et ce qui traîne autour du tableau.
 - `talk` : la barre, son bouton, et ce qu'elle répond.
 
+## Les avis des clients
+
+Ils sont dans **`src/content/reviews.json`**, en trois langues. **Que du vrai** : les mots du client, avec son accord, raccourcis
+s'il le faut, jamais arrangés. Un avis inventé est interdit par la loi, et il se sent.
+
+| Dans un avis | |
+|---|---|
+| `text` | ce qu'il dit, sans guillemets : 68 caractères au plus (28 en chinois), sinon la publication s'arrête et le dit. Deux phrases courtes se coupent bien au téléphone |
+| `who` | qui parle : un prénom, un métier, une ville. Un nom, ou celui d'une entreprise, seulement si le client le veut |
+| `demo` | la démo de son métier (`escale`…) : il parle pendant son film. Plusieurs pour la même : chacun son tour. Sans démo, ou si elle a quitté la page, il va à celles dont aucun client ne parle |
+| `example` | `true` : une phrase inventée, pour voir l'effet. **Elle ne sort jamais en ligne** : seulement avec `npm run dev`, et sur les aperçus Netlify |
+
+Sans aucun vrai avis, la page garde simplement sa phrase. Pour voir les exemples dans une construction locale :
+`CONTEXT=deploy-preview npm run build`.
+
 ## Commandes
 
 ```bash
@@ -155,10 +174,11 @@ src/
   scripts/morph.ts            les cases en vol, de l'Excel à l'appli
   scripts/frame.ts            la fenêtre : la première image, puis le film ; et les applis côte à côte, quand on feuillette
   scripts/track.ts            le chemin de la caméra et de la main
+  scripts/voice.ts            la parole, en haut : notre phrase, puis l'avis d'un client
   components/Logo.astro       le logo : son dessin et son nom
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
-  lib/                        langues (i18n.ts), coordonnées (site.ts)
-  styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css)
+  lib/                        langues (i18n.ts), coordonnées (site.ts), longueur d'un avis (quote.ts)
+  styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css), la parole (voice.css)
 public/vitrine/               les films des démos, derniers connus : index.json, <démo>/<langue>.json, img/
 vitrine/                      le robot : robot.mjs, door.mjs (il entre), film.mjs (il tourne), survey.js (il lit), send.mjs,
                               apercu.mjs, demos/ (les guides)
@@ -173,6 +193,8 @@ scripts/                      photos.mjs (avant chaque build), icônes, images d
   démo qui vient, et le moment où elle vient.
 - **Feuilleter ne sort pas de la boucle** : elle attend (`flip`, dans `home.ts`). Tout suit une valeur, la place sur l'anneau
   (`Ring.at`), et la fenêtre la suit par crans. Un métier ne se voit jamais deux fois : la rangée montre un peu moins d'un tour.
+- **L'avis suit le temps du film** (`Frame.watched`), jamais un minuteur : film arrêté, il reste ; film repris du début, ou autre
+  appli, la phrase revient. Sans vidéo (économie d'énergie), le temps passe quand même, et l'image reste assez longtemps pour le lire.
 - **Le bas de la page est toujours noir**, au pixel près : dessous, Safari peint du noir, et la moindre lueur coupée s'y verrait.
   Celle du bord de l'Excel se tasse donc à mesure que la place manque (`pass.ts`), et un voile finit le reste.
 - **Sans JavaScript**, avec « réduire les animations », ou au retour d'une autre page, on voit tout de suite l'appli ; sans

@@ -1,0 +1,94 @@
+{
+  "reviews": [
+    {
+      "example": true,
+      "demo": "escale",
+      "text": {
+        "fr": "On a fermé l’Excel un lundi. On ne l’a jamais rouvert.",
+        "en": "We closed the spreadsheet one Monday. It stayed closed.",
+        "zh": "星期一关掉了 Excel，再也没打开过。"
+      },
+      "who": { "fr": "Claire, hôtelière à Annecy", "en": "Claire, hotelier in Annecy", "zh": "Claire，安纳西，酒店经营者" }
+    },
+    {
+      "example": true,
+      "demo": "nuvaxo",
+      "text": {
+        "fr": "Je clique sur un bâtiment. Tout est là, même l’amiante.",
+        "en": "I click on a building. It’s all there, even the asbestos.",
+        "zh": "点一下楼，全都在，连石棉检测也有。"
+      },
+      "who": { "fr": "Marc, gestionnaire immobilier à Rennes", "en": "Marc, property manager in Rennes", "zh": "Marc，雷恩，物业经理" }
+    },
+    {
+      "example": true,
+      "demo": "cadence",
+      "text": {
+        "fr": "Avant, je faisais mes devis le dimanche. Plus maintenant.",
+        "en": "Quotes used to eat up my Sundays. Not any more.",
+        "zh": "以前周日都在写报价，现在不用了。"
+      },
+      "who": { "fr": "Yanis, DJ à Lyon", "en": "Yanis, DJ in Lyon", "zh": "Yanis，里昂，DJ" }
+    },
+    {
+      "example": true,
+      "demo": "organza",
+      "text": {
+        "fr": "Le plan de table bouge encore. Moi, je ne stresse plus.",
+        "en": "The seating plan keeps changing. I still sleep at night.",
+        "zh": "座位表改了十次，我照样睡得着。"
+      },
+      "who": { "fr": "Sophie, wedding planner à Bordeaux", "en": "Sophie, wedding planner in Bordeaux", "zh": "Sophie，波尔多，婚礼策划师" }
+    },
+    {
+      "example": true,
+      "demo": "equerre",
+      "text": {
+        "fr": "Je scanne le matin. Le soir, les surfaces sont faites.",
+        "en": "I scan in the morning. By evening, the areas are done.",
+        "zh": "早上扫描，晚上面积就算好了。"
+      },
+      "who": { "fr": "Julien, géomètre à Angers", "en": "Julien, surveyor in Angers", "zh": "Julien，昂热，测绘师" }
+    },
+    {
+      "example": true,
+      "demo": "unison",
+      "text": {
+        "fr": "À six heures, chaque équipe sait déjà quoi lancer.",
+        "en": "At six in the morning, every crew knows what to run.",
+        "zh": "早上六点，每个班组都知道该做什么。"
+      },
+      "who": { "fr": "Karim, chef d’atelier au Mans", "en": "Karim, shop-floor manager in Le Mans", "zh": "Karim，勒芒，车间主任" }
+    },
+    {
+      "example": true,
+      "demo": "sillage",
+      "text": {
+        "fr": "Quatre pays, vingt fournisseurs, un seul écran.",
+        "en": "Four countries, twenty suppliers, a single screen.",
+        "zh": "四个国家，二十家供应商，一个屏幕。"
+      },
+      "who": { "fr": "Hélène, agente commerciale à Lille", "en": "Hélène, sales agent in Lille", "zh": "Hélène，里尔，商务代理" }
+    },
+    {
+      "example": true,
+      "demo": "cordeau",
+      "text": {
+        "fr": "Dès le vendredi, je sais si le chantier gagne de l’argent.",
+        "en": "By Friday, I know if the job is making money.",
+        "zh": "到了周五，我就知道这个工地赚不赚钱。"
+      },
+      "who": { "fr": "Paul, entrepreneur à Toulouse", "en": "Paul, builder in Toulouse", "zh": "Paul，图卢兹，装修承包商" }
+    },
+    {
+      "example": true,
+      "demo": "lignage",
+      "text": {
+        "fr": "Enfin, toute la famille regarde les mêmes chiffres.",
+        "en": "At last, the whole family looks at the same figures.",
+        "zh": "全家人终于看同一份数字了。"
+      },
+      "who": { "fr": "Agnès, gérante de SCI à Dijon", "en": "Agnès, family property manager in Dijon", "zh": "Agnès，第戎，家族资产管理人" }
+    }
+  ]
+}

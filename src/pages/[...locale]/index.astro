@@ -1,10 +1,12 @@
 ---
 import { readFileSync } from "node:fs";
 import { getEntry } from "astro:content";
+import "../../styles/voice.css";
 import "../../styles/window.css";
 import "../../styles/bar.css";
 import Logo from "../../components/Logo.astro";
 import Base from "../../layouts/Base.astro";
+import { LONG, parts, weigh } from "../../lib/quote";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
 import type { Demo } from "../../scripts/frame";
@@ -38,6 +40,19 @@ const rank = (d: Card) => taste.findIndex((l) => d.languages.includes(l)) >>> 0;
 const demos = read<{ demos: Card[] }>("index.json").demos.sort((a, b) => rank(a) - rank(b));
 const shown = demos.map((d) => ({ trade: d.trade[locale], idea: d.idea?.[locale] ?? t.talk.any, calls: d.calls?.[locale] ?? "", url: `/vitrine/${d.slug}/${spoken(d)}.json` }));
 const { trade, idea, calls, ...first } = read<Demo & Pick<Card, "idea" | "calls">>(`${demos[0]!.slug}/${spoken(demos[0]!)}.json`);
+
+/*
+ * Les avis des clients : chacun va avec la démo de son métier ; ceux dont la démo n'est pas là se partagent, à tour de rôle, celles
+ * qui n'en ont pas. Un exemple ne se publie jamais : il ne se voit que chez soi, et sur les aperçus.
+ */
+const draft = import.meta.env.DEV || ["deploy-preview", "branch-deploy"].includes(process.env.CONTEXT ?? "");
+const quotes = (await getEntry("reviews", "reviews"))!.data.reviews.filter((q) => draft || !q.example);
+const hands = demos.map((d) => quotes.flatMap((q, i) => (q.demo === d.slug ? [i] : [])));
+const free = quotes.flatMap((q, i) => (demos.some((d) => d.slug === q.demo) ? [] : [i]));
+const silent = hands.filter((h) => !h.length);
+const takers = silent.length ? silent : hands;
+if (free.length) for (let k = 0; k < Math.max(free.length, takers.length); k++) takers[k % takers.length]!.push(free[k % free.length]!);
+const [open, close] = LOCALE_META[locale].quotes;
 
 // Le contact : un message déjà commencé (src/scripts/bar.ts). En Chine, WhatsApp n'est pas accessible : l'e-mail d'abord.
 const hello = encodeURIComponent(t.talk.message.replace("{demo}", shown[0]!.trade));
@@ -85,7 +100,7 @@ const jsonLd = [
 ---
 
 <Base locale={locale} path="/" {...t.meta} jsonLd={jsonLd}>
-  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ demos: shown, first, excel: t.excel, talk: t.talk }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ demos: shown.map((d, i) => ({ ...d, quotes: hands[i] })), first, excel: t.excel, talk: t.talk }).replaceAll("<", "\\u003c")} />
 
   <div id="stage">
     <header>
@@ -105,7 +120,15 @@ const jsonLd = [
     </header>
 
     <main>
-      <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
+      <div id="voice">
+        <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
+        {quotes.map((q) => (
+          <figure class:list={["quote", { long: weigh(q.text[locale]) > LONG }]}>
+            <blockquote><b>{open}</b><span>{parts(q.text[locale]).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span><b>{close}</b></blockquote>
+            <figcaption>{q.who[locale]}</figcaption>
+          </figure>
+        ))}
+      </div>
       <section id="app" tabindex="-1" aria-label={`${shown[0]!.trade} : ${first.title}`}>
         <div class="slide">
           <div class="scene">
@@ -337,9 +360,11 @@ const jsonLd = [
     padding: clamp(58px, 9.4svh, 84px) 0 clamp(16px, 3.2svh, 34px);
     text-align: center;
   }
-  h1 {
-    flex: none;
+  /* La phrase, et l'avis d'un client, à la même place : src/styles/voice.css. */
+  #voice {
     margin-bottom: clamp(12px, 2.7svh, 24px);
+  }
+  h1 {
     color: #fff;
     font-size: var(--title);
     font-weight: 400;
@@ -454,7 +479,7 @@ const jsonLd = [
   /* ---------- Tablette : la même chose, plus large ---------- */
   @media (min-width: 700px) {
     h1 > :global(span) {
-      display: inline;
+      display: inline-block;
     }
   }
   /* ---------- Ordinateur : l'appli prend la scène ---------- */
@@ -476,7 +501,7 @@ const jsonLd = [
       justify-content: center;
       padding: var(--top) 0 var(--low);
     }
-    h1 {
+    #voice {
       margin: 0;
     }
     #app {
@@ -518,8 +543,10 @@ const jsonLd = [
       gap: 0 22px;
       padding: 50px max(22px, env(safe-area-inset-right)) 10px max(22px, env(safe-area-inset-left));
     }
-    h1 {
+    #voice {
       grid-area: 2 / 1;
+    }
+    h1 {
       font-size: min(clamp(20px, 3.5vw, 32px), 4.2vw);
     }
     h1 > :global(span) {

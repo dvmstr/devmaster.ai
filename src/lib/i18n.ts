@@ -3,10 +3,11 @@ export const LOCALES = ["en", "fr", "zh"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
-export const LOCALE_META: Record<Locale, { htmlLang: string; ogLocale: string; name: string }> = {
-  en: { htmlLang: "en", ogLocale: "en_US", name: "English" },
-  fr: { htmlLang: "fr", ogLocale: "fr_FR", name: "Français" },
-  zh: { htmlLang: "zh-CN", ogLocale: "zh_CN", name: "中文" },
+export const LOCALE_META: Record<Locale, { htmlLang: string; ogLocale: string; name: string; quotes: [open: string, close: string] }> = {
+  en: { htmlLang: "en", ogLocale: "en_US", name: "English", quotes: ["“", "”"] },
+  // Avec leurs espaces insécables : un guillemet ne reste jamais seul au bout d'une ligne.
+  fr: { htmlLang: "fr", ogLocale: "fr_FR", name: "Français", quotes: ["«\u00a0", "\u00a0»"] },
+  zh: { htmlLang: "zh-CN", ogLocale: "zh_CN", name: "中文", quotes: ["“", "”"] },
 };
 
 /** Chemin d'une page dans une langue : localePath("fr", "/legal/") → "/fr/legal/". */
