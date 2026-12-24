@@ -1,7 +1,6 @@
 /**
  * La fenêtre : une vraie démo, filmée par le robot (vitrine/robot.mjs). D'abord sa première image, celle que l'Excel devient ;
- * puis la vidéo prend sa place, au même endroit. La caméra et la main sont rejouées par-dessus (track.ts). On peut aussi la
- * feuilleter : les applis s'y suivent alors côte à côte, comme les vues d'une pellicule.
+ * puis la vidéo prend sa place, au même endroit. La caméra et la main sont rejouées par-dessus (track.ts).
  */
 import type { Shot as Sheet } from "./excel";
 import { view, type Track } from "./track";
@@ -21,7 +20,7 @@ export interface Demo {
   wide?: Shot;
 }
 
-/** Une appli dans la fenêtre : sa vue, posée ou en train de passer ; ce que la caméra y déplace ; sa première image. */
+/** Une appli dans la fenêtre : sa vue ; ce que la caméra y déplace ; sa première image. */
 interface Slide {
   demo: Demo;
   shot: Shot;
@@ -30,8 +29,6 @@ interface Slide {
   photo: HTMLImageElement;
   ready: Promise<unknown>;
 }
-/** Le noir entre deux vues. */
-const GAP = 12;
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** Assez de place pour le format ordinateur. */
@@ -72,14 +69,11 @@ export class Frame {
   /** La première image : l'Excel y puise ce que ses cases deviennent. */
   photo!: HTMLImageElement;
   private scene?: HTMLElement;
-  /** Celle qu'on regarde, et toutes celles qu'on a déjà : feuilleter ne doit jamais attendre. */
+  /** Celle qu'on regarde, et toutes celles qu'on a déjà : l'Excel ne doit jamais attendre ce qu'il devient. */
   private slide?: Slide;
   private slides = new Map<Shot, Slide>();
-  private width = 0;
-  /** On feuillette : le film attend, là où il en est. */
+  /** Le visiteur pousse l'Excel : le film attend, là où il en est. */
   private held = false;
-  /** On a quitté des yeux celle qu'on regardait : son film reprendra du début. */
-  gone = false;
   /** Une seule vidéo, pour tous les films : une fois lancée d'un toucher, l'iPhone la laisse repartir seule. */
   private video = make("video", { muted: true, playsInline: true, disableRemotePlayback: true, ariaHidden: "true" });
   private at?: ReturnType<typeof view>;
@@ -113,16 +107,9 @@ export class Frame {
     return (this.place.clientWidth - this.shot().w * this.scale) / 2;
   }
   private fit() {
-    this.width = this.place.clientWidth;
     if (!this.demo) return;
-    this.at = view(this.shot(), this.width, this.place.clientHeight);
-    for (const s of this.slides.values()) if (s !== this.slide) this.lay(s);
+    this.at = view(this.shot(), this.place.clientWidth, this.place.clientHeight);
     this.pose(this.hand.hidden ? 0 : this.video.currentTime);
-  }
-  /** Une appli qu'on ne regarde pas encore : sa première image, telle que le film la prendra. */
-  private lay({ shot, scene }: Slide) {
-    const { x, y, z } = view(shot, this.width, this.place.clientHeight)(0);
-    Object.assign(scene.style, { width: `${shot.w}px`, height: `${shot.h}px`, transform: `translate3d(${x}px, ${y}px, 0) scale(${z})` });
   }
   /** Pose l'image et la main comme elles étaient à la seconde `t`. */
   private pose(t: number) {
@@ -153,13 +140,8 @@ export class Frame {
     el.append(scene);
     const slide: Slide = { demo, shot, el, scene, photo, ready: decoded(photo) };
     this.slides.set(shot, slide);
-    this.lay(slide);
-    slide.ready.then(
-      // On l'attendait peut-être, devant une vue vide.
-      () => calm.matches || photo.animate([{ opacity: 0 }, { opacity: 1 }], 180),
-      // Le réseau reviendra peut-être.
-      () => this.slides.get(shot) === slide && slide !== this.slide && (this.slides.delete(shot), el.remove()),
-    );
+    // Le réseau reviendra peut-être.
+    slide.ready.catch(() => this.slides.get(shot) === slide && slide !== this.slide && this.slides.delete(shot));
     return slide;
   }
   /** Va chercher sa première image, et sa vidéo pendant qu'on y est. Sans image, une démo ne se montre pas. */
@@ -169,11 +151,17 @@ export class Frame {
     await slide.ready;
     return slide;
   }
-  /** Montre une démo, arrêtée sur sa première image. Si elle n'arrive pas, celle d'avant reste. */
+  /** Montre une démo, arrêtée sur sa première image ; vrai si elle est là. Si elle n'arrive pas, celle d'avant reste. */
   async open(demo: Demo) {
     const turn = ++this.turn;
     const slide = await this.fetch(demo);
-    if (turn === this.turn) this.take(slide);
+    if (turn !== this.turn) return false;
+    this.take(slide);
+    return true;
+  }
+  /** On n'attend plus celle qui venait. */
+  keep() {
+    this.turn++;
   }
   /** La toute première est déjà dans la page. */
   adopt(demo: Demo) {
@@ -190,10 +178,9 @@ export class Frame {
   private take(slide: Slide) {
     this.stop();
     const { demo, el, scene, photo } = slide;
-    if (this.slide && this.slides.get(this.slide.shot) !== this.slide) this.slide.el.remove();
     if (scene !== this.scene) this.video.remove();
     else this.video.style.opacity = "0";
-    [this.demo, this.slide, this.scene, this.photo, this.gone] = [demo, slide, scene, photo, false];
+    [this.demo, this.slide, this.scene, this.photo] = [demo, slide, scene, photo];
     const { w, h } = this.shot();
     Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
     this.place.ariaLabel = `${demo.trade} : ${demo.title}`;
@@ -201,37 +188,12 @@ export class Frame {
     this.hand.hidden = true;
     el.append(this.hand);
     // Celles de l'autre format : la fenêtre du navigateur a changé.
-    for (const s of this.slides.values()) if (s !== slide && s.shot !== this.shot(s.demo)) (this.slides.delete(s.shot), s.el.remove());
-    this.strip(new Map([[slide, 0]]));
+    for (const s of this.slides.values()) if (s !== slide && s.shot !== this.shot(s.demo)) this.slides.delete(s.shot);
+    if (!el.isConnected) this.place.querySelector(".slide")!.replaceWith(el);
     this.fit();
     this.look(0);
   }
-  /** Ce qu'on voit de la pellicule : ces vues-là, chacune à sa place ; 0 : en plein dans la fenêtre. */
-  private strip(seen: Map<Slide, number>) {
-    for (const [slide, off] of seen) {
-      if (!slide.el.isConnected) this.place.prepend(slide.el);
-      slide.el.style.transform = off ? `translate3d(${off * (this.width + GAP)}px, 0, 0)` : "";
-    }
-    for (const slide of this.slides.values()) slide.el.classList.toggle("away", !seen.has(slide));
-  }
-  /** On feuillette : `at` est le rang où l'on en est, `of` donne l'appli d'un rang, si on l'a. */
-  flip(at: number, of: (rank: number) => Demo | undefined) {
-    const seen = new Map<Slide, number>();
-    for (const rank of [Math.floor(at), Math.floor(at) + 1]) {
-      const demo = Math.abs(rank - at) < 1 && of(rank);
-      if (demo) seen.set(this.get(demo), rank - at);
-    }
-    this.strip(seen);
-    if (this.gone || !this.slide || seen.has(this.slide)) return;
-    // Hors de vue : elle revient à sa première image.
-    this.gone = true;
-    this.stop();
-    this.hand.hidden = true;
-    this.video.style.opacity = "0";
-    this.pose(0);
-    this.look(0);
-  }
-  /** Le film s'arrête là où il en est, le temps qu'on feuillette ; puis il reprend. */
+  /** Le film s'arrête là où il en est, le temps qu'on pousse l'Excel ; puis il reprend. */
   hold(on: boolean) {
     this.held = on;
     if (on) this.video.pause();
@@ -320,7 +282,7 @@ export class Frame {
     this.stopped?.();
     this.stopped = undefined;
     this.video.pause();
-    this.paused = false;
+    this.paused = this.held = false;
     this.place.classList.remove("paused");
   }
   /** Revient à la première image, sans à-coup. */

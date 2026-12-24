@@ -1,19 +1,10 @@
 /**
- * Le rideau : l'Excel, posé sur toute la page, de l'en-tête jusqu'à la barre. La lumière suit son bord, et le nom la porte.
- * Au-dessus d'elle, le tableur ; en dessous, l'appli, où ses cases vont se poser une à une (morph.ts). Tout dépend d'une seule
- * valeur, la hauteur de ce bord. D'une démo à l'autre, il descend et remonte tout seul ; on peut aussi tirer le nom du doigt, dans
- * les deux sens, et le lâcher n'importe quand : c'est toujours le même mouvement.
+ * Le rideau : l'Excel, posé sur toute la page, de l'en-tête jusqu'aux métiers, qu'il ne recouvre jamais. La lumière suit son bord,
+ * et le nom la porte. Au-dessus d'elle, le tableur ; en dessous, l'appli, où ses cases vont se poser une à une (morph.ts). Tout
+ * dépend d'une seule valeur, la hauteur de ce bord. D'une démo à l'autre, il descend et remonte tout seul ; on peut aussi le faire
+ * descendre en poussant de côté, ou tirer le nom du doigt, dans les deux sens : c'est toujours le même mouvement.
  */
 import type { Morph } from "./morph";
-
-export interface Fold {
-  /** Ce qui attend que la lumière soit passée, puis prend sa place. */
-  el: HTMLElement;
-  /** La hauteur que le bord doit franchir pour le libérer. */
-  line: number;
-  /** D'ici là, invisible, et décalé d'autant. */
-  dy: number;
-}
 
 const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 /** Lancée d'un coup, elle ralentit en arrivant. */
@@ -29,20 +20,25 @@ export interface Setting {
   /** Sa hauteur, quand il est descendu ; et celle de la page. */
   full: number;
   room: number;
-  folds: Fold[];
   /** Au départ, on voit l'appli ; sinon, l'Excel. */
   open: boolean;
+  /** Il est remonté tout en haut : on ne le voit plus. */
+  gone: () => void;
 }
+/** Sa raideur, quand il suit le doigt : il a un peu de retard, comme au bout d'un fil. */
+const PULL = 15;
 
 export class Pass {
   readonly full: number;
   /** Où est le bord : à 0, on ne voit que l'appli ; à `full`, que l'Excel. */
   at: number;
-  private was = 0;
+  private speed = 0;
   /** Ses cases, quand l'appli qu'elles deviennent est derrière lui. Sans elles, ce n'est qu'un rideau. */
   morph?: Morph;
   /** Le doigt tient le nom. */
   private held = false;
+  /** On le pousse de côté : il va vers `goal`, qui change à chaque instant. */
+  private led = false;
   /** La hauteur de la lueur, sous le bord. */
   private glow = 1;
   private quick = false;
@@ -52,14 +48,12 @@ export class Pass {
   private way?: (now: number) => [at: number, over: boolean];
   private frame = 0;
   private then = 0;
-  private folds: (Fold & { t: number; v: number })[];
   private done: (() => void)[] = [];
   private ends: (() => void)[] = [];
 
   constructor(private on: Setting) {
     this.full = on.full;
-    this.at = on.open ? 0 : on.full;
-    this.folds = on.folds.map((f) => ({ ...f, t: on.open ? 1 : 0, v: 0 }));
+    this.goal = this.at = on.open ? 0 : on.full;
     on.paper.style.height = `${on.full}px`;
     on.paper.hidden = on.light.hidden = false;
     root.classList.add("passing");
@@ -76,9 +70,22 @@ export class Pass {
   }
   /** Elle redescend : l'Excel vient. */
   fall(ms = 300 + 700 * (1 - this.at / this.full)) {
+    if (this.over || (this.at === this.full && !this.way && !this.led)) return Promise.resolve();
+    // On l'a poussé : il finit sur sa lancée.
+    if (this.led) return this.follow(1), this.landed();
     const from = this.at;
     [this.goal, this.quick] = [this.full, false];
     return this.run(ms, (u) => from + (this.full - from) * settle(u));
+  }
+  /** On le pousse : il descend d'autant ; `part` : de 0, replié, à 1, tout en bas. */
+  follow(part: number) {
+    if (this.over || this.held) return;
+    [this.goal, this.led, this.way] = [part * this.full, true, undefined];
+    this.wake();
+  }
+  /** Quelqu'un d'autre le prend en main : ce qu'on attendait de lui n'arrivera pas. */
+  cut() {
+    this.arrive();
   }
   /** Le visiteur est pressé : ce qui est en route finit tout de suite, sans couper. */
   finish() {
@@ -86,11 +93,6 @@ export class Pass {
     const [from, to] = [this.at, this.goal];
     this.quick = true;
     void this.run(to ? 170 : 360, (u) => from + (to - from) * settle(u));
-  }
-  /** Il descendait, et le visiteur a mieux à faire : il s'en retourne. */
-  back() {
-    if (this.way && this.goal) void this.rise(460);
-    else this.finish();
   }
   private landed() {
     return new Promise<void>((done) => this.done.push(done));
@@ -101,6 +103,7 @@ export class Pass {
   }
   private run(ms: number, path: (u: number) => number) {
     let start = 0;
+    this.led = false;
     this.way = (now) => {
       start ||= now;
       const u = clamp((now - start) / Math.max(1, ms));
@@ -120,6 +123,7 @@ export class Pass {
     const grip = e.clientY - this.at;
     let [y, time, speed] = [e.clientY, e.timeStamp, 0];
     this.held = true;
+    this.led = false;
     this.way = undefined;
     this.goal = 0;
     const drag = (m: PointerEvent) => {
@@ -173,31 +177,36 @@ export class Pass {
     // Un appareil lent saute des images, il ne ralentit pas le temps.
     const dt = Math.min(0.15, Math.max(0, now - this.then) / 1000);
     this.then = now;
-    if (this.way && !this.held) {
-      const [at, over] = this.way(now);
-      this.at = at;
-      if (over) this.way = undefined;
-    }
-    const down = this.at > this.was;
-    this.was = this.at;
-    let calm = !this.way && !this.held;
-    for (const f of this.folds) {
-      // Quand elle redescend, ils s'effacent avant qu'elle n'arrive.
-      const goal = this.at < f.line - (down ? 150 : 0) ? 1 : 0;
-      for (let left = dt; left > 0; left -= 1 / 240) {
-        const h = Math.min(left, 1 / 240);
-        f.v += (190 * (goal - f.t) - 20 * f.v) * h;
-        f.t += f.v * h;
+    const was = this.at;
+    if (this.led) this.trail(dt);
+    else {
+      if (this.way && !this.held) {
+        const [at, over] = this.way(now);
+        this.at = at;
+        if (over) this.way = undefined;
       }
-      if (Math.abs(goal - f.t) < 0.002 && Math.abs(f.v) < 0.02) [f.t, f.v] = [goal, 0];
-      else calm = false;
+      if (dt) this.speed = (this.at - was) / dt;
     }
+    let calm = !this.led && !this.way && !this.held;
     if (this.morph && !this.morph.step(this.at, dt)) calm = false;
     this.draw();
     if (!calm) this.frame = requestAnimationFrame(this.step);
     else if (this.at === 0) this.land();
     else this.arrive();
   };
+
+  /** Il rejoint `goal`, en partant de la vitesse qu'il a : un ressort amorti, qui ne dépasse jamais. */
+  private trail(dt: number) {
+    const gap = this.at - this.goal;
+    const push = this.speed + PULL * gap;
+    const fade = Math.exp(-PULL * dt);
+    const left = (gap + push * dt) * fade;
+    this.speed = push * fade - PULL * left;
+    this.at = Math.min(this.full, Math.max(0, this.goal + left));
+    if (Math.abs(left) < 0.4 && Math.abs(this.speed) < 10) [this.at, this.speed, this.led] = [this.goal, 0, false];
+    // En bas, à rien près : on n'attend pas la fin de son amorti.
+    else if (this.goal === this.full && this.full - this.at < 4) this.arrive();
+  }
 
   private draw() {
     const { paper, light, name, full, room } = this.on;
@@ -210,12 +219,6 @@ export class Pass {
     // Près du bas, la lueur se tasse : elle s'éteint toujours avant la fin de la page, jamais coupée net.
     (light.firstElementChild as HTMLElement).style.transform = `scaleY(${clamp((room - y) / this.glow)})`;
     name.style.transform = `translate3d(-50%, ${Math.max(0, y - name.offsetHeight / 2)}px, 0)`;
-    for (const { el, dy, t } of this.folds) {
-      el.style.translate = t === 1 ? "" : `0 ${dy * (1 - t)}px`;
-      el.style.opacity = t === 1 ? "" : String(clamp(t));
-      // Dès qu'on le voit, on peut le toucher.
-      el.style.pointerEvents = t > 0.7 ? "auto" : "";
-    }
     this.morph?.draw(this.at);
   }
 
@@ -225,18 +228,16 @@ export class Pass {
   /** Fini : on ne voit plus que l'appli. */
   land() {
     if (this.over) return;
-    this.held = false;
+    this.held = this.led = false;
     cancelAnimationFrame(this.frame);
     [this.frame, this.at, this.way] = [0, 0, undefined];
-    for (const f of this.folds) [f.t, f.v] = [1, 0];
     this.draw();
     this.over = true;
     this.morph?.end();
-    const { paper, light } = this.on;
+    const { paper, light, gone } = this.on;
     paper.hidden = light.hidden = true;
-    // La mémoire d'une toile plein écran n'est pas donnée, sur un téléphone.
-    for (const canvas of paper.querySelectorAll("canvas")) canvas.width = 0;
     root.classList.remove("passing");
+    gone();
     this.arrive();
     for (const end of this.ends.splice(0)) end();
   }
@@ -246,6 +247,10 @@ export class Pass {
   }
   /** On peut prendre le nom : derrière l'Excel, il y a ce qu'il devient, et il n'est pas en train de descendre. */
   get loose() {
-    return !!this.morph && !(this.way && this.goal);
+    return !!this.morph && !((this.way || this.led) && this.goal);
+  }
+  /** Il vient, ou il est venu, pour une appli qui n'est pas encore derrière lui. */
+  get coming() {
+    return !this.over && !!this.goal && !this.morph;
   }
 }

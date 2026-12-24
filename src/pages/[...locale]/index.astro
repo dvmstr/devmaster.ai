@@ -172,7 +172,7 @@ const jsonLd = [
     </main>
 
     <canvas id="fly" aria-hidden="true"></canvas>
-    <div id="before" aria-hidden="true" hidden><div><canvas id="sheet"></canvas></div></div>
+    <div id="before" aria-hidden="true" hidden><div></div></div>
     <div id="light" aria-hidden="true" hidden><i></i></div>
   </div>
 </Base>
@@ -396,7 +396,8 @@ const jsonLd = [
     flex: none;
     gap: 26px;
     width: 100%;
-    margin: clamp(4px, 1.1svh, 10px) 0 clamp(6px, 1.9svh, 18px);
+    /* Au-dessus, la place du nom, quand l'Excel s'arrête là (src/scripts/pass.ts). */
+    margin: clamp(12px, 1.7svh, 14px) 0 clamp(2px, 1.3svh, 14px);
     padding: 0 50%;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -463,13 +464,6 @@ const jsonLd = [
     pointer-events: none;
   }
 
-  /* On ne touche pas à ce qu'on ne voit pas encore ; la barre, elle, est là dès le début. */
-  :global(.passing) main {
-    pointer-events: none;
-  }
-  :global(.passing) #bar {
-    pointer-events: auto;
-  }
   /* Le script prend la main avant le premier affichage ; s'il n'arrive pas, la page se montre seule. */
   @media (scripting: enabled) {
     :global(html:not(.ready)) #stage > * {
@@ -524,7 +518,7 @@ const jsonLd = [
       gap: clamp(20px, var(--wide) * 0.034, 44px);
       width: min(100%, var(--wide));
       height: var(--row);
-      margin: 6px 0 var(--air);
+      margin: 12px 0 max(0px, var(--air) - 6px);
       padding: 0 24px;
       scroll-snap-type: none;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
@@ -558,13 +552,16 @@ const jsonLd = [
     h1 > :global(span) {
       display: block;
     }
+    /* Les métiers à gauche, la barre à droite : l'Excel s'arrête au-dessus des deux. */
     #trades {
-      grid-area: 3 / 1;
+      grid-area: 5 / 1;
+      align-self: center;
       min-width: 0;
+      margin-block: 0;
     }
     #bar {
-      grid-area: 5 / 1 / 6 / 3;
-      justify-self: center;
+      grid-area: 5 / 2;
+      width: 100%;
     }
     #app {
       grid-area: 1 / 2 / 5 / 3;

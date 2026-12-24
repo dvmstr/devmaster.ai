@@ -1,7 +1,8 @@
 /**
  * La rangée des métiers est un anneau : ni début, ni fin. Après le dernier vient le premier, et il y en a toujours de chaque côté.
  * Tout tient dans une valeur, `x` : où l'on en est, le long de l'anneau déroulé, sans limite dans les deux sens. Le doigt la pousse,
- * son élan la porte, et elle se pose toujours sur un métier. La fenêtre se feuillette avec la même valeur : une largeur, un métier.
+ * son élan la porte, et elle se pose toujours sur un métier. On peut aussi la pousser depuis la fenêtre, ou depuis l'Excel : une
+ * largeur, un métier.
  */
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -15,8 +16,8 @@ export class Ring {
   /** Un doigt est posé dessus, bouge-t-il ou non ; et la dernière fois qu'on y a touché. */
   held = false;
   touched = -Infinity;
-  /** On la pousse depuis la fenêtre : l'appli reste collée au doigt. */
-  direct = false;
+  /** On la pousse depuis la fenêtre, ou l'Excel. */
+  private direct = false;
   /** Entre le moment où le visiteur s'en saisit et celui où elle s'arrête. */
   private free = false;
   private x = 0;
@@ -95,13 +96,19 @@ export class Ring {
   /** Le rang de `i` le plus proche de `rank` : on prend toujours le plus court chemin, et vers la droite s'ils se valent. */
   near(i: number, rank: number) {
     const n = this.names.length;
-    return rank + n / 2 - mod(n / 2 - (i - rank), n);
+    return Math.round(rank + n / 2 - mod(n / 2 - (i - rank), n));
+  }
+
+  /** Sa position est celle du doigt, à cet instant : ni élan, ni arrivée. */
+  get stuck() {
+    return this.direct && !this.way;
   }
 
   /** Elle s'y rend d'elle-même. */
   to(i: number, smooth = true) {
     if (this.free) return;
-    const to = Math.round(this.near(i, this.way?.to ?? Math.round(this.at)));
+    const to = this.near(i, this.way?.to ?? Math.round(this.at));
+    if (this.way?.to === to) return;
     if (!smooth || calm.matches) {
       this.way = undefined;
       this.x = this.along(to);
@@ -125,11 +132,14 @@ export class Ring {
     else this.wake();
   }
   /** Tout de suite à l'arrivée. */
-  finish() {
+  private finish() {
     if (!this.way) return;
     const { to, x } = this.way;
     [this.x, this.speed, this.way] = [x, 0, undefined];
     this.draw();
+    this.arrive(to);
+  }
+  private arrive(to: number) {
     if (!this.free || this.held) return;
     this.free = false;
     this.settled(mod(to, this.names.length));
@@ -149,8 +159,7 @@ export class Ring {
   press(e: PointerEvent, width = 0, tap = () => {}) {
     if (e.button || !e.isPrimary || this.names.length < 2) return;
     clearTimeout(this.pause);
-    // Presque arrêtée, elle est arrivée ; en plein élan, le doigt l'arrête, et ne choisit rien.
-    if (this.free && this.way && Math.abs(this.x - this.way.x) < 7) this.finish();
+    // En plein élan, le doigt l'arrête, et ne choisit rien.
     let moving = this.free;
     if (moving) [this.way, this.speed] = [undefined, 0];
     this.held = true;
@@ -167,7 +176,9 @@ export class Ring {
         if (dx < 7 || (width && dx < dy)) return;
         moving = this.slid = true;
         this.take(!!width);
-        [from, x, rank] = [m.clientX, this.x, this.at];
+        // Depuis l'endroit où il s'est posé : un geste vif tient parfois dans un seul mouvement.
+        [from, x, rank] = [e.clientX + 7 * Math.sign(m.clientX - e.clientX), this.x, this.at];
+        marks.push([e.timeStamp, x]);
       }
       const by = m.clientX - from;
       this.x = width ? this.along(clamp(rank - by / width, page - 1, page + 1)) : x - by;
@@ -242,8 +253,10 @@ export class Ring {
       const gap = (way.gap + way.push * t) * fade;
       this.speed = way.push * fade - way.pull * gap;
       this.x = way.x + gap;
-      if (Math.abs(gap) < (this.direct ? 0.2 : 0.6) && Math.abs(this.speed) < 12) return this.finish();
+      if (Math.abs(gap) < 0.6 && Math.abs(this.speed) < 12) return this.finish();
       this.wake();
+      // Presque arrêtée, elle est arrivée : la fin de son amorti ne fait attendre personne.
+      if (Math.abs(gap) < 7 && Math.abs(this.speed) < 130) this.arrive(way.to);
     }
     this.draw();
   };
