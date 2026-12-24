@@ -1,6 +1,6 @@
 /**
- * Avant chaque construction du site : la liste des démos à montrer, dans l'ordre du portail, et leurs films, tels que le robot
- * (vitrine/) les y a laissés. Si le portail ne répond pas, ou pas en entier, on reprend ce que le site en ligne montre déjà
+ * Avant chaque construction du site : la liste des démos à montrer, dans l'ordre du portail, ce que disent les clients, et les films,
+ * tels que le robot (vitrine/) les y a laissés. Si le portail ne répond pas, ou pas en entier, on reprend ce que le site en ligne montre déjà
  * (devmaster.ai/vitrine). En production, si même cela manque, la construction échoue : Netlify garde alors le site en ligne, au
  * lieu de publier de vieilles photos. Ailleurs (aperçus, essais), celles du dépôt (public/vitrine) font l'affaire.
  */
@@ -54,11 +54,11 @@ async function take(slug, languages, sheetAt, imageAt) {
 }
 
 async function photos() {
-  const live = await json(`${LIVE}index.json`).then((i) => i.demos, () => []);
+  const { demos: live = [], reviews: said = [] } = await json(`${LIVE}index.json`).catch(() => ({}));
   const fromLive = (d) => take(d.slug, d.languages, (lang) => `${LIVE}${d.slug}/${lang}.json`, (name) => `${LIVE}img/${name}`);
-  const demos = await json(`${PORTAL}/api/showcase`).then((s) => s.demos, (e) => {
+  const { demos, reviews = [] } = await json(`${PORTAL}/api/showcase`).catch((e) => {
     console.warn(`[photos] le portail ne répond pas (${e.message}) : la liste du site en ligne`);
-    return live.map((d) => ({ ...d, industry: d.trade, photos: null }));
+    return { demos: live.map((d) => ({ ...d, industry: d.trade, photos: null })), reviews: said };
   });
   if (!demos.length) throw new Error("aucune démo à montrer");
 
@@ -84,7 +84,8 @@ async function photos() {
     console.log(`[photos] ${slug} : ${from}`);
   }
   if (!cards.length) throw new Error("aucune démo n'a de photos");
-  await fs.writeFile(path.join(OUT, "index.json"), JSON.stringify({ demos: cards }, null, 1));
+  await fs.writeFile(path.join(OUT, "index.json"), JSON.stringify({ demos: cards, reviews }, null, 1));
+  console.log(`[photos] ${reviews.length} avis de clients`);
   // Une démo retirée s'en va pour de bon, avec ses images.
   const used = new Set(["index.json", "img", ...cards.map((c) => c.slug)]);
   for (const entry of await fs.readdir(OUT)) if (!used.has(entry)) await fs.rm(path.join(OUT, entry), { recursive: true });

@@ -6,7 +6,7 @@ import "../../styles/window.css";
 import "../../styles/bar.css";
 import Logo from "../../components/Logo.astro";
 import Base from "../../layouts/Base.astro";
-import { LONG, parts, weigh } from "../../lib/quote";
+import { LONG, MOST, parts, weigh } from "../../lib/quote";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
 import type { Demo } from "../../scripts/frame";
@@ -33,21 +33,26 @@ interface Card {
   calls?: Words;
   languages: Locale[];
 }
+/** Un avis : dans les seules langues où il est complet (scripts/photos.mjs). */
+interface Review {
+  demo: string | null;
+  text: Partial<Words>;
+  who: Partial<Words>;
+}
 const read = <T,>(file: string) => JSON.parse(readFileSync(`public/vitrine/${file}`, "utf8")) as T;
 const taste = [locale, ...(locale === "fr" ? [] : (["en"] as const))];
 const spoken = (d: Card) => taste.find((l) => d.languages.includes(l)) ?? d.languages[0]!;
 const rank = (d: Card) => taste.findIndex((l) => d.languages.includes(l)) >>> 0;
-const demos = read<{ demos: Card[] }>("index.json").demos.sort((a, b) => rank(a) - rank(b));
+const { demos: cards, reviews = [] } = read<{ demos: Card[]; reviews?: Review[] }>("index.json");
+const demos = cards.sort((a, b) => rank(a) - rank(b));
 const shown = demos.map((d) => ({ trade: d.trade[locale], idea: d.idea?.[locale] ?? t.talk.any, calls: d.calls?.[locale] ?? "", url: `/vitrine/${d.slug}/${spoken(d)}.json` }));
 const { trade, idea, calls, ...first } = read<Demo & Pick<Card, "idea" | "calls">>(`${demos[0]!.slug}/${spoken(demos[0]!)}.json`);
 
 /*
- * Les avis des clients : chacun va avec la démo de son métier ; ceux dont la démo n'est pas là se partagent, à tour de rôle, celles
- * qui n'en ont pas. En attendant, des exemples, qui disent eux-mêmes qu'ils sont inventés ; au premier vrai avis, ils s'en vont.
+ * Ce que disent les clients, écrit dans le portail : chacun va avec la démo de son métier ; ceux dont la démo n'est pas là se
+ * partagent, à tour de rôle, celles dont aucun client ne parle. Seulement dans la langue de la page. Aucun : la phrase reste.
  */
-const { reviews } = (await getEntry("reviews", "reviews"))!.data;
-const real = reviews.filter((q) => !q.example);
-const quotes = real.length ? real : reviews;
+const quotes = reviews.flatMap(({ demo, text, who }) => (text[locale] && who[locale] && weigh(text[locale]) <= MOST ? [{ demo, text: text[locale], who: who[locale] }] : []));
 const hands = demos.map((d) => quotes.flatMap((q, i) => (q.demo === d.slug ? [i] : [])));
 const free = quotes.flatMap((q, i) => (demos.some((d) => d.slug === q.demo) ? [] : [i]));
 const silent = hands.filter((h) => !h.length);
@@ -123,15 +128,12 @@ const jsonLd = [
     <main>
       <div id="voice">
         <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
-        {/* Un moteur de recherche citerait une phrase sans sa signature : pas celles qui sont inventées. */}
-        <div data-nosnippet={!real.length || undefined}>
-          {quotes.map((q) => (
-            <figure class:list={["quote", { long: weigh(q.text[locale]) > LONG, example: q.example }]}>
-              <blockquote><b>{open}</b><span>{parts(q.text[locale]).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span><b>{close}</b></blockquote>
-              <figcaption>{q.who?.[locale] ?? t.example}</figcaption>
-            </figure>
-          ))}
-        </div>
+        {quotes.map((q) => (
+          <figure class:list={["quote", { long: weigh(q.text) > LONG }]}>
+            <blockquote><b>{open}</b><span>{parts(q.text).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span><b>{close}</b></blockquote>
+            <figcaption>{q.who}</figcaption>
+          </figure>
+        ))}
       </div>
       <section id="app" tabindex="-1" aria-label={`${shown[0]!.trade} : ${first.title}`}>
         <div class="slide">

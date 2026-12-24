@@ -135,18 +135,18 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 
 ## Les avis des clients
 
-Ils sont dans **`src/content/reviews.json`**, en trois langues. **Que du vrai** : les mots du client, avec son accord, raccourcis
-s'il le faut, jamais arrangés. Un avis inventé est interdit par la loi, et il se sent.
+Ils s'écrivent dans **le portail** (Démos → Avis), jamais ici : les mots du client, qui parle, la démo de son métier, son accord
+pour être cité. Chaque enregistrement reconstruit le site ; il est à jour en une minute ou deux.
 
-| Dans un avis | |
-|---|---|
-| `text` | ce qu'il dit, sans guillemets : 68 caractères au plus (28 en chinois), sinon la publication s'arrête et le dit. Deux phrases courtes se coupent bien au téléphone |
-| `who` | qui parle : un prénom, un métier, une ville. Un nom, ou celui d'une entreprise, seulement si le client le veut. Obligatoire, sauf pour un exemple |
-| `demo` | la démo de son métier (`escale`…) : il parle pendant son film. Plusieurs pour la même : chacun son tour. Sans démo, ou si elle a quitté la page, il va à celles dont aucun client ne parle |
-| `example` | `true` : une phrase inventée, en attendant. Elle n'a pas de `who` : à la place, **la page écrit dessous qu'elle est inventée** (`example`, dans les textes du site), dès qu'elle apparaît |
-
-**Au premier vrai avis, tous les exemples disparaissent d'eux-mêmes** : il n'y a rien d'autre à retirer. Un exemple ne doit jamais
-pouvoir passer pour un vrai : ne pas lui donner de nom, ni cacher ou adoucir sa signature.
+- `scripts/photos.mjs` les prend avec la liste des démos (`reviews` dans `public/vitrine/index.json`) ; si le portail ne répond
+  pas, ceux du site en ligne.
+- Un avis ne paraît que sur les pages dont il a la traduction. Plusieurs pour une même démo : chacun son tour. Sans démo, ou si
+  elle a quitté la page, il va à celles dont aucun client ne parle.
+- **Aucun avis : la phrase reste**, simplement.
+- La place est comptée : 68 caractères au plus, 28 en chinois (`src/lib/quote.ts`). Le portail applique la même règle et montre le
+  même aperçu : changer l'un, c'est changer l'autre.
+- Pour voir l'effet sans avis : en écrire un à la main dans `public/vitrine/index.json`, le temps de l'essai, puis
+  `npx astro build` (`npm run build` le remplacerait par ceux du portail).
 
 ## Commandes
 

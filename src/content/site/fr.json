@@ -14,7 +14,6 @@
     "title": ["Vos idées deviennent", "un logiciel sur mesure."]
   },
   "demos": "Nos démos, par métier",
-  "example": "Avis inventé, les vrais arrivent",
   "excel": {
     "files": ["{t} {y} - Copie (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (modifié Karine).xlsx", "{t} {y} NE PAS TOUCHER.xlsx", "NOUVEAU {t} {y}.xlsx", "{t} {y} à jour.xlsx"],
     "notes": ["NE PAS TRIER !!", "màj le 12/11 (Karine)", "à vérifier", "l’ancien onglet ne sert plus"]
