@@ -19,14 +19,11 @@
   box-shadow: inset 0 0 0 var(--hair) rgb(255 255 255 / 0.2);
   pointer-events: none;
 }
-/* Une appli, et sa main. Quand on feuillette, elles se suivent côte à côte ; les autres attendent, prêtes. */
+/* Une appli, et sa main. */
 .slide {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-.slide.away {
-  visibility: hidden;
 }
 /* L'appli à sa taille ; la caméra (track.ts) la pose et s'en approche. */
 .scene {
@@ -128,18 +125,40 @@
 #before {
   overflow: hidden;
   background: #fff;
+  cursor: default;
+  touch-action: pan-y pinch-zoom;
 }
 #before > div {
+  position: absolute;
+  inset: 0;
   will-change: transform;
 }
-#before canvas {
-  display: block;
-}
-/* Les données d'avant, qui s'effacent. */
-#before canvas + canvas {
+/* L'Excel de chaque métier, sur le même papier (book.ts) ; de l'un à l'autre, la lumière balaie la page. */
+.leaf {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+.leaf canvas {
+  display: block;
+  will-change: transform;
+}
+.sweep,
+.sweep::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 -44px;
+  width: 88px;
+  background: linear-gradient(90deg, rgb(34 211 238 / 0), rgb(34 211 238 / 0.3) 50%, rgb(34 211 238 / 0));
+  pointer-events: none;
+  will-change: transform;
+}
+.sweep::after {
+  inset: 0 auto 0 43px;
+  width: 1px;
+  background: #22d3ee;
 }
 #fly {
   z-index: 3;

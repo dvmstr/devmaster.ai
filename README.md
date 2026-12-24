@@ -21,19 +21,21 @@ barre, comme celle d'une IA, où une idée s'écrit toute seule : « Le planning
 logiciel qu'il devient, l'une de nos **vraies** démos. Alors son film se joue, une douzaine de secondes : l'appli en train de
 servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre métier ; et ainsi de suite, sans fin.
 
-- **Le visiteur regarde.** Il peut toucher un métier : son Excel arrive, et devient son logiciel. Il peut arrêter le film d'un
-  toucher, ou tirer lui-même le nom : l'Excel descend et remonte sous le doigt, du même mouvement.
+- **On ne change jamais de logiciel sans passer par son Excel.** C'est la règle de la page, quoi que fasse le visiteur. Il descend
+  tout seul à la fin d'un film ; quand on touche un métier, ou qu'on écrit son idée ; quand on tire le nom ; et quand on pousse de
+  côté la rangée, la fenêtre ou l'Excel lui-même (les flèches du clavier et le trackpad aussi). Là, il tombe **sous le doigt** ;
+  tant qu'on pousse, ce sont les Excel des métiers qui défilent, et une lumière balaie la page de l'un à l'autre ; on lâche, et il
+  devient le logiciel. Revenir d'où l'on vient le fait remonter, et le film reprend où il en était.
+- **Il ne gêne jamais qui choisit** : il s'arrête juste au-dessus des métiers. On peut donc continuer à les pousser quand il est là,
+  ou en toucher un autre. La rangée est un anneau, sans début ni fin.
 - **Puis un client parle.** Trois secondes après le début d'un film, la phrase du haut s'efface comme une buée, et l'avis d'un
   client du même métier prend sa place : il est là, à peine visible, et une lumière le lit. Il reste jusqu'à l'Excel suivant, qui
   le recouvre ; quand la lumière remonte, la phrase est revenue. Avant, après, et quelqu'un qui le confirme, sans rien ajouter à
   l'écran.
-- **Ou il feuillette.** La rangée des métiers est un anneau, sans début ni fin : on la lance, elle tourne, et les applis défilent
-  dans la fenêtre avec elle. Là où elle s'arrête, le film part. **Aucun Excel ne descend pendant ce temps** ; s'il était en train
-  de tomber, il remonte. Balayer la fenêtre, ou les flèches du clavier, font de même, une appli à la fois.
 - **La barre est à lui.** Ce qu'il écrit fait venir la démo qui lui ressemble (« camping » amène l'hôtel). Il envoie : son message
   s'envole en bulle, et la barre se partage en deux, WhatsApp ou e-mail, le message déjà écrit. En Chine, WhatsApp est bloqué :
   la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé. Son bouton dit toujours « Contact » : une
-  flèche n'expliquait rien. Et rien ne passe derrière elle : l'Excel s'arrête juste au-dessus.
+  flèche n'expliquait rien. Et rien ne passe derrière elle.
 - **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, la connexion au portail.
 
 **L'astuce qui rend tout automatique : personne ne dessine rien.** Le film est tourné par un robot dans la vraie démo, et l'Excel
@@ -135,8 +137,8 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 
 ## Les avis des clients
 
-Ils s'écrivent dans **le portail** (Démos → Avis), jamais ici : les mots du client, qui parle, la démo de son métier, son accord
-pour être cité. Chaque enregistrement reconstruit le site ; il est à jour en une minute ou deux.
+Ils s'écrivent dans **le portail** (Démos → Avis), jamais ici : les mots du client, qui parle, la démo de son métier. Chaque
+enregistrement reconstruit le site ; il est à jour en une minute ou deux.
 
 - `scripts/photos.mjs` les prend avec la liste des démos (`reviews` dans `public/vitrine/index.json`) ; si le portail ne répond
   pas, ceux du site en ligne.
@@ -171,8 +173,9 @@ src/
   scripts/excel.ts            calcule et dessine l'Excel d'avant, et dit ce que chaque case devient
   scripts/ring.ts             l'anneau des métiers : le doigt, l'élan, l'arrêt
   scripts/pass.ts             l'Excel qui descend et remonte, la lumière à son bord, le nom qu'on tire
+  scripts/book.ts             l'Excel de chaque métier, et la lumière qui balaie la page de l'un à l'autre
   scripts/morph.ts            les cases en vol, de l'Excel à l'appli
-  scripts/frame.ts            la fenêtre : la première image, puis le film ; et les applis côte à côte, quand on feuillette
+  scripts/frame.ts            la fenêtre : la première image, puis le film
   scripts/track.ts            le chemin de la caméra et de la main
   scripts/voice.ts            la parole, en haut : notre phrase, puis l'avis d'un client
   components/Logo.astro       le logo : son dessin et son nom
@@ -191,8 +194,10 @@ scripts/                      photos.mjs (avant chaque build), icônes, images d
   bord (`Pass.at`), et à un ressort par case (`Morph`) : on peut tirer le nom dans les deux sens et le lâcher n'importe quand.
 - **Une seule boucle** (`live`, dans `home.ts`) enchaîne films et démos. Ce que fait le visiteur n'y change que deux choses : la
   démo qui vient, et le moment où elle vient.
-- **Feuilleter ne sort pas de la boucle** : elle attend (`flip`, dans `home.ts`). Tout suit une valeur, la place sur l'anneau
-  (`Ring.at`), et la fenêtre la suit par crans. Un métier ne se voit jamais deux fois : la rangée montre un peu moins d'un tour.
+- **Pousser ne sort pas de la boucle** : elle attend qu'on lâche (`hand`, dans `home.ts`). Tout suit une valeur, la place sur
+  l'anneau (`Ring.at`) : elle dit de combien l'Excel est descendu, puis lequel on voit. Qui reprend la main (`interrupt`) arrête ce
+  qui arrivait, et l'Excel reste où il est, à qui le prend. Un métier ne se voit jamais deux fois dans la rangée : elle montre un
+  peu moins d'un tour.
 - **L'avis suit le temps du film** (`Frame.watched`), jamais un minuteur : film arrêté, il reste ; film repris du début, ou autre
   appli, la phrase revient. Sans vidéo (économie d'énergie), le temps passe quand même, et l'image reste assez longtemps pour le lire.
 - **Le bas de la page est toujours noir**, au pixel près : dessous, Safari peint du noir, et la moindre lueur coupée s'y verrait.
