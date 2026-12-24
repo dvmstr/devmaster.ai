@@ -33,6 +33,8 @@ const advance = (ms) => {
   window.vitrineMoved = false;
   const roots = [document, ...[...document.querySelectorAll("*")].flatMap((e) => e.shadowRoot ?? [])];
   for (const a of roots.flatMap((r) => r.getAnimations())) {
+    // Celles que mène le défilement avancent avec lui, pas avec le temps.
+    if (window.ScrollTimeline && a.timeline instanceof ScrollTimeline) continue;
     const now = a.currentTime ?? 0;
     if (a.playState !== "running" || typeof now !== "number") continue;
     // Certaines bibliothèques datent leurs animations d'une horloge qui n'est pas la nôtre : elles partent de zéro.
@@ -41,12 +43,18 @@ const advance = (ms) => {
   }
   return moved;
 };
-/** Rien ne charge : ni silhouette grise, ni roue qui tourne. */
-const loading = () =>
-  [...document.querySelectorAll("[class*=skeleton i], [class*=shimmer i], [class*=spinner i], [class*=animate-pulse], [class*=animate-spin], [aria-busy=true]")].some((e) => {
+/**
+ * Rien ne charge : ni silhouette grise, ni roue qui tourne. Une annonce (« role=status ») a des mots ; un grand cadre qui n'en a
+ * pas tient la place d'une page qui arrive.
+ */
+const loading = () => {
+  const signs = "[class*=skeleton i], [class*=shimmer i], [class*=spinner i], [class*=animate-pulse], [class*=animate-spin], [aria-busy=true]";
+  return [...document.querySelectorAll(`${signs}, [role=status]`)].some((e) => {
     const r = e.getBoundingClientRect();
-    return e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.height > 8 && r.width > 8 && r.bottom > 0 && r.top < innerHeight;
+    const seen = e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.height > 8 && r.width > 8 && r.bottom > 0 && r.top < innerHeight;
+    return seen && (e.matches(signs) || (r.height > innerHeight * 0.3 && !e.innerText.trim()));
   });
+};
 /** Ce qui défile, autour d'un élément ou dans la page, dans le sens voulu. */
 const scroller = (e, axis) => {
   const [size, seen, flow] = axis === "x" ? ["scrollWidth", "clientWidth", "overflowX"] : ["scrollHeight", "clientHeight", "overflowY"];
