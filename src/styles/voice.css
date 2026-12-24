@@ -60,6 +60,11 @@
   letter-spacing: 0.004em;
   text-wrap: balance;
 }
+/* En chinois, on passe à la ligne là où la page le propose, après une virgule, jamais au milieu d'un mot. */
+.quote:lang(zh) blockquote {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .quote b {
   color: var(--ice);
   font-weight: 300;

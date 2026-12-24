@@ -6,7 +6,7 @@ import "../../styles/window.css";
 import "../../styles/bar.css";
 import Logo from "../../components/Logo.astro";
 import Base from "../../layouts/Base.astro";
-import { LONG, weigh } from "../../lib/quote";
+import { LONG, parts, weigh } from "../../lib/quote";
 import { LOCALES, LOCALE_META, homePath, localePath, localeStaticPaths, type Locale } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
 import type { Demo } from "../../scripts/frame";
@@ -124,7 +124,7 @@ const jsonLd = [
         <h1><span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span></h1>
         {quotes.map((q) => (
           <figure class:list={["quote", { long: weigh(q.text[locale]) > LONG }]}>
-            <blockquote><b>{open}</b><span>{q.text[locale]}</span><b>{close}</b></blockquote>
+            <blockquote><b>{open}</b><span>{parts(q.text[locale]).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span><b>{close}</b></blockquote>
             <figcaption>{q.who[locale]}</figcaption>
           </figure>
         ))}

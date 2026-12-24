@@ -5,3 +5,9 @@ export const weigh = (text: string) => [...text].reduce((sum, c) => sum + (/\p{S
 export const LONG = 58;
 /** Au-delà, il ne tient plus : on en choisit le meilleur morceau. */
 export const MOST = 68;
+
+/**
+ * Où il passe à la ligne : jamais juste après un petit mot (« le », « si », « the »), qui reste avec le suivant. En chinois, où rien ne
+ * sépare les mots, seulement entre ces morceaux, après une virgule ou un point.
+ */
+export const parts = (text: string) => text.replace(/(?<=^|\s)(\p{Script=Latin}{1,3})\s/gu, "$1\u00a0").split(/(?<=[，。、；：！？])(?=.)/u);
