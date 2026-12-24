@@ -141,12 +141,12 @@ s'il le faut, jamais arrangés. Un avis inventé est interdit par la loi, et il 
 | Dans un avis | |
 |---|---|
 | `text` | ce qu'il dit, sans guillemets : 68 caractères au plus (28 en chinois), sinon la publication s'arrête et le dit. Deux phrases courtes se coupent bien au téléphone |
-| `who` | qui parle : un prénom, un métier, une ville. Un nom, ou celui d'une entreprise, seulement si le client le veut |
+| `who` | qui parle : un prénom, un métier, une ville. Un nom, ou celui d'une entreprise, seulement si le client le veut. Obligatoire, sauf pour un exemple |
 | `demo` | la démo de son métier (`escale`…) : il parle pendant son film. Plusieurs pour la même : chacun son tour. Sans démo, ou si elle a quitté la page, il va à celles dont aucun client ne parle |
-| `example` | `true` : une phrase inventée, pour voir l'effet. **Elle ne sort jamais en ligne** : seulement avec `npm run dev`, et sur les aperçus Netlify |
+| `example` | `true` : une phrase inventée, en attendant. Elle n'a pas de `who` : à la place, **la page écrit dessous qu'elle est inventée** (`example`, dans les textes du site), dès qu'elle apparaît |
 
-Sans aucun vrai avis, la page garde simplement sa phrase. Pour voir les exemples dans une construction locale :
-`CONTEXT=deploy-preview npm run build`.
+**Au premier vrai avis, tous les exemples disparaissent d'eux-mêmes** : il n'y a rien d'autre à retirer. Un exemple ne doit jamais
+pouvoir passer pour un vrai : ne pas lui donner de nom, ni cacher ou adoucir sa signature.
 
 ## Commandes
 
