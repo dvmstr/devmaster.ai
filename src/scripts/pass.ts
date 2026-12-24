@@ -22,12 +22,13 @@ const settle = (u: number) => u * u * (3 - 2 * u);
 const root = document.documentElement;
 
 export interface Setting {
-  /** L'Excel, dont le dessin est dans le premier enfant ; la lumière qui suit son bord ; le nom, qui la porte. */
+  /** L'Excel, dont le dessin est dans le premier enfant ; la lumière qui suit son bord, et sa lueur ; le nom, qui la porte. */
   paper: HTMLElement;
   light: HTMLElement;
   name: HTMLElement;
-  /** Sa hauteur, quand il est descendu. */
+  /** Sa hauteur, quand il est descendu ; et celle de la page. */
   full: number;
+  room: number;
   folds: Fold[];
   /** Au départ, on voit l'appli ; sinon, l'Excel. */
   open: boolean;
@@ -42,6 +43,8 @@ export class Pass {
   morph?: Morph;
   /** Le doigt tient le nom. */
   private held = false;
+  /** La hauteur de la lueur, sous le bord. */
+  private glow = 1;
   private quick = false;
   private over = false;
   /** Où il va : en haut, ou tout en bas. Son chemin : où il est à cet instant, et si c'est fini. */
@@ -60,6 +63,7 @@ export class Pass {
     on.paper.style.height = `${on.full}px`;
     on.paper.hidden = on.light.hidden = false;
     root.classList.add("passing");
+    this.glow = on.light.firstElementChild!.clientHeight || 1;
     this.draw();
   }
 
@@ -82,6 +86,11 @@ export class Pass {
     const [from, to] = [this.at, this.goal];
     this.quick = true;
     void this.run(to ? 170 : 360, (u) => from + (to - from) * settle(u));
+  }
+  /** Il descendait, et le visiteur a mieux à faire : il s'en retourne. */
+  back() {
+    if (this.way && this.goal) void this.rise(460);
+    else this.finish();
   }
   private landed() {
     return new Promise<void>((done) => this.done.push(done));
@@ -191,13 +200,15 @@ export class Pass {
   };
 
   private draw() {
-    const { paper, light, name, full } = this.on;
+    const { paper, light, name, full, room } = this.on;
     const y = Math.round(this.at * devicePixelRatio) / devicePixelRatio;
     // Un cache qui remonte, une image qui redescend d'autant : elle ne bouge pas, son bord si.
     paper.style.transform = `translate3d(0, ${y - full}px, 0)`;
     (paper.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${full - y}px, 0)`;
     light.style.transform = `translate3d(0, ${y}px, 0)`;
     light.style.opacity = String(clamp(y / 110));
+    // Près du bas, la lueur se tasse : elle s'éteint toujours avant la fin de la page, jamais coupée net.
+    (light.firstElementChild as HTMLElement).style.transform = `scaleY(${clamp((room - y) / this.glow)})`;
     name.style.transform = `translate3d(-50%, ${Math.max(0, y - name.offsetHeight / 2)}px, 0)`;
     for (const { el, dy, t } of this.folds) {
       el.style.translate = t === 1 ? "" : `0 ${dy * (1 - t)}px`;

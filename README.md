@@ -21,8 +21,11 @@ barre, comme celle d'une IA, où une idée s'écrit toute seule : « Le planning
 logiciel qu'il devient, l'une de nos **vraies** démos. Alors son film se joue, une douzaine de secondes : l'appli en train de
 servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre métier ; et ainsi de suite, sans fin.
 
-- **Le visiteur regarde.** Il peut choisir un métier (la rangée, comme les modes d'un appareil photo, ou un balayage), arrêter
-  le film d'un toucher, ou tirer lui-même le nom : l'Excel descend et remonte sous le doigt, du même mouvement.
+- **Le visiteur regarde.** Il peut toucher un métier : son Excel arrive, et devient son logiciel. Il peut arrêter le film d'un
+  toucher, ou tirer lui-même le nom : l'Excel descend et remonte sous le doigt, du même mouvement.
+- **Ou il feuillette.** La rangée des métiers est un anneau, sans début ni fin : on la lance, elle tourne, et les applis défilent
+  dans la fenêtre avec elle. Là où elle s'arrête, le film part. **Aucun Excel ne descend pendant ce temps** ; s'il était en train
+  de tomber, il remonte. Balayer la fenêtre, ou les flèches du clavier, font de même, une appli à la fois.
 - **La barre est à lui.** Ce qu'il écrit fait venir la démo qui lui ressemble (« camping » amène l'hôtel). Il envoie : son message
   s'envole en bulle, et la barre se partage en deux, WhatsApp ou e-mail, le message déjà écrit. En Chine, WhatsApp est bloqué :
   la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé. Son bouton dit toujours « Contact » : une
@@ -147,9 +150,10 @@ src/
   scripts/home.ts             l'accueil : la boucle (une démo, un film, une démo…), les gestes
   scripts/bar.ts              la barre : l'idée qui s'écrit, celle du visiteur, WhatsApp ou e-mail
   scripts/excel.ts            calcule et dessine l'Excel d'avant, et dit ce que chaque case devient
+  scripts/ring.ts             l'anneau des métiers : le doigt, l'élan, l'arrêt
   scripts/pass.ts             l'Excel qui descend et remonte, la lumière à son bord, le nom qu'on tire
   scripts/morph.ts            les cases en vol, de l'Excel à l'appli
-  scripts/frame.ts            la fenêtre : la première image, puis le film
+  scripts/frame.ts            la fenêtre : la première image, puis le film ; et les applis côte à côte, quand on feuillette
   scripts/track.ts            le chemin de la caméra et de la main
   components/Logo.astro       le logo : son dessin et son nom
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
@@ -167,6 +171,10 @@ scripts/                      photos.mjs (avant chaque build), icônes, images d
   bord (`Pass.at`), et à un ressort par case (`Morph`) : on peut tirer le nom dans les deux sens et le lâcher n'importe quand.
 - **Une seule boucle** (`live`, dans `home.ts`) enchaîne films et démos. Ce que fait le visiteur n'y change que deux choses : la
   démo qui vient, et le moment où elle vient.
+- **Feuilleter ne sort pas de la boucle** : elle attend (`flip`, dans `home.ts`). Tout suit une valeur, la place sur l'anneau
+  (`Ring.at`), et la fenêtre la suit par crans. Un métier ne se voit jamais deux fois : la rangée montre un peu moins d'un tour.
+- **Le bas de la page est toujours noir**, au pixel près : dessous, Safari peint du noir, et la moindre lueur coupée s'y verrait.
+  Celle du bord de l'Excel se tasse donc à mesure que la place manque (`pass.ts`), et un voile finit le reste.
 - **Sans JavaScript**, avec « réduire les animations », ou au retour d'une autre page, on voit tout de suite l'appli ; sans
   animations, son film ne se joue pas.
 - **Les vidéos** sont prises en entier, puis lues depuis la mémoire : elles ne s'arrêtent jamais en route. Un iPhone en économie
