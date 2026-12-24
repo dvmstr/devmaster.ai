@@ -98,10 +98,6 @@
 .quote.on figcaption {
   animation: rise 0.8s calc(var(--from) + var(--read) - 0.15s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-/* Un exemple dit tout de suite qu'il est inventé, avant même qu'on ait fini de le lire. */
-.quote.example.on figcaption {
-  animation-delay: 0.42s;
-}
 @keyframes near {
   from {
     opacity: 0;
