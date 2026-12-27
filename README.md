@@ -36,7 +36,8 @@ servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre 
   s'envole en bulle, et la barre se partage en deux, WhatsApp ou e-mail, le message déjà écrit. En Chine, WhatsApp est bloqué :
   la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé. Son bouton dit toujours « Contact » : une
   flèche n'expliquait rien. Et rien ne passe derrière elle.
-- **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, la connexion au portail.
+- **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, le bonhomme du logo : c'est lui, la connexion au
+  portail. Au centre, le nom seul.
 
 **L'astuce qui rend tout automatique : personne ne dessine rien.** Le film est tourné par un robot dans la vraie démo, et l'Excel
 est *calculé* : le robot note chaque mot de la première image et sa place ; `src/scripts/excel.ts` range ces mots dans des cases,
@@ -116,7 +117,7 @@ tout seul.
 
 ## L'allure
 
-Tout part du **logo** : sa police (Exo 2), son dégradé, sa finesse. C'est lui, en haut au centre, qui porte la lumière sur l'Excel
+Tout part du **logo** : sa police (Exo 2), son dégradé, sa finesse. C'est son nom, en haut au centre, qui porte la lumière sur l'Excel
 (`src/components/Logo.astro`), et le bouton « Contact » est fait de la même matière (`--teal`, dans `global.css`).
 
 Du noir, du blanc, un gris, et une seule lumière : le cyan, en traits fins. Les applis, elles, gardent chacune leur
@@ -178,7 +179,7 @@ src/
   scripts/frame.ts            la fenêtre : la première image, puis le film
   scripts/track.ts            le chemin de la caméra et de la main
   scripts/voice.ts            la parole, en haut : notre phrase, puis l'avis d'un client
-  components/Logo.astro       le logo : son dessin et son nom
+  components/Logo.astro       le logo : son bonhomme (Figure.astro) et son nom
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
   lib/                        langues (i18n.ts), coordonnées (site.ts), longueur d'un avis (quote.ts)
   styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css), la parole (voice.css)
