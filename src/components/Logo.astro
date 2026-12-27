@@ -1,13 +1,13 @@
 ---
 /**
- * Le logo : son dessin, puis « devmaster » dans sa police, Exo 2 maigre. Les proportions sont celles du logo officiel ; tout suit
- * la taille du texte autour. Le dessin est dans la page : il est là dès la première image.
+ * Le logo : son bonhomme, puis « devmaster » dans sa police, Exo 2 maigre. Les proportions sont celles du logo officiel ; tout suit
+ * la taille du texte autour. `alone` : le nom seul, là où le bonhomme sert déjà ailleurs.
  */
-import { readFileSync } from "node:fs";
-const drawing = `data:image/webp;base64,${readFileSync("src/assets/brand/logo.webp", "base64")}`;
+import Figure from "./Figure.astro";
+const { alone = false } = Astro.props as { alone?: boolean };
 ---
 
-<span class="logo"><img src={drawing} alt="" draggable="false" />devmaster</span>
+<span class="logo">{!alone && <Figure />}devmaster</span>
 
 <style>
   .logo {
@@ -17,7 +17,7 @@ const drawing = `data:image/webp;base64,${readFileSync("src/assets/brand/logo.we
     font-weight: 300;
     white-space: nowrap;
   }
-  img {
+  .logo > :global(img) {
     align-self: center;
     height: 0.725em;
     margin-right: 0.31em;
