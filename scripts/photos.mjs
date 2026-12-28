@@ -9,6 +9,7 @@ import path from "node:path";
 import { files } from "../vitrine/files.mjs";
 
 const OUT = path.resolve(import.meta.dirname, "../public/vitrine");
+const GUIDES = path.resolve(import.meta.dirname, "../vitrine/demos");
 const PORTAL = process.env.PORTAL ?? "https://portal.devmaster.ai";
 const LIVE = process.env.LIVE ?? "https://devmaster.ai/vitrine/";
 const strict = process.env.CONTEXT === "production";
@@ -79,7 +80,10 @@ async function photos() {
     for (const lang of LANGUAGES) if (await exists(`${slug}/${lang}.json`)) languages.push(lang);
     // Pas encore photographiée : elle viendra, dans l'heure.
     if (!languages.length) continue;
-    const { trade, idea, calls } = JSON.parse(await fs.readFile(path.join(OUT, slug, `${languages[0]}.json`), "utf8"));
+    // Ses mots : ceux de son guide, tels qu'ils sont aujourd'hui ; ceux de son film datent du tournage.
+    const filmed = JSON.parse(await fs.readFile(path.join(OUT, slug, `${languages[0]}.json`), "utf8"));
+    const guide = await fs.readFile(path.join(GUIDES, `${slug}.json`), "utf8").then(JSON.parse, () => ({}));
+    const { trade, idea, calls } = { ...filmed, ...guide };
     cards.push({ slug, trade: trade ?? industry, idea, calls, name, summary, languages });
     console.log(`[photos] ${slug} : ${from}`);
   }
