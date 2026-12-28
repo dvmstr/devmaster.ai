@@ -43,7 +43,7 @@ for (const [format, W, H] of [["phone", 236, 282], ["wide", 384, 240]]) {
   const canvas = document.createElement("canvas");
   row.append(canvas);
   const big = format === "phone" ? 1.6 : 2.05;
-  draw(canvas, film, { W: W * big, H: H * big, x: 26, y: 50, kx: (W * big - 26) / film.w, ky: (W * big - 26) / film.w, end: H * big - 24, band: 30, formula: 0, letters: 20, left: 26, tabs: 24 }, { file: sheet.title + ".xlsx", title: sheet.title, tabs: sheet.tabs, notes: [] });
+  draw(canvas, film, { W: W * big, H: H * big, x: 26, y: 50, kx: (W * big - 26) / film.w, ky: (W * big - 26) / film.w, end: H * big - 24, band: 30, formula: 0, letters: 20, left: 26, tabs: 24 }, { file: sheet.title + ".xlsx", title: sheet.title, tabs: sheet.tabs, note: "" });
   canvas.style.zoom = String(1 / big);
   const at = view(film, W, H);
   frames[format].forEach((src, i) => {

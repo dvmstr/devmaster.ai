@@ -159,7 +159,8 @@ const labels = (i: number, demo?: Demo): Labels => {
     file: data.excel.files[i % data.excel.files.length]!.replace("{t}", title).replace("{y}", String(new Date().getFullYear())),
     title,
     tabs: tabs.includes(title) ? tabs : [title, ...tabs],
-    notes: data.excel.notes,
+    // Chacun la sienne, prise dans la réserve : une nouvelle démo a la sienne sans qu'on écrive rien.
+    note: data.excel.notes[i % data.excel.notes.length]!,
   };
 };
 /** Une feuille vide : celle d'une démo qu'on n'a pas encore. */

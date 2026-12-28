@@ -15,8 +15,8 @@
   },
   "demos": "Our demos, by trade",
   "excel": {
-    "files": ["{t} {y} - Copy (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (edited by Karen).xlsx", "{t} {y} DO NOT TOUCH.xlsx", "NEW {t} {y}.xlsx", "{t} {y} up to date.xlsx"],
-    "notes": ["DO NOT SORT !!", "updated 12/11 (Karen)", "to check", "old tab, not used any more"]
+    "files": ["{t} {y} - Copy (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (edited by Karen).xlsx", "{t} {y} DO NOT TOUCH.xlsx", "NEW {t} {y}.xlsx", "{t} {y} up to date.xlsx", "{t} {y} really final.xlsx", "{t} (corrected).xlsx", "Backup {t} {y}.xlsx", "{t} {y} for printing.xlsx"],
+    "notes": ["DO NOT SORT !!", "not up to date", "who deleted this?", "wrong total??", "ask Paul", "duplicate?", "broken formula", "Tuesday’s version?", "yellow = urgent", "see the other file", "DO NOT PRINT", "2 rows missing", "copy this over", "please don’t touch", "to check", "old tab", "close when done!", "is this the one?"]
   },
   "talk": {
     "ask": "Contact",

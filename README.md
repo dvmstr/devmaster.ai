@@ -133,7 +133,8 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 - **Peu de mots.** Avant d'ajouter une phrase, en retirer une.
 - **L'offre exacte** : une première version, essayée avant de signer le devis. L'audit est payant : ne jamais écrire
   « gratuit ».
-- `excel` : les noms de fichier (`{t}` : le titre de l'écran, `{y}` : l'année) et ce qui traîne autour du tableau.
+- `excel` : les noms de fichier (`{t}` : le titre de l'écran, `{y}` : l'année) et la note qui traîne dans un coin (`notes`).
+  Deux réserves communes à tous les métiers : chaque démo y prend les siens, à son rang. Rien à écrire pour une nouvelle démo.
 - `talk` : la barre, son bouton, et ce qu'elle répond.
 
 ## Les avis des clients
