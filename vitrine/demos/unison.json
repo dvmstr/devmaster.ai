@@ -1,8 +1,8 @@
 {
   "trade": {
-    "fr": "Usine",
-    "en": "Factory",
-    "zh": "工厂"
+    "fr": "Industrie",
+    "en": "Manufacturing",
+    "zh": "制造业"
   },
   "idea": {
     "fr": "Le planning de mon usine",

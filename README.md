@@ -89,7 +89,7 @@ adresses internes, restent sur le serveur des démos (documentés là-bas).
 
 | Dans un guide | |
 |---|---|
-| `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail |
+| `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail (« Secteur »). Comme `idea` et `calls`, un nouveau mot paraît dès la publication, sans attendre le prochain film |
 | `idea` | l'idée qui s'écrit dans la barre avant cette démo, en trois langues : ce qu'un patron demanderait, en 25 caractères au plus (elle tient à côté du bouton, même au téléphone) |
 | `calls` | les mots qui la font venir quand un visiteur les écrit, en trois langues, séparés par des espaces |
 | `enter` | les étapes pour entrer (`goto`, `click`, `fill`, `press`, `drag`, `scroll`, `wait` ; `maybe` : tant pis si elle rate), ou un jeu par langue |
