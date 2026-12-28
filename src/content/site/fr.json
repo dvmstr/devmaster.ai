@@ -15,8 +15,8 @@
   },
   "demos": "Nos démos, par métier",
   "excel": {
-    "files": ["{t} {y} - Copie (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (modifié Karine).xlsx", "{t} {y} NE PAS TOUCHER.xlsx", "NOUVEAU {t} {y}.xlsx", "{t} {y} à jour.xlsx"],
-    "notes": ["NE PAS TRIER !!", "màj le 12/11 (Karine)", "à vérifier", "l’ancien onglet ne sert plus"]
+    "files": ["{t} {y} - Copie (2).xlsx", "{t} {y} v3 FINAL.xlsx", "{t} (modifié Karine).xlsx", "{t} {y} NE PAS TOUCHER.xlsx", "NOUVEAU {t} {y}.xlsx", "{t} {y} à jour.xlsx", "{t} {y} vrai dernier.xlsx", "{t} (corrigé).xlsx", "Sauvegarde {t} {y}.xlsx", "{t} {y} pour impression.xlsx"],
+    "notes": ["NE PAS TRIER !!", "pas à jour", "qui a effacé ça ?", "total faux ??", "demander à Paul", "en double ?", "formule cassée", "version de mardi ?", "jaune = urgent", "voir l’autre fichier", "NE PAS IMPRIMER", "manque 2 lignes", "à recopier", "ne plus toucher svp", "à vérifier", "ancien onglet", "fermez en partant !", "c’est le bon ?"]
   },
   "talk": {
     "ask": "Contact",
