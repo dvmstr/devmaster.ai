@@ -37,7 +37,7 @@ servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre 
   la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé. Son bouton dit toujours « Contact » : une
   flèche n'expliquait rien. Et rien ne passe derrière elle.
 - **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, le bonhomme du logo : c'est lui, la connexion au
-  portail. Au centre, le nom seul.
+  portail, qui s'ouvre dans la langue de la page (`?lang=`). Au centre, le nom seul.
 
 **L'astuce qui rend tout automatique : personne ne dessine rien.** Le film est tourné par un robot dans la vraie démo, et l'Excel
 est *calculé* : le robot note chaque mot de la première image et sa place ; `src/scripts/excel.ts` range ces mots dans des cases,
