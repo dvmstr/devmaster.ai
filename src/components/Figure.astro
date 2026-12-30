@@ -1,0 +1,7 @@
+---
+/** Le bonhomme du logo. Il est dans la page : il est là dès la première image. */
+import { readFileSync } from "node:fs";
+const drawing = `data:image/webp;base64,${readFileSync("src/assets/brand/logo.webp", "base64")}`;
+---
+
+<img src={drawing} alt="" draggable="false" />

@@ -21,13 +21,23 @@ barre, comme celle d'une IA, où une idée s'écrit toute seule : « Le planning
 logiciel qu'il devient, l'une de nos **vraies** démos. Alors son film se joue, une douzaine de secondes : l'appli en train de
 servir. Puis un autre Excel descend sur la page, avec une autre idée, un autre métier ; et ainsi de suite, sans fin.
 
-- **Le visiteur regarde.** Il peut choisir un métier (la rangée, comme les modes d'un appareil photo, ou un balayage), arrêter
-  le film d'un toucher, ou tirer lui-même le nom : l'Excel descend et remonte sous le doigt, du même mouvement.
+- **On ne change jamais de logiciel sans passer par son Excel.** C'est la règle de la page, quoi que fasse le visiteur. Il descend
+  tout seul à la fin d'un film ; quand on touche un métier, ou qu'on écrit son idée ; quand on tire le nom ; et quand on pousse de
+  côté la rangée, la fenêtre ou l'Excel lui-même (les flèches du clavier et le trackpad aussi). Là, il tombe **sous le doigt** ;
+  tant qu'on pousse, ce sont les Excel des métiers qui défilent, et une lumière balaie la page de l'un à l'autre ; on lâche, et il
+  devient le logiciel. Revenir d'où l'on vient le fait remonter, et le film reprend où il en était.
+- **Il ne gêne jamais qui choisit** : il s'arrête juste au-dessus des métiers. On peut donc continuer à les pousser quand il est là,
+  ou en toucher un autre. La rangée est un anneau, sans début ni fin.
+- **Puis un client parle.** Trois secondes après le début d'un film, la phrase du haut s'efface comme une buée, et l'avis d'un
+  client du même métier prend sa place : il est là, à peine visible, et une lumière le lit. Il reste jusqu'à l'Excel suivant, qui
+  le recouvre ; quand la lumière remonte, la phrase est revenue. Avant, après, et quelqu'un qui le confirme, sans rien ajouter à
+  l'écran.
 - **La barre est à lui.** Ce qu'il écrit fait venir la démo qui lui ressemble (« camping » amène l'hôtel). Il envoie : son message
   s'envole en bulle, et la barre se partage en deux, WhatsApp ou e-mail, le message déjà écrit. En Chine, WhatsApp est bloqué :
   la page chinoise propose l'e-mail d'abord. Rien ne part du site, rien n'y est gardé. Son bouton dit toujours « Contact » : une
-  flèche n'expliquait rien. Et rien ne passe derrière elle : l'Excel s'arrête juste au-dessus.
-- **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, la connexion au portail.
+  flèche n'expliquait rien. Et rien ne passe derrière elle.
+- **En haut** : à gauche la langue, et les mentions légales dans le même menu ; à droite, le bonhomme du logo : c'est lui, la connexion au
+  portail. Au centre, le nom seul.
 
 **L'astuce qui rend tout automatique : personne ne dessine rien.** Le film est tourné par un robot dans la vraie démo, et l'Excel
 est *calculé* : le robot note chaque mot de la première image et sa place ; `src/scripts/excel.ts` range ces mots dans des cases,
@@ -79,7 +89,7 @@ adresses internes, restent sur le serveur des démos (documentés là-bas).
 
 | Dans un guide | |
 |---|---|
-| `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail |
+| `trade` | le métier, en un mot, en trois langues ; sans lui, celui du portail (« Secteur »). Comme `idea` et `calls`, un nouveau mot paraît dès la publication, sans attendre le prochain film |
 | `idea` | l'idée qui s'écrit dans la barre avant cette démo, en trois langues : ce qu'un patron demanderait, en 25 caractères au plus (elle tient à côté du bouton, même au téléphone) |
 | `calls` | les mots qui la font venir quand un visiteur les écrit, en trois langues, séparés par des espaces |
 | `enter` | les étapes pour entrer (`goto`, `click`, `fill`, `press`, `drag`, `scroll`, `wait` ; `maybe` : tant pis si elle rate), ou un jeu par langue |
@@ -107,7 +117,7 @@ tout seul.
 
 ## L'allure
 
-Tout part du **logo** : sa police (Exo 2), son dégradé, sa finesse. C'est lui, en haut au centre, qui porte la lumière sur l'Excel
+Tout part du **logo** : sa police (Exo 2), son dégradé, sa finesse. C'est son nom, en haut au centre, qui porte la lumière sur l'Excel
 (`src/components/Logo.astro`), et le bouton « Contact » est fait de la même matière (`--teal`, dans `global.css`).
 
 Du noir, du blanc, un gris, et une seule lumière : le cyan, en traits fins. Les applis, elles, gardent chacune leur
@@ -123,8 +133,24 @@ build avec un message clair, le site en ligne n'est jamais cassé. Coordonnées 
 - **Peu de mots.** Avant d'ajouter une phrase, en retirer une.
 - **L'offre exacte** : une première version, essayée avant de signer le devis. L'audit est payant : ne jamais écrire
   « gratuit ».
-- `excel` : les noms de fichier (`{t}` : le titre de l'écran, `{y}` : l'année) et ce qui traîne autour du tableau.
+- `excel` : les noms de fichier (`{t}` : le titre de l'écran, `{y}` : l'année) et la note qui traîne dans un coin (`notes`).
+  Deux réserves communes à tous les métiers : chaque démo y prend les siens, à son rang. Rien à écrire pour une nouvelle démo.
 - `talk` : la barre, son bouton, et ce qu'elle répond.
+
+## Les avis des clients
+
+Ils s'écrivent dans **le portail** (Démos → Avis), jamais ici : les mots du client, qui parle, la démo de son métier. Chaque
+enregistrement reconstruit le site ; il est à jour en une minute ou deux.
+
+- `scripts/photos.mjs` les prend avec la liste des démos (`reviews` dans `public/vitrine/index.json`) ; si le portail ne répond
+  pas, ceux du site en ligne.
+- Un avis ne paraît que sur les pages dont il a la traduction. Plusieurs pour une même démo : chacun son tour. Sans démo, ou si
+  elle a quitté la page, il va à celles dont aucun client ne parle.
+- **Aucun avis : la phrase reste**, simplement.
+- La place est comptée : 68 caractères au plus, 28 en chinois (`src/lib/quote.ts`). Le portail applique la même règle et montre le
+  même aperçu : changer l'un, c'est changer l'autre.
+- Pour voir l'effet sans avis : en écrire un à la main dans `public/vitrine/index.json`, le temps de l'essai, puis
+  `npx astro build` (`npm run build` le remplacerait par ceux du portail).
 
 ## Commandes
 
@@ -147,14 +173,17 @@ src/
   scripts/home.ts             l'accueil : la boucle (une démo, un film, une démo…), les gestes
   scripts/bar.ts              la barre : l'idée qui s'écrit, celle du visiteur, WhatsApp ou e-mail
   scripts/excel.ts            calcule et dessine l'Excel d'avant, et dit ce que chaque case devient
+  scripts/ring.ts             l'anneau des métiers : le doigt, l'élan, l'arrêt
   scripts/pass.ts             l'Excel qui descend et remonte, la lumière à son bord, le nom qu'on tire
+  scripts/book.ts             l'Excel de chaque métier, et la lumière qui balaie la page de l'un à l'autre
   scripts/morph.ts            les cases en vol, de l'Excel à l'appli
   scripts/frame.ts            la fenêtre : la première image, puis le film
   scripts/track.ts            le chemin de la caméra et de la main
-  components/Logo.astro       le logo : son dessin et son nom
+  scripts/voice.ts            la parole, en haut : notre phrase, puis l'avis d'un client
+  components/Logo.astro       le logo : son bonhomme (Figure.astro) et son nom
   layouts/Base.astro          <head> : SEO, langues alternatives, données structurées, police
-  lib/                        langues (i18n.ts), coordonnées (site.ts)
-  styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css)
+  lib/                        langues (i18n.ts), coordonnées (site.ts), longueur d'un avis (quote.ts)
+  styles/                     base commune (global.css), la fenêtre (window.css), la barre (bar.css), la parole (voice.css)
 public/vitrine/               les films des démos, derniers connus : index.json, <démo>/<langue>.json, img/
 vitrine/                      le robot : robot.mjs, door.mjs (il entre), film.mjs (il tourne), survey.js (il lit), send.mjs,
                               apercu.mjs, demos/ (les guides)
@@ -167,6 +196,14 @@ scripts/                      photos.mjs (avant chaque build), icônes, images d
   bord (`Pass.at`), et à un ressort par case (`Morph`) : on peut tirer le nom dans les deux sens et le lâcher n'importe quand.
 - **Une seule boucle** (`live`, dans `home.ts`) enchaîne films et démos. Ce que fait le visiteur n'y change que deux choses : la
   démo qui vient, et le moment où elle vient.
+- **Pousser ne sort pas de la boucle** : elle attend qu'on lâche (`hand`, dans `home.ts`). Tout suit une valeur, la place sur
+  l'anneau (`Ring.at`) : elle dit de combien l'Excel est descendu, puis lequel on voit. Qui reprend la main (`interrupt`) arrête ce
+  qui arrivait, et l'Excel reste où il est, à qui le prend. Un métier ne se voit jamais deux fois dans la rangée : elle montre un
+  peu moins d'un tour.
+- **L'avis suit le temps du film** (`Frame.watched`), jamais un minuteur : film arrêté, il reste ; film repris du début, ou autre
+  appli, la phrase revient. Sans vidéo (économie d'énergie), le temps passe quand même, et l'image reste assez longtemps pour le lire.
+- **Le bas de la page est toujours noir**, au pixel près : dessous, Safari peint du noir, et la moindre lueur coupée s'y verrait.
+  Celle du bord de l'Excel se tasse donc à mesure que la place manque (`pass.ts`), et un voile finit le reste.
 - **Sans JavaScript**, avec « réduire les animations », ou au retour d'une autre page, on voit tout de suite l'appli ; sans
   animations, son film ne se joue pas.
 - **Les vidéos** sont prises en entier, puis lues depuis la mémoire : elles ne s'arrêtent jamais en route. Un iPhone en économie

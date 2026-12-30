@@ -18,8 +18,11 @@ const site = defineCollection({
     hero: z.object({ title: z.tuple([text, text]) }),
     /** Le nom de la rangée de métiers, pour qui ne la voit pas. */
     demos: text,
-    /** L'Excel d'avant : ses noms de fichier ({t} : le titre de l'écran, {y} : l'année), et ce qui traîne autour du tableau. */
-    excel: z.object({ files: z.array(text).min(1), notes: z.array(text).length(4) }),
+    /**
+     * L'Excel d'avant : ses noms de fichier ({t} : le titre de l'écran, {y} : l'année), et la note qui traîne dans un coin. Deux
+     * réserves, bonnes pour n'importe quel métier : chaque démo y prend les siens, à son rang. Une note tient en vingt lettres.
+     */
+    excel: z.object({ files: z.array(text).min(1), notes: z.array(text.max(20)).min(1) }),
     /**
      * La barre. `ask` : son bouton ; `hint` : ce qu'elle attend ; `any` : l'idée d'une démo qui n'en a pas dans son guide ;
      * `message` : ce qui est déjà écrit pour qui n'a rien écrit ({demo} : le métier qu'on regardait).

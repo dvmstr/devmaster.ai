@@ -157,11 +157,11 @@
    ]
   },
   {
-   "slug": "unison",
+   "slug": "ephagent",
    "trade": {
-    "fr": "Usine",
-    "en": "Factory",
-    "zh": "工厂"
+    "fr": "Industrie",
+    "en": "Manufacturing",
+    "zh": "制造业"
    },
    "idea": {
     "fr": "Le planning de mon usine",
@@ -174,14 +174,14 @@
     "zh": "工厂 车间 机台 机器 设备 生产 制造 加工 注塑 模具 排产 排程 工单 翻译"
    },
    "name": {
-    "fr": "Unison — l'usine à l'unisson",
-    "en": "Unison — the whole plant in sync",
-    "zh": "Unison 同频 — 全厂同频"
+    "fr": "Ephagent — le plan de l'usine, et ce qui s'y dit",
+    "en": "Ephagent — the plant's plan, and what is said on the floor",
+    "zh": "Ephagent 赫工 — 工厂的计划与沟通"
    },
    "summary": {
-    "fr": "Unison, la plateforme d’usine à modules, sur une usine fictive d’injection plastique à Dongguan. On choisit la licence de l’usine et l’application se recompose : la Communication (discussions WeCom en plusieurs langues, chaque demande et promesse suivie jusqu’à sa clôture, ce qu’on ne dit pas à la direction, rapport du jour), la Production (le plan à capacité finie, les retards et pourquoi, « Et si… », règles approuvées, matières, déclarations à l’atelier), ou les deux, avec l’option Évaluations. L’assistant Xiaopin en cinq langues ; entrée par profil en un clic.",
-    "en": "Unison, the modular factory platform, on a fictional plastic injection-moulding plant in Dongguan. Choose the plant’s licence and the app rearranges itself: Communication (multilingual WeCom chats, every request and promise followed until closed, what management is not told, the daily report), Production (the finite-capacity plan, late orders and why, “What if…”, approved rules, materials, shop-floor reporting), or both, with the Reviews option. The Xiaopin assistant in five languages; one-click entry by profile.",
-    "zh": "同频 Unison，模块化工厂平台，场景为东莞一家虚构的注塑工厂。选择工厂的许可证，应用随之重组：沟通（多语言企业微信群聊，每个请求和承诺跟进到闭环，管理层听不到的声音，日清报告）、排产（有限产能排产计划，延期订单及原因，“如果……”模拟，经审批的规则，物料齐套，车间报工），或两者兼有，另可加月度绩效选项。小频助手支持五种语言；按角色一键进入。"
+    "fr": "Ephagent, la plateforme d’usine à modules, sur une usine fictive d’injection plastique à Dongguan. On choisit la licence, l’application se recompose : la Communication (discussions en plusieurs langues, demandes suivies jusqu’au bout, rapport du jour), la Production (plan à capacité finie, retards expliqués, « Et si… »), ou les deux. L’assistant Epha en cinq langues ; entrée par profil en un clic.",
+    "en": "Ephagent, the modular factory platform, on a fictional plastic injection-moulding plant in Dongguan. Choose the licence and the app rearranges itself: Communication (multilingual chats, every request followed until closed, the daily report), Production (the finite-capacity plan, late orders and why, “What if…”), or both. The Epha assistant in five languages; one-click entry by profile.",
+    "zh": "Ephagent 赫工，模块化工厂平台，场景为东莞一家虚构的注塑工厂。选择工厂的许可证，应用随之重组：沟通（多语言企业微信群聊，每个请求和承诺跟进到闭环，管理层听不到的声音，日清报告）、排产（有限产能排产计划，延期订单及原因，“如果……”模拟，经审批的规则，物料齐套，车间报工），或两者兼有，另可加月度绩效选项。小赫助手支持五种语言；按角色一键进入。"
    },
    "languages": [
     "fr",

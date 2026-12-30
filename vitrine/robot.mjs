@@ -337,7 +337,14 @@ async function discover(browser, demo) {
 
 /** Une page qui s'excuse. Certaines répondent pourtant 200. */
 const SORRY = /introuvable|not found|n[’']existe (?:pas|plus)|(?:une|cette) erreur|erreur \d|server error|something went wrong|不存在|未找到|出错/i;
-const poor = (shot) => (shot.words.map(([t]) => t).join("").length < 40 ? "rien à lire" : shot.missing ? "une image n'est pas arrivée" : SORRY.test(shot.title) ? `une page d'erreur (« ${shot.title} »)` : undefined);
+/** Des idéogrammes plein l'écran. Le choix de la langue peut rater sans rien dire : un film chinois s'est retrouvé sur la page française. */
+const chinese = (words) => words.filter(([t]) => /\p{Script=Han}/u.test(t)).length > 0.15 * words.length;
+const poor = (shot, lang) => {
+  if (shot.words.map(([t]) => t).join("").length < 40) return "rien à lire";
+  if (shot.missing) return "une image n'est pas arrivée";
+  if (SORRY.test(shot.title)) return `une page d'erreur (« ${shot.title} »)`;
+  if (chinese(shot.words) !== (lang === "zh")) return "l'écran n'est pas dans la bonne langue";
+};
 
 /** Ce qu'un guide dit pour ce format, ou pour les deux ; pour cette langue, ou pour toutes. */
 const placed = (what, format) => (what?.phone || what?.wide ? what[format] : what);
@@ -416,7 +423,8 @@ async function shoot(browser, demo, lang, format) {
     });
     await film.open();
     const { links, headed, missing, ...facts } = await page.evaluate(survey, height);
-    if (poor({ ...facts, missing })) throw new Error(poor({ ...facts, missing }));
+    const doubt = poor({ ...facts, missing }, lang);
+    if (doubt) throw new Error(doubt);
     await film.check();
     const src = save(Buffer.from(await film.picture("png"), "base64"));
     const steps = placed(demo.film, format).map((step) => (step.type ? { ...step, type: spoken(step.type, lang) } : step));

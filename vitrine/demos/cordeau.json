@@ -28,7 +28,7 @@
       { "tap": "css=[data-testid=appliquer-telephone]", "stay": true, "zoom": 0, "ms": 550, "hold": 900 },
       { "tap": "css=a[data-testid^=lieu-]", "open": true, "zoom": 0, "ms": 550, "hold": 900 },
       { "tap": "css=nav.barre-bas a[href='/affaires']", "zoom": 0, "ms": 600, "hold": 550 },
-      { "tap": "css=[data-testid=revoir-semaine]", "zoom": 0, "ms": 550, "hold": 4100 }
+      { "go": "/affaires/semaine", "tap": "css=[data-testid=revoir-semaine]", "zoom": 0, "ms": 550, "hold": 4100 }
     ],
     "wide": [
       { "hold": 450 },
@@ -39,7 +39,7 @@
       { "drag": [ "css=[data-gantt] div:has(> [data-barre][data-prise=corps][style*=gradient]) + div:has(> [data-barre][data-prise=corps][style*=gradient]) > [data-barre] > [data-prise=fin]", "css=[data-gantt] div:has(> [data-barre][data-prise=corps][style*=gradient]) + div:has(> [data-barre][data-prise=corps][style*=gradient]) > [data-barre] > [data-prise=lien]" ], "button": "left", "ms": 1200, "hold": 950 },
       { "look": null, "ms": 700, "hold": 1 },
       { "tap": "css=aside a[href='/affaires']", "zoom": 0, "ms": 650, "hold": 550 },
-      { "tap": "css=[data-testid=revoir-semaine]", "zoom": 0, "ms": 600, "hold": 3900 }
+      { "go": "/affaires/semaine", "tap": "css=[data-testid=revoir-semaine]", "zoom": 0, "ms": 600, "hold": 3900 }
     ]
   }
 }

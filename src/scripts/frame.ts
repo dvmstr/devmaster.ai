@@ -20,13 +20,23 @@ export interface Demo {
   wide?: Shot;
 }
 
+/** Une appli dans la fenêtre : sa vue ; ce que la caméra y déplace ; sa première image. */
+interface Slide {
+  demo: Demo;
+  shot: Shot;
+  el: HTMLElement;
+  scene: HTMLElement;
+  photo: HTMLImageElement;
+  ready: Promise<unknown>;
+}
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** Assez de place pour le format ordinateur. */
 export const roomy = matchMedia("(min-width: 900px) and (min-height: 520px)");
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const make = <T extends keyof HTMLElementTagNameMap>(tag: T, props: Partial<HTMLElementTagNameMap[T]> = {}) => Object.assign(document.createElement(tag), props);
 /** Le visiteur a demandé qu'on économise ses données : la première image suffira. */
-const thrifty = () => !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+export const thrifty = () => !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 const decoded = (image: HTMLImageElement) => Promise.race([image.decode(), wait(10_000).then(() => Promise.reject(new Error("la première image n'arrive pas")))]);
 
@@ -59,6 +69,11 @@ export class Frame {
   /** La première image : l'Excel y puise ce que ses cases deviennent. */
   photo!: HTMLImageElement;
   private scene?: HTMLElement;
+  /** Celle qu'on regarde, et toutes celles qu'on a déjà : l'Excel ne doit jamais attendre ce qu'il devient. */
+  private slide?: Slide;
+  private slides = new Map<Shot, Slide>();
+  /** Le visiteur pousse l'Excel : le film attend, là où il en est. */
+  private held = false;
   /** Une seule vidéo, pour tous les films : une fois lancée d'un toucher, l'iPhone la laisse repartir seule. */
   private video = make("video", { muted: true, playsInline: true, disableRemotePlayback: true, ariaHidden: "true" });
   private at?: ReturnType<typeof view>;
@@ -67,6 +82,11 @@ export class Frame {
   private stopped?: () => void;
   /** Où en est le film, de 0 à 1. */
   progress: (part: number) => void = () => {};
+  /** Depuis combien de secondes on regarde cette appli : le temps de son film, qui ne recule que si tout recommence, à 0. */
+  watched: (seconds: number) => void = () => {};
+  private age = 0;
+  /** Combien de temps on s'arrête sur une image, quand son film ne peut pas partir. */
+  linger = 5000;
 
   constructor(readonly place: HTMLElement) {
     place.append(this.hand);
@@ -100,46 +120,84 @@ export class Frame {
     this.hand.style.opacity = String(this.hand.classList.contains("mouse") ? 1 : hand.near);
     this.progress(t / this.shot().length);
   }
+  private look(seconds: number) {
+    this.age = seconds && Math.max(this.age, seconds);
+    this.watched(this.age);
+  }
 
+  /** Sa première image, prise une fois pour toutes. */
+  get(demo: Demo): Slide {
+    const shot = this.shot(demo);
+    const known = this.slides.get(shot);
+    if (known) return known;
+    const el = make("div", { className: "slide" });
+    const scene = make("div", { className: "scene" });
+    const picture = make("picture");
+    const photo = make("img", { alt: "", decoding: "async", draggable: false });
+    picture.append(make("source", { type: "image/avif", srcset: `/vitrine/img/${shot.src}.avif` }), photo);
+    photo.src = `/vitrine/img/${shot.src}.webp`;
+    scene.append(picture);
+    el.append(scene);
+    const slide: Slide = { demo, shot, el, scene, photo, ready: decoded(photo) };
+    this.slides.set(shot, slide);
+    // Le réseau reviendra peut-être.
+    slide.ready.catch(() => this.slides.get(shot) === slide && slide !== this.slide && this.slides.delete(shot));
+    return slide;
+  }
   /** Va chercher sa première image, et sa vidéo pendant qu'on y est. Sans image, une démo ne se montre pas. */
   async fetch(demo: Demo) {
-    const { src, film } = this.shot(demo);
-    const picture = make("picture");
-    const image = make("img", { alt: "", decoding: "async", draggable: false });
-    picture.append(make("source", { type: "image/avif", srcset: `/vitrine/img/${src}.avif` }), image);
-    image.src = `/vitrine/img/${src}.webp`;
-    if (!calm.matches && !thrifty()) reel(film).catch(() => {});
-    await decoded(image);
-    return picture;
+    if (!calm.matches && !thrifty()) reel(this.shot(demo).film).catch(() => {});
+    const slide = this.get(demo);
+    await slide.ready;
+    return slide;
   }
-  /** Montre une démo, arrêtée sur sa première image. Si elle n'arrive pas, celle d'avant reste. */
+  /** Montre une démo, arrêtée sur sa première image ; vrai si elle est là. Si elle n'arrive pas, celle d'avant reste. */
   async open(demo: Demo) {
     const turn = ++this.turn;
-    const picture = await this.fetch(demo);
-    if (turn !== this.turn) return;
-    const scene = make("div", { className: "scene" });
-    scene.append(picture);
-    this.scene?.remove();
-    this.place.prepend(scene);
-    this.take(demo, scene);
+    const slide = await this.fetch(demo);
+    if (turn !== this.turn) return false;
+    this.take(slide);
+    return true;
+  }
+  /** On n'attend plus celle qui venait. */
+  keep() {
+    this.turn++;
   }
   /** La toute première est déjà dans la page. */
   adopt(demo: Demo) {
-    this.take(demo, this.place.querySelector<HTMLElement>(".scene")!);
+    const el = this.place.querySelector<HTMLElement>(".slide")!;
+    const photo = el.querySelector("img")!;
+    const slide: Slide = { demo, shot: this.shot(demo), el, scene: el.querySelector<HTMLElement>(".scene")!, photo, ready: decoded(photo) };
+    this.slides.set(slide.shot, slide);
+    this.take(slide);
+    // Son image n'est pas venue : la prochaine fois, on la redemandera.
+    slide.ready.catch(() => this.slides.delete(slide.shot));
     if (!calm.matches && !thrifty()) reel(this.shot().film).catch(() => {});
-    return decoded(this.photo);
+    return slide.ready;
   }
-  private take(demo: Demo, scene: HTMLElement) {
+  private take(slide: Slide) {
     this.stop();
-    this.demo = demo;
-    this.scene = scene;
-    this.photo = scene.querySelector("img")!;
+    const { demo, el, scene, photo } = slide;
+    if (scene !== this.scene) this.video.remove();
+    else this.video.style.opacity = "0";
+    [this.demo, this.slide, this.scene, this.photo] = [demo, slide, scene, photo];
     const { w, h } = this.shot();
     Object.assign(scene.style, { width: `${w}px`, height: `${h}px` });
     this.place.ariaLabel = `${demo.trade} : ${demo.title}`;
     this.hand.classList.toggle("mouse", this.shot() === demo.wide);
     this.hand.hidden = true;
+    el.append(this.hand);
+    // Celles de l'autre format : la fenêtre du navigateur a changé.
+    for (const s of this.slides.values()) if (s !== slide && s.shot !== this.shot(s.demo)) this.slides.delete(s.shot);
+    if (!el.isConnected) this.place.querySelector(".slide")!.replaceWith(el);
     this.fit();
+    this.look(0);
+  }
+  /** Le film s'arrête là où il en est, le temps qu'on pousse l'Excel ; puis il reprend. */
+  hold(on: boolean) {
+    this.held = on;
+    if (on) this.video.pause();
+    else if (!this.hand.hidden && !this.paused && !this.video.ended) void this.video.play().catch(() => {});
   }
 
   /** Joue le film ; rend la main quand il est fini, ou qu'on l'arrête. */
@@ -148,18 +206,24 @@ export class Frame {
     const stop = new Promise<void>((r) => (this.stopped = () => ((cut = true), r())));
     const { film, length } = this.shot();
     const scene = this.scene!;
+    // Le film tarde, ou ne partira pas : le temps passe quand même.
+    const since = performance.now();
+    const clock = calm.matches ? 0 : window.setInterval(() => this.held || this.look((performance.now() - since) / 1000), 200);
+    void stop.then(() => clearInterval(clock));
     const still = async (ms: number) => (await Promise.race([wait(ms), stop]), cut ? "coupé" : "fini") as "fini" | "coupé";
     const late = Promise.race([wait(8000), stop]).then(() => undefined);
     const src = calm.matches || thrifty() ? undefined : await Promise.race([reel(film).catch(() => undefined), late]);
+    while (this.held && !cut) await Promise.race([wait(60), stop]);
     if (cut) return "coupé";
     // Pas de vidéo : on regarde la première image un moment.
-    if (!src) return still(calm.matches ? 1e9 : 5000);
+    if (!src) return still(calm.matches ? 1e9 : this.linger).finally(() => clearInterval(clock));
 
     const { video } = this;
     video.style.opacity = "0";
     video.src = src;
     scene.append(video);
     const started = await this.start(stop);
+    clearInterval(clock);
     if (cut) return "coupé";
     if (!started) return "fini";
     this.hand.hidden = false;
@@ -167,19 +231,19 @@ export class Frame {
     let frame = 0;
     const loop = () => {
       // Tant que rien n'est peint, on voit la première image.
-      if (video.currentTime > 0) video.style.opacity = "";
+      if (video.currentTime > 0) (video.style.opacity = ""), this.look(video.currentTime);
       this.pose(video.currentTime);
       frame = requestAnimationFrame(loop);
     };
     loop();
-    const back = () => !document.hidden && !video.ended && !this.paused && void video.play().catch(() => {});
+    const back = () => !document.hidden && !video.ended && !this.paused && !this.held && void video.play().catch(() => {});
     document.addEventListener("visibilitychange", back);
     const ended = new Promise((r) => video.addEventListener("ended", r, { once: true }));
     // Si quelque chose la bloque pour de bon, le spectacle continue.
     const stuck = (async () => {
       for (let last = -1, tries = 0; tries < 8; ) {
         await wait(1000);
-        if (this.paused || document.hidden || video.currentTime !== last) [last, tries] = [video.currentTime, 0];
+        if (this.paused || this.held || document.hidden || video.currentTime !== last) [last, tries] = [video.currentTime, 0];
         else tries++;
       }
     })();
@@ -200,7 +264,7 @@ export class Frame {
     const touched = new Promise<boolean>((done) => {
       for (const type of ["touchend", "click", "keydown"]) addEventListener(type, () => void video.play().then(() => done(true), () => {}), { signal: off.signal });
     });
-    const started = await Promise.race([touched, stop.then(() => false), wait(5000).then(() => false)]);
+    const started = await Promise.race([touched, stop.then(() => false), wait(this.linger).then(() => false)]);
     off.abort();
     return started;
   }
@@ -218,12 +282,13 @@ export class Frame {
     this.stopped?.();
     this.stopped = undefined;
     this.video.pause();
-    this.paused = false;
+    this.paused = this.held = false;
     this.place.classList.remove("paused");
   }
   /** Revient à la première image, sans à-coup. */
   rewind() {
     this.stop();
+    this.look(0);
     const { video, scene } = this;
     if (!scene || this.hand.hidden) return;
     this.hand.hidden = true;

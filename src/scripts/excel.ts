@@ -47,7 +47,7 @@ export interface Labels {
   title: string;
   tabs: string[];
   /** Ce qui traîne toujours dans un Excel, hors du tableau. */
-  notes: string[];
+  note: string;
 }
 
 interface Merge {
@@ -209,15 +209,9 @@ export function draw(canvas: HTMLCanvasElement, shot: Shot, place: Place, labels
     const k = [key(r + 1, c), key(r, c + 1), key(r - 1, c)].find((k) => !cells.has(k));
     if (k !== undefined) cells.set(k, cell);
   }
-  // Ce qui traîne : au-dessus et au-dessous de l'appli, sur des lignes vides.
-  const low = at(ys, place.end) + 1;
-  const wide = Math.max(1, at(xs, W - 130) - 1);
-  const empty = (r: number) => r < ys.length - 1 && ![...cells.keys()].some((k) => Math.floor(k / 1000) === r);
-  const spots: [r: number, c: number, ink?: string][] = [[low + 1, 1, "#c00000"], [0, wide], [low + 3, 2], [low + 2, wide, "#808080"]];
-  labels.notes.forEach((text, i) => {
-    const [r, c, ink] = spots[i % spots.length]!;
-    if (empty(r)) cells.set(key(r, c), { text, bold: !i, center: false, ink });
-  });
+  // La note qui traîne : à droite, sur la première ligne vide.
+  const free = ys.findIndex((_, r) => ![...cells.keys()].some((k) => Math.floor(k / 1000) === r));
+  cells.set(key(free, Math.max(1, at(xs, W - 130) - 1)), { text: labels.note, bold: false, center: false });
 
   // ---------- Le dessin ----------
   const dpr = Math.min(3, devicePixelRatio || 1);
